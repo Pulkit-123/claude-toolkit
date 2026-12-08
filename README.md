@@ -15,10 +15,10 @@ Tools for people who use Claude Code, built on a Mac. Take only the ones you wan
 | [slidecraft](plugins/slidecraft) | Builds designed PowerPoint decks | Works | Experimental | Python 3.10+, LibreOffice | Pending |
 | [writecraft](plugins/writecraft) | Writing skill | Works | Should work, not tested | Claude Code only | Pending |
 | [researchcraft](plugins/researchcraft) | Research skill | Works | Should work, not tested | Claude Code with web search | Pending |
-| [Token saver](standalone/token-saver) | Cuts Claude Code token use | Works | Experimental | Python | Pending |
-| [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Experimental | Python, `claude` command | Pending |
-| [Chat to PDF](standalone/chat-export) | Exports chats as PDFs | Works | Experimental | Python 3.11+, Chrome or Edge | Pending |
-| [NotebookLM course sync](standalone/course-notebook) | One notebook per course folder | Works | Does not run yet | notebooklm-py, Google account | Pending |
+| [Token saver](standalone/token-saver) | Cuts Claude Code token use | Works | Fixed, not tested | Python | Current |
+| [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Fixed, not tested | Python, `claude` command | Current |
+| [Chat to PDF](standalone/chat-export) | Exports Claude Code and Claude Chat conversations as PDFs | Works | Claude Code export tested; newest features not | Python 3.11+, Chrome or Edge | Current |
+| [NotebookLM course sync](standalone/course-notebook) | One notebook per course folder | Works | Fixed, not tested | notebooklm-py, Google account | Current |
 | [Instinct link](standalone/instinct-link) | Claude talks to one iMessage contact | Works | Not possible | iMessage, Full Disk Access | Current |
 | [LMS Sync](standalone/lms-sync) | ISB Moodle files and deadlines (separate repo) | Works | Works (automated checks) | Your ISB login | Current |
 

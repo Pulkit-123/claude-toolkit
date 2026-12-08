@@ -11,7 +11,7 @@ const KEEP =
   'Keep decisions and their reasons, file paths, figures, what is verified and what is not, ' +
   'open questions and the next step. Do not add rules or approvals the user did not give.'
 
-const TAIL_BYTES = '4000000'
+const TAIL_BYTES = 4_000_000 // $.fs.read answers at most 4 MiB at a time
 const START_DELAY_MS = 300
 
 // Time and size of the newest main-conversation request; null if the session
@@ -41,6 +41,17 @@ function lastRequest(tail: string): { at: number; tokens: number } | null {
   }
 
   return null
+}
+
+// The end of the transcript, read by the app itself so no system command is needed.
+// A range that starts mid-line leaves one broken line, which is skipped.
+async function readTail($: EngineInterface, path: string): Promise<string> {
+  // A session's first message comes before its transcript exists.
+  if (!(await $.fs.exists(path))) return ''
+  const { size } = await $.fs.stat(path)
+  const offset = Math.max(0, size - TAIL_BYTES)
+
+  return $.fs.read(path, { offset, length: size - offset })
 }
 
 // Messages taken out of the queue while a compaction runs, in the order typed.
@@ -112,8 +123,7 @@ export const register: Register = (on, options) => {
         return { drop: 'Still compacting. This will be sent together with your earlier message.' }
       }
 
-      const read = await $.process.run(['tail', '-c', TAIL_BYTES, transcriptPath])
-      const last = read.exitCode === 0 ? lastRequest(read.stdout) : null
+      const last = lastRequest(await readTail($, transcriptPath))
       if (!last) return next(e)
 
       const idle = (await $.clock.now()) - last.at

@@ -13,6 +13,9 @@ node_modules/
 plugins/gemini-second-opinion/logs/
 
 # Local outputs, secrets and state: never commit
+PDFs/
+skills-index.json
+standalone/addon-switcher/PLUGINS.md
 out/
 .pytest_cache/
 venv/

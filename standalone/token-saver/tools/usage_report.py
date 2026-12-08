@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where Claude Code tokens go, from the transcripts already on this Mac.
+"""Where Claude Code tokens go, from the transcripts already on this computer.
 
 Runs offline and uses no tokens. Standard library only.
 
@@ -19,8 +19,10 @@ import glob
 import json
 import os
 import re
+import sys
 
-ROOT = os.path.expanduser("~/.claude/projects")
+ROOT = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude"),
+                    "projects")
 HERE = os.path.dirname(os.path.abspath(__file__))
 READ, W5, W1, OUT = 0.05, 1.25, 2.0, 5.0
 BANDS = ((150_000, "under 150k"), (300_000, "150k to 300k"),
@@ -37,13 +39,14 @@ def local_day(text):
 
 def project_of(path):
     folder = os.path.relpath(path, ROOT).split(os.sep)[0]
-    home = os.path.expanduser("~").replace("/", "-") + "-"
+    # Claude Code names these folders by turning every other character into "-" (C:\\Users\\a -> C--Users-a).
+    home = re.sub(r"[^A-Za-z0-9]", "-", os.path.expanduser("~")) + "-"
     return folder.replace(home, "") or folder
 
 
 def load(since):
     calls, tools, starts = {}, {}, {}
-    for path in glob.glob(ROOT + "/**/*.jsonl", recursive=True):
+    for path in glob.glob(os.path.join(glob.escape(ROOT), "**", "*.jsonl"), recursive=True):
         if os.path.getmtime(path) < since.timestamp():
             continue
         side = "/subagents/" in path.replace(os.sep, "/")
@@ -104,7 +107,7 @@ def pct(part, whole):
 
 def is_test(path):
     """Throwaway sessions started from temporary folders, such as tests."""
-    return "-private-var-folders-" in path or "-private-tmp-" in path
+    return any(mark in path for mark in ("-private-var-folders-", "-private-tmp-", "-AppData-Local-Temp-"))
 
 
 AUTOMATIC = ("<task-notification", "<local-command", "<command-", "<bash-", "<agent-message",
@@ -248,6 +251,8 @@ def main():
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--split", metavar="YYYY-MM-DD", help="compare before and from this date")
     options = parser.parse_args()
+    # Windows consoles and redirects may not be UTF-8; never crash on a project name.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     since = dt.datetime.now().astimezone() - dt.timedelta(days=options.days)
     calls, tools, starts = load(since)
     if not calls:

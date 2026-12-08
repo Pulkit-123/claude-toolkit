@@ -14,11 +14,24 @@ const reply = (minutes: number, tokens: number, extra: object = {}) =>
 const boundary = JSON.stringify({ type: 'system', subtype: 'compact_boundary' })
 
 // Stands in for the engine beneath the mod and records what it was asked to do.
-function world(on: Parameters<typeof mock.clock>[0], lines: string[], failure?: 'call' | 'both') {
-  const seen = { compacted: 0, commands: [] as string[], entered: [] as string[], toasts: [] as string[], clock: mock.clock(on, { now: NOW }) }
+function world(
+  on: Parameters<typeof mock.clock>[0],
+  lines: string[],
+  failure?: 'call' | 'both',
+  options: { size?: number; missing?: boolean } = {},
+) {
+  const seen = { reads: [] as { offset?: number; length?: number }[], compacted: 0, commands: [] as string[], entered: [] as string[], toasts: [] as string[], clock: mock.clock(on, { now: NOW }) }
   mock.store(on)
   on('session.info', () => ({ value: { transcriptPath: '/tmp/t.jsonl' } }) as never)
-  on('process.run', () => ({ value: { exitCode: 0, stdout: lines.join('\n'), stderr: '' } }) as never)
+  const transcript = lines.join('\n')
+  const size = options.size ?? transcript.length
+  on('fs.exists', () => ({ value: !options.missing }) as never)
+  on('fs.stat', () => ({ value: { kind: 'file', size, mtimeMs: NOW, isLink: false, version: 1 } }) as never)
+  on('fs.read', (_, e) => {
+    seen.reads.push(e as never)
+
+    return { value: transcript } as never
+  })
   on('ui.toast', (_, e) => {
     seen.toasts.push(String((e as { text?: string }).text))
 
@@ -98,4 +111,22 @@ test('a message with an @file mention is left alone', async ($, on) => {
   await seen.clock.advance(1000)
   expect(seen.compacted).toEqual(0)
   expect(seen.entered).toEqual(['read @notes.md'])
+})
+
+test('a very large transcript is read from the end only', async ($, on) => {
+  const seen = world(on, [reply(120, 300_000)], undefined, { size: 9_000_000 })
+  await $.prompt.submit(typed('carry on'))
+  await seen.clock.advance(1000)
+  expect(JSON.stringify(seen.reads[0])).toContain('"offset":5000000')
+  expect(JSON.stringify(seen.reads[0])).toContain('"length":4000000')
+  expect(seen.compacted).toEqual(1)
+})
+
+test('before the transcript exists: sends, with no warning', async ($, on) => {
+  const seen = world(on, [], undefined, { missing: true })
+  await $.prompt.submit(typed('hello'))
+  await seen.clock.advance(1000)
+  expect(seen.toasts).toEqual([])
+  expect(seen.compacted).toEqual(0)
+  expect(seen.entered).toEqual(['hello'])
 })

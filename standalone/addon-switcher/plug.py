@@ -19,11 +19,15 @@ Restart the Claude session in that folder after switching.
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 
+from index import MARKETS, run_claude, utf8_output
+
 HERE = os.path.dirname(os.path.realpath(__file__))
-MARKETS = os.path.expanduser("~/.claude/plugins/marketplaces")
+# Names come from other people's catalogs; only plain ones are ever passed to a command.
+PLAIN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*")
 
 PROFILES = {
     "app": ["swift-lsp", "feature-dev", "pr-review-toolkit", "security-guidance"],
@@ -57,8 +61,7 @@ PROFILES = {
 
 
 def installed():
-    out = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True,
-                         text=True, stdin=subprocess.DEVNULL, check=True).stdout
+    out = run_claude("plugin", "list", "--json", check=True).stdout
     return {p["id"]: p for p in json.loads(out)}
 
 
@@ -79,21 +82,22 @@ def catalogue():
 
 
 def resolve(name, have):
+    """(full id, None), or (None, why not)."""
     if "@" in name:
-        return name
+        return name, None
     hits = [i for i in have if i.split("@")[0] == name]
     if not hits:
         hits = [i for i, _ in catalogue() if i.split("@")[0] == name]
+    hits = sorted(set(hits))
     if len(hits) == 1:
-        return hits[0]
+        return hits[0], None
     if not hits:
-        sys.exit(f"No plugin called '{name}'. Try: plug.py find {name}")
-    sys.exit(f"'{name}' is ambiguous, use one of: {', '.join(hits)}")
+        return None, f"no plugin called '{name}'. Try: plug.py find {name}"
+    return None, f"'{name}' is ambiguous, use one of: {', '.join(hits)}"
 
 
 def claude(*args):
-    done = subprocess.run(["claude", "plugin", *args], capture_output=True,
-                          text=True, stdin=subprocess.DEVNULL)
+    done = run_claude("plugin", *args)
     text = (done.stdout + done.stderr).strip().splitlines()
     print(text[-1] if text else "done")
     return done.returncode == 0
@@ -108,14 +112,33 @@ def index():
         return json.load(handle)
 
 
+def rebuild_index():
+    subprocess.run([sys.executable, os.path.join(HERE, "index.py")], capture_output=True, check=True)
+    return {p["id"]: p["ask_first"] for p in index()}
+
+
+def held_back(plugin, flags, approved):
+    if flags.get(plugin) and not approved:
+        print(f"SKIPPED {plugin}: it {' and '.join(flags[plugin])}. Ask the user, then add --approved.")
+        return True
+    return False
+
+
 def switch(action, names, everywhere, approved=False):
+    """Switch each name; one that cannot be done is reported and the rest carry on."""
     have = installed()
     flags = {p["id"]: p["ask_first"] for p in index()}
     scope = "user" if everywhere else "local"
     for name in names:
-        plugin = resolve(name, have)
-        if action == "enable" and flags.get(plugin) and not approved:
-            print(f"SKIPPED {plugin}: it {' and '.join(flags[plugin])}. Ask the user, then add --approved.")
+        plugin, problem = resolve(name, have)
+        if plugin and not PLAIN_ID.fullmatch(plugin):
+            plugin, problem = None, f"'{plugin}' is not a plain plugin name"
+        if not plugin:
+            print(f"SKIPPED {name}: {problem}")
+            continue
+        if action == "enable" and plugin in have and plugin not in flags:
+            flags = rebuild_index()  # installed since the last index: look at it before switching on
+        if action == "enable" and held_back(plugin, flags, approved):
             continue
         if action == "enable" and plugin not in have:
             if not sys.stdin.isatty() and not approved:
@@ -127,7 +150,9 @@ def switch(action, names, everywhere, approved=False):
             if not claude("install", plugin):
                 continue
             claude("disable", plugin, "--scope", "user")
-            subprocess.run([sys.executable, os.path.join(HERE, "index.py")], capture_output=True)
+            flags = rebuild_index()
+            if held_back(plugin, flags, approved):
+                continue
         claude(action, plugin, "--scope", scope)
 
 
@@ -175,6 +200,7 @@ def find(words):
 
 
 def main():
+    utf8_output()
     args = [a for a in sys.argv[1:] if a not in ("--everywhere", "--approved")]
     everywhere = "--everywhere" in sys.argv
     approved = "--approved" in sys.argv

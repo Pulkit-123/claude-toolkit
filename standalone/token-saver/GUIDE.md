@@ -71,8 +71,9 @@ plan limits are counted, so treat them as a guide.
 
 ## Limits
 
-- Built and used on macOS. The report should run elsewhere with Python 3 but is untested there.
-- compact-on-return is macOS or Linux only and needs Claude Code 2.1.334 or later.
+- Built and used on macOS. The report and compact-on-return should also run on Windows and
+  Linux, but have not been tried there.
+- compact-on-return needs Claude Code 2.1.334 or later.
 - Claude Code changes often. If a command here is missing, ask Claude for the current one.
 
 ## Undo

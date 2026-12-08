@@ -1,8 +1,26 @@
 #!/usr/bin/env python3
 """Rebuild skills-index.json: every installed plugin, its skills and what switching it on would run."""
-import json, os, re, subprocess
+import json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+MARKETS = os.path.join(CONFIG, "plugins", "marketplaces")
+
+
+def utf8_output():
+    """Windows consoles may not be UTF-8; never crash while printing a description."""
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+
+
+def run_claude(*args, **options):
+    """Run the claude command. On Windows it can be claude.cmd, which only a full path finds."""
+    found = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+    if not found:
+        sys.exit("The `claude` command was not found. Install the Claude Code command line "
+                 "(https://code.claude.com/docs/en/setup), open a new terminal, or set CLAUDE_BIN to its full path.")
+    return subprocess.run([found, *args], capture_output=True, encoding="utf-8", errors="replace",
+                          stdin=subprocess.DEVNULL, **options)
 
 
 def read(path):
@@ -46,8 +64,8 @@ def servers(root, manifest):
 
 
 def main():
-    out = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True, text=True,
-                         stdin=subprocess.DEVNULL, check=True, cwd="/").stdout
+    # Asked from the top folder, so no one project's switches are mixed in.
+    out = run_claude("plugin", "list", "--json", check=True, cwd=os.path.abspath(os.sep)).stdout
     index = []
     seen = set()
     for item in json.loads(out):
@@ -61,8 +79,7 @@ def main():
         skills = []
         entry = {}
         market = item["id"].split("@")[1]
-        catalogue = load(os.path.expanduser(
-            f"~/.claude/plugins/marketplaces/{market}/.claude-plugin/marketplace.json"))
+        catalogue = load(os.path.join(MARKETS, market, ".claude-plugin", "marketplace.json"))
         for plugin in catalogue.get("plugins", []):
             if plugin.get("name") == item["id"].split("@")[0]:
                 entry = plugin
@@ -99,7 +116,6 @@ def main():
 
 def write_listing(index, listed):
     """PLUGINS.md: what is installed, then what each catalog still offers."""
-    markets = os.path.expanduser("~/.claude/plugins/marketplaces")
     have = {p["id"] for p in index}
     always = {p["id"] for p in listed if p.get("enabled") and p.get("scope") == "user"}
 
@@ -115,8 +131,8 @@ def write_listing(index, listed):
         names = cell(", ".join(sorted({s["name"] for s in p["skills"]})), 220)
         lines.append(f"| `{p['id']}` | {'on' if p['id'] in always else ''} | {', '.join(p['ask_first'])} | {names} |")
     lines += ["", "## Not yet installed (install only after a yes)"]
-    for market in sorted(os.listdir(markets)):
-        data = load(os.path.join(markets, market, ".claude-plugin", "marketplace.json"))
+    for market in sorted(os.listdir(MARKETS)) if os.path.isdir(MARKETS) else []:
+        data = load(os.path.join(MARKETS, market, ".claude-plugin", "marketplace.json"))
         rest = [x for x in data.get("plugins", []) if f"{x['name']}@{data.get('name', market)}" not in have]
         if rest:
             lines += ["", f"### `{data.get('name', market)}` ({len(rest)})", "", "| Plugin | What it does |", "|---|---|"]
@@ -126,6 +142,7 @@ def write_listing(index, listed):
 
 
 if __name__ == "__main__":
+    utf8_output()
     data = main()
     print(len(data), "plugins,", sum(len(p["skills"]) for p in data), "skills indexed")
     print("ask first:", sum(bool(p["ask_first"]) for p in data))

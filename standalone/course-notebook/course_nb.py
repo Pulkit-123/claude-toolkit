@@ -14,14 +14,13 @@ Covers Moodle/, Claude/ and loose files at the course root. The record lives in
 "extra" (more top-level folders to cover) and "skip" (paths never to upload).
 "allow" (paths to upload despite a privacy skip) needs the user's say-so.
 
-Syncing is on request only (since 5 Dec 2026): pass --asked only when the user
-has asked for NotebookLM in the current session.
+Syncing is on request only: pass --asked only when the user has asked for
+NotebookLM in the current session.
 
 The helper only ever creates a notebook and adds sources. It never deletes or
 shares anything. A changed file is added again as a newer dated copy.
 """
 import datetime
-import fcntl
 import hashlib
 import json
 import os
@@ -33,8 +32,15 @@ import tempfile
 import warnings
 import zipfile
 
+try:
+    import fcntl  # macOS and Linux
+except ImportError:
+    fcntl = None
+    import msvcrt  # Windows
+
 RECORD = ".notebooklm-sync.json"
 CLI = shutil.which("notebooklm") or "/opt/homebrew/bin/notebooklm"
+NOT_FOUND = "the `notebooklm` command was not found. Install notebooklm-py (see README), then open a new terminal."
 DIRECT = {".pdf", ".docx", ".pptx", ".txt", ".md", ".csv", ".epub"}
 SKIP_DIRS = {"node_modules", "venv", "__pycache__", "build", "dist"}
 INTERNAL = {"claude.md", "context.md", "journal.md", "ideas.md", "priorities.md",
@@ -64,12 +70,19 @@ def course_root(start):
         path = parent
 
 
+def slashed(rel):
+    return rel.replace("\\", "/")
+
+
 def load(root):
     data = {"notebook_id": None, "title": None, "files": {}, "extra": [], "skip": [], "allow": []}
     path = os.path.join(root, RECORD)
     if os.path.isfile(path):
         with open(path, encoding="utf-8") as handle:
             data.update(json.load(handle))
+    data["files"] = {slashed(k): v for k, v in data["files"].items()}
+    for key in ("extra", "skip", "allow"):
+        data[key] = [slashed(v) for v in data[key]]
     return data
 
 
@@ -99,7 +112,7 @@ def candidates(root, record):
         for folder, dirs, files in os.walk(os.path.join(root, top)):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
             for name in sorted(files):
-                yield os.path.relpath(os.path.join(folder, name), root)
+                yield slashed(os.path.relpath(os.path.join(folder, name), root))
 
 
 def sheet_text(path):
@@ -131,13 +144,23 @@ def text_of(path, ext):
             return sheet_text(path)
         if ext == ".pdf":
             if shutil.which("pdftotext"):
-                return subprocess.run(["pdftotext", "-q", path, "-"], capture_output=True,
-                                      text=True, errors="ignore", timeout=60).stdout
+                return subprocess.run(["pdftotext", "-q", "-enc", "UTF-8", path, "-"], capture_output=True,
+                                      encoding="utf-8", errors="ignore", timeout=60).stdout
             from pypdf import PdfReader
             return " ".join(page.extract_text() or "" for page in PdfReader(path).pages[:60])
     except Exception:
         return None
     return None
+
+
+def can_read_pdfs():
+    if shutil.which("pdftotext"):
+        return True
+    try:
+        import pypdf  # noqa: F401
+    except ImportError:
+        return False
+    return True
 
 
 def plan(root, record):
@@ -180,6 +203,9 @@ def plan(root, record):
             continue
         if any(f.get("sha256") == digest for f in record["files"].values()):
             continue
+        if not allowed and ext == ".pdf" and not can_read_pdfs():
+            skipped.append((rel, "cannot be privacy-checked: install pypdf or pdftotext"))
+            continue
         text = text_of(path, ext)
         if not allowed and text and len(set(EMAIL.findall(text))) >= 8:
             skipped.append((rel, "contains many email addresses"))
@@ -200,8 +226,12 @@ def plan(root, record):
 
 
 def run(*args):
-    done = subprocess.run([CLI, *args], capture_output=True, text=True,
-                          stdin=subprocess.DEVNULL, timeout=600)
+    try:
+        done = subprocess.run([CLI, *args], capture_output=True, encoding="utf-8", errors="replace",
+                              stdin=subprocess.DEVNULL, timeout=600,
+                              env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
+    except FileNotFoundError:
+        raise RuntimeError(NOT_FOUND)
     if done.returncode != 0:
         lines = (done.stderr or done.stdout).strip().splitlines()
         raise RuntimeError(lines[-1] if lines else "notebooklm failed")
@@ -265,7 +295,21 @@ def show(root, record, upload, skipped):
         print(f"Folders not covered: {', '.join(others)}")
 
 
+def lock_or_stop(handle):
+    """Held until the file is closed."""
+    try:
+        if fcntl:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        sys.exit("Another session is already syncing this course.")
+
+
 def main():
+    # Windows consoles may not be UTF-8; never crash on a file name.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     warnings.filterwarnings("ignore", module="openpyxl")
     asked = "--asked" in sys.argv
     args = [a for a in sys.argv[1:] if a != "--asked"]
@@ -273,7 +317,7 @@ def main():
         sys.exit(__doc__)
     command = args[0]
     if command == "sync" and not asked:
-        print("NotebookLM syncing is on request only (changed 5 Dec 2026). Nothing uploaded.\n"
+        print("NotebookLM syncing is on request only. Nothing uploaded.\n"
               "Add --asked only if the user has asked for NotebookLM in this session.")
         return
     root = course_root(args[1] if len(args) > 1 else os.getcwd())
@@ -289,10 +333,7 @@ def main():
         return
     with open(os.path.join(tempfile.gettempdir(),
                            "course-nb-" + hashlib.sha1(root.encode()).hexdigest()[:12]), "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            sys.exit("Another session is already syncing this course.")
+        lock_or_stop(lock)
         record = load(root)
         upload, skipped = plan(root, record)
         if not upload:

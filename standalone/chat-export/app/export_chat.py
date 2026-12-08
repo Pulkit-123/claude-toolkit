@@ -16,6 +16,7 @@ text) -> Export PDF.
 """
 import glob
 import html
+import io
 import json
 import os
 import re
@@ -27,7 +28,9 @@ import tempfile
 import time
 import threading
 import webbrowser
+import zipfile
 from datetime import datetime
+from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -146,7 +149,12 @@ def discover_sessions():
             continue
         if not first_user:
             continue  # empty session
-        title = custom or title or ai or (first_user[:70] + ("…" if len(first_user) > 70 else ""))
+        # A title taken from the first message must not carry a full path into the PDF and its file name.
+        plain, names = _hold_files(first_user)
+        for i, name in enumerate(names):
+            plain = plain.replace(f"\ue000{i}\ue001", name)
+        plain = " ".join(plain.split())
+        title = custom or title or ai or (plain[:70] + ("…" if len(plain) > 70 else ""))
         last = meta.get("lastActivityAt") or os.path.getmtime(path) * 1000
         sessions.append({
             "id": sid,
@@ -158,8 +166,9 @@ def discover_sessions():
             "archived": bool(meta.get("isArchived")),
             "desktop": bool(meta),
         })
+    sessions += [chat_row(sid, conv) for sid, conv in IMPORTED.items()]
     sessions.sort(key=lambda s: s["last"], reverse=True)
-    PATHS.update({x["id"]: x["path"] for x in sessions})
+    PATHS.update({x["id"]: x["path"] for x in sessions if x.get("path")})
     return sessions
 
 
@@ -284,6 +293,211 @@ def load_messages(path):
     return msgs
 
 
+# ───────────────────────── Claude Chat (claude.ai) data export ─────────────────────────
+# Chats from the Claude app's Chat tab live on Anthropic's servers, not on this computer.
+# The official export (Settings > Privacy > Export data) is read here and kept in memory only.
+
+IMPORTED = {}  # id -> conversation, until this window is closed
+MAX_IMPORT = 600 * 1024 * 1024  # upload
+MAX_UNPACKED = 1536 * 1024 * 1024
+
+
+def read_export(data):
+    """Bytes of the export .zip, or of its conversations.json -> list of conversations."""
+    if data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as pack:
+            found = [i for i in pack.infolist() if i.filename.rsplit("/", 1)[-1] == "conversations.json"]
+            if not found:
+                raise ValueError("That zip has no conversations.json. Choose the zip from Claude's data export.")
+            if sum(i.file_size for i in found) > MAX_UNPACKED:
+                raise ValueError("That export is too large to open.")
+            parts = [pack.read(i) for i in found]
+    else:
+        parts = [data]
+    out = []
+    for part in parts:
+        try:
+            rows = json.loads(part.decode("utf-8-sig"))
+        except (UnicodeDecodeError, ValueError):
+            raise ValueError("Could not read that file. Choose the export .zip or its conversations.json.")
+        if not isinstance(rows, list):
+            raise ValueError("That is not a Claude conversations.json.")
+        out += [c for c in rows if isinstance(c, dict) and isinstance(c.get("chat_messages"), list)]
+    return out
+
+
+def add_export(data):
+    """Remember the conversations that have messages; returns how many were read."""
+    count = 0
+    for n, conv in enumerate(read_export(data)):
+        if not conv["chat_messages"]:
+            continue
+        key = re.sub(r"[^A-Za-z0-9-]", "", str(conv.get("uuid") or "")) or f"n{len(IMPORTED)}-{n}"
+        IMPORTED["chat-" + key] = conv
+        count += 1
+    if not count:
+        raise ValueError("No Claude chats found in that file.")
+    return count
+
+
+def chat_row(sid, conv):
+    first = next((s["text"] for m in chat_messages(conv) if m["role"] == "user"
+                  for s in m["segs"] if s["kind"] == "text"), "")
+    first = re.sub(r"<[^>]+>", "", first).strip()
+    title = str(conv.get("name") or "").strip() or first[:70] or "Untitled chat"
+    when = _fmt_ts(str(conv.get("updated_at") or conv.get("created_at") or "")) or datetime(2000, 1, 1)
+    return {"id": sid, "title": title, "folder": "Claude Chat", "last": when.timestamp() * 1000,
+            "lastStr": when.strftime("%d %b %Y, %H:%M"), "archived": False, "desktop": False}
+
+
+def _current_branch(rows):
+    """Editing or retrying a message leaves older branches in the export; keep the newest one."""
+    by_id = {r["uuid"]: r for r in rows if r.get("uuid")}
+    if not rows or not all(r.get("parent_message_uuid") for r in rows):
+        return rows
+    node = max(rows, key=lambda r: str(r.get("created_at") or ""))
+    chain, seen = [], set()
+    while node is not None and id(node) not in seen:
+        seen.add(id(node))
+        chain.append(node)
+        parent = node["parent_message_uuid"]
+        node = by_id.get(parent)
+        if node is None and not parent.startswith("00000000-"):
+            return rows  # a link is missing: better to show everything than to drop messages
+    return chain[::-1]
+
+
+def chat_messages(conv):
+    """Same shape as load_messages, from one exported conversation."""
+    msgs = []
+    for row in _current_branch([r for r in conv.get("chat_messages", []) if isinstance(r, dict)]):
+        human = row.get("sender") == "human"
+        blocks = [b for b in row.get("content") or [] if isinstance(b, dict)]
+        if not any(b.get("type") in ("text", "thinking", "tool_use", "tool_result") for b in blocks):
+            blocks = [{"type": "text", "text": row.get("text") or ""}]
+        segs = []
+        for b in blocks:
+            kind = b.get("type")
+            if kind == "text" and str(b.get("text") or "").strip():
+                segs.append({"kind": "text", "text": str(b["text"]).strip()})
+            elif kind == "thinking" and str(b.get("thinking") or "").strip():
+                segs.append({"kind": "thinking", "text": str(b["thinking"]).strip()})
+            elif kind == "tool_use":
+                segs.append({"kind": "tool", "label": str(b.get("name") or "Tool"),
+                             "text": _tool_input(b.get("name"), b.get("input"))})
+            elif kind == "tool_result":
+                segs.append({"kind": "tool", "label": "Result", "text": _result_text(b.get("content"))})
+        files = [f for f in (row.get("attachments") or []) + (row.get("files") or []) if isinstance(f, dict)]
+        names = list(dict.fromkeys(str(f["file_name"]) for f in files if f.get("file_name")))
+        if names:
+            segs.insert(0, {"kind": "files", "text": "", "names": names})
+        for f in files:
+            if str(f.get("extracted_content") or "").strip():
+                segs.append({"kind": "system", "label": "Attached: " + str(f.get("file_name") or "pasted text"),
+                             "text": _clip(str(f["extracted_content"]), 2500)})
+        if not segs:
+            continue
+        role = "user" if human and any(s["kind"] != "tool" for s in segs) else "assistant"
+        ts = _fmt_ts(str(row.get("created_at") or ""))
+        if role == "assistant" and msgs and msgs[-1]["role"] == "assistant":
+            msgs[-1]["segs"] += segs
+        else:
+            msgs.append({"role": role, "ts": ts, "segs": segs})
+    return msgs
+
+
+# ───────────────────────── rendering ─────────────────────────
+
+_TAGS = {"p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "table", "thead", "tbody",
+         "tr", "th", "td", "pre", "code", "em", "strong", "b", "i", "u", "s", "del", "sup", "sub",
+         "blockquote", "a", "span"}
+_ATTRS = {"a": {"href", "title"}, "code": {"class"}, "ol": {"start"}, "th": {"style"}, "td": {"style"}}
+
+
+class _Safe(HTMLParser):
+    """Keeps the formatting Markdown produces; any other tag in a chat is shown as the text it is."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.out = []
+
+    def handle_starttag(self, tag, attrs):
+        # An unexpected attribute means it was probably not markup at all ("if a<b and c>d").
+        if tag not in _TAGS or any(k not in _ATTRS.get(tag, ()) for k, _ in attrs):
+            self.out.append(html.escape(self.get_starttag_text()))
+            return
+        kept = "".join(
+            f' {k}="{html.escape(v)}"' for k, v in attrs
+            if v is not None
+            and (k != "href" or re.match(r"(https?:|mailto:|#)", v, re.I))
+            and (k != "style" or re.fullmatch(r"text-align:\s*(left|right|center);?", v)))
+        self.out.append(f"<{tag}{kept}>")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        self.out.append(f"</{tag}>" if tag in _TAGS else html.escape(f"</{tag}>"))
+
+    def handle_data(self, data):
+        self.out.append(data.replace("<", "&lt;").replace(">", "&gt;"))
+
+    def handle_entityref(self, name):
+        self.out.append(f"&{name};")
+
+    def handle_charref(self, name):
+        self.out.append(f"&#{name};")
+
+
+def safe_html(fragment):
+    parser = _Safe()
+    parser.feed(fragment.replace("<!", "&lt;!").replace("<?", "&lt;?"))  # comments and the like show as text
+    parser.close()
+    return "".join(parser.out)
+
+
+_ATTACH = re.compile(r'(?<![\w.])@(?:"((?:/|~[/\\]|[A-Za-z]:\\)[^"\n]+)"|((?:/|~[/\\]|[A-Za-z]:\\)[^\s"]+))')
+_LOCAL_LINK = re.compile(r'<a href="(?!https?:|mailto:|#)[^"]*"[^>]*>(.*?)</a>', re.S)
+
+
+def _chip(name):
+    return f'<span class="file">{html.escape(name)}</span>'
+
+
+def _hold_files(text):
+    """Replace attached-file paths by markers Markdown leaves alone; returns (text, names)."""
+    names = []
+
+    def hold(match):
+        p = (match.group(1) or match.group(2)).rstrip("/\\")
+        names.append(re.split(r"[/\\]", p)[-1])
+        return f"\ue000{len(names) - 1}\ue001"  # Markdown strips \x02 and \x03
+
+    return _ATTACH.sub(hold, text), names
+
+
+def _markdown(md, text):
+    md.reset()
+    return safe_html(md.convert(_separate_lists(text)))
+
+
+_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+_LIST_START = re.compile(r"^ {0,3}(?:[-*+]|1[.)])\s+\S")
+
+
+def _separate_lists(text):
+    """Markdown needs a blank line before a list; chat messages often omit it."""
+    out, fenced = [], False
+    for line in text.split("\n"):
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif (not fenced and out and _LIST_START.match(line) and out[-1].strip()
+              and not _ITEM.match(out[-1]) and not out[-1].startswith((" ", "\t"))):
+            out.append("")
+        out.append(line)
+    return "\n".join(out)
+
+
 def render_messages(msgs):
     md = markdown.Markdown(extensions=["markdown.extensions." + x for x in ("tables", "fenced_code", "nl2br", "sane_lists")])
     esc = html.escape
@@ -293,11 +507,15 @@ def render_messages(msgs):
         for s in m["segs"]:
             k = s["kind"]
             if k == "text":
-                md.reset()
-                segs.append(f'<div class="seg seg-text">{md.convert(s["text"])}</div>')
+                text, names = _hold_files(s["text"]) if m["role"] == "user" else (s["text"], [])
+                converted = _LOCAL_LINK.sub(r"\1", _markdown(md, text))  # no local paths hidden in PDF links
+                for i, name in enumerate(names):
+                    converted = converted.replace(f"\ue000{i}\ue001", _chip(name))
+                segs.append(f'<div class="seg seg-text">{converted}</div>')
+            elif k == "files":
+                segs.append('<div class="seg seg-text"><p>' + " ".join(map(_chip, s["names"])) + "</p></div>")
             elif k == "thinking":
-                md.reset()
-                segs.append(f'<div class="seg seg-thinking"><div class="seg-label">Thinking</div>{md.convert(s["text"])}</div>')
+                segs.append(f'<div class="seg seg-thinking"><div class="seg-label">Thinking</div>{_markdown(md, s["text"])}</div>')
             else:
                 label = s.get("label") or ("System" if k == "system" else "Tool")
                 segs.append(f'<div class="seg seg-{k}"><div class="seg-label">{esc(label)}</div><pre>{esc(s["text"])}</pre></div>')
@@ -399,6 +617,7 @@ th { background: var(--bubble); font-weight: 600; } tr { break-inside: avoid; }
 pre { background: var(--codebg); border: 1px solid var(--rule); padding: 12px 15px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; line-height: 1.55; margin: 12px 0; }
 code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--bubble); padding: 1.5px 5px; border-radius: 5px; }
 pre code { background: none; padding: 0; font-size: inherit; }
+.file { font-family: "Anthropic Sans", -apple-system, "Segoe UI", sans-serif; font-size: .88em; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 7px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 blockquote { border-left: 3px solid #d6d2c4; margin: 12px 0; padding-left: 14px; color: #55544f; }
 @page { margin: 16mm; background: #faf9f5; }
 .user .body, pre, table { break-inside: avoid; }
@@ -485,16 +704,23 @@ input[type=text] { font:inherit; padding:6px 10px; border:1px solid var(--line);
 #list { max-width:820px; margin:0 auto; padding:20px; }
 .row { display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; border:1px solid var(--line); border-radius:10px; }
 .row .t { font-weight:600; } .row .m { color:var(--mut); font-size:12px; margin-top:3px; }
+.import { display:flex; gap:12px; align-items:center; margin-bottom:14px; color:var(--mut); font-size:12px; } .import button { flex:none; color:var(--fg); font-size:13px; }
 .tag { font-size:11px; border:1px solid var(--line); border-radius:99px; padding:0 7px; margin-left:6px; color:var(--mut); }
-#editor { display:none; } .page { max-width:820px; margin:0 auto; padding:20px 24px 80px; position:relative; }
+#editor { display:none; } .page { max-width:884px; margin:0 auto; padding:20px 56px 80px; position:relative; }
 .hint { color:var(--mut); font-size:12px; margin:0 0 16px; }
 #doc .msg { position:relative; } #doc .body { outline:none; }
 #doc .body:focus { box-shadow:0 0 0 2px color-mix(in srgb, var(--acc) 40%, transparent); border-radius:6px; }
-.msg .delmsg { position:absolute; top:8px; right:10px; font-size:12px; padding:2px 8px; opacity:0; background:var(--bg); color:var(--fg); }
+.msg .delmsg { position:absolute; top:-15px; right:0; font-size:11px; padding:1px 8px; opacity:0; background:var(--bg); color:var(--fg); z-index:3; }
 .msg:hover .delmsg { opacity:1; }
-#blockx { position:absolute; display:none; width:22px; height:22px; padding:0; line-height:1; border-radius:50%; background:#dc2626; color:#fff; border:none; z-index:4; font-size:14px; }
+#doc .body { cursor:text; } #doc .body:hover:not(:focus) { box-shadow:0 0 0 1px var(--line); border-radius:6px; }
+#tools { position:absolute; display:none; gap:3px; z-index:4; }
+#tools button { width:21px; height:21px; padding:0; line-height:1; border-radius:50%; color:#fff; border:none; font-size:14px; }
+#addline { background:#73726c; } #blockx { background:#dc2626; }
+#doc .target { outline:2px dashed #dc2626; outline-offset:2px; }
+.brk { flex-basis:100%; height:0; } #count { color:var(--mut); font-size:12px; }
+::highlight(hit) { background:#ffd54a; color:#141413; }
 #status { color:var(--mut); font-size:12px; }
-@media print { header.bar, .hint, .delmsg, #blockx, #list { display:none !important; } .page { padding:0; max-width:none; } }
+@media print { header.bar, .hint, .delmsg, #tools, #list { display:none !important; } .page { padding:0; max-width:none; } }
 __DOCCSS__
 </style></head><body>
 <header class="bar">
@@ -506,23 +732,35 @@ __DOCCSS__
     <label><input type="checkbox" id="k-thinking"> thinking</label>
     <label><input type="checkbox" id="k-tool"> tool calls</label>
     <label><input type="checkbox" id="k-system"> system / other</label>
-    <button id="undo" disabled>Undo delete</button>
+    <button id="undo" disabled>Undo</button>
     <button id="print">Print…</button>
     <button id="export" class="pri">Export PDF</button>
+    <span class="brk"></span>
+    <input type="text" id="find" size="16" placeholder="Find a word…">
+    <input type="text" id="repl" size="16" placeholder="Replace with…">
+    <label><input type="checkbox" id="case"> match case</label>
+    <button id="next">Find next</button>
+    <button id="rep1">Replace</button>
+    <button id="repall">Replace all</button>
+    <button id="paths" title="Turn long file paths into just the file or folder name">Shorten file paths</button>
+    <span id="count"></span>
   </span>
   <span id="status"></span>
 </header>
-<div id="list"><input type="text" id="q" placeholder="Search sessions…" style="width:100%;margin-bottom:14px"><div id="rows"></div></div>
+<div id="list"><div class="import">
+  <div>Claude Code sessions are listed automatically. For chats from the Claude app's <b>Chat</b> tab or claude.ai: in Claude open <b>Settings &gt; Privacy &gt; Export data</b>, download the zip from the email, then open it here.</div>
+  <button id="openexport">Open Claude Chat export…</button><input type="file" id="exportfile" accept=".zip,.json" multiple hidden>
+</div><input type="text" id="q" placeholder="Search sessions…" style="width:100%;margin-bottom:14px"><div id="rows"></div></div>
 <div id="editor"><div class="page">
-  <p class="hint">Edit freely: click into any message to change or delete text. Hover a paragraph/table/code block and click the red × to remove it, or use “Delete message”. Nothing here touches the original chat.</p>
+  <p class="hint">Click in any message and type to change words. Press Enter to add a line, Backspace to remove one. Hover a line, bullet or block for <b>+</b> (add a line below) and <b>×</b> (remove it). Undo or ⌘Z / Ctrl+Z reverses edits. Nothing here touches the original chat.</p>
   <div id="doc"></div>
 </div></div>
-<button id="blockx" title="Remove this block">×</button>
+<span id="tools"><button id="addline" title="Add a line below">+</button><button id="blockx" title="Remove this">×</button></span>
 <script>
 const T = new URLSearchParams(location.search).get('t');
 const api = (p, o={}) => fetch(p + (p.includes('?')?'&':'?') + 't=' + T, o).then(async r => { const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j; });
 const $ = s => document.querySelector(s);
-let sessions = [], cur = null, undoStack = [];
+let sessions = [], cur = null, undoStack = [], dirty = false, lastType = 0, hit = null;
 const status = (m, bad) => { $('#status').textContent = m; $('#status').style.color = bad ? '#dc2626' : ''; };
 
 function showRows() {
@@ -536,55 +774,170 @@ function showRows() {
     if (s.archived) el.querySelector('.m').insertAdjacentHTML('beforeend', '<span class="tag">archived</span>');
   });
 }
-async function init() { sessions = (await api('/api/sessions')).sessions; showRows(); if (!sessions.length) status('No Claude Code sessions found on this computer. See README.', true); }
+async function init() { sessions = (await api('/api/sessions')).sessions; showRows(); if (!sessions.length) status('No Claude Code sessions on this computer. You can still open a Claude Chat export.'); }
 $('#q').oninput = showRows;
+$('#openexport').onclick = () => $('#exportfile').click();
+$('#exportfile').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  let added = 0;
+  try {
+    for (const f of files) { status('Reading ' + f.name + '…'); added += (await api('/api/import', { method:'POST', body:f })).added; }
+    sessions = (await api('/api/sessions')).sessions; $('#q').value = 'Claude Chat'; showRows();
+    status(added + (added === 1 ? ' Claude chat' : ' Claude chats') + ' opened. Kept only until you close the tool.');
+  } catch (err) { status(err.message, true); }
+  e.target.value = '';
+};
 $('#rows').onclick = async e => {
   const b = e.target.closest('.row'); if (!b) return;
   status('Loading…');
   try {
     const j = await api('/api/session?id=' + b.dataset.id);
-    cur = j; $('#doc').innerHTML = j.html; $('#title').value = (sessions.find(x => x.id === b.dataset.id) || {}).title || 'Claude chat'; undoStack = []; $('#undo').disabled = true;
+    cur = j; $('#doc').innerHTML = j.html; $('#title').value = (sessions.find(x => x.id === b.dataset.id) || {}).title || 'Claude chat'; undoStack = []; $('#undo').disabled = true; dirty = false; lastType = 0; clearHit(); $('#find').value = $('#repl').value = $('#count').textContent = '';
     $('#list').style.display = 'none'; $('#editor').style.display = 'block'; $('#editbar').style.display = 'inline-flex';
     $('#doc').classList.add('no-ts'); KINDS.forEach(k => $('#k-' + k).checked = false); applyKinds(); scrollTo(0,0);
   } catch (err) { status(err.message, true); }
 };
-$('#back').onclick = () => { $('#editor').style.display='none'; $('#editbar').style.display='none'; $('#list').style.display='block'; status(''); };
+$('#back').onclick = () => { if (dirty && !confirm('Leave this chat? Your edits will be lost.')) return; dirty = false; hideTools(); clearHit(); $('#editor').style.display='none'; $('#editbar').style.display='none'; $('#list').style.display='block'; status(''); };
 
-function snapshot() { undoStack.push($('#doc').innerHTML); if (undoStack.length > 40) undoStack.shift(); $('#undo').disabled = false; }
-$('#undo').onclick = () => { if (undoStack.length) $('#doc').innerHTML = undoStack.pop(); $('#undo').disabled = !undoStack.length; $('#blockx').style.display='none'; };
+function snapshot() {
+  untarget(); undoStack.push($('#doc').innerHTML); if (undoStack.length > 60) undoStack.shift();
+  $('#undo').disabled = false; dirty = true; lastType = 0;
+}
+function undo() {
+  if (!undoStack.length) return;
+  $('#doc').innerHTML = undoStack.pop(); $('#undo').disabled = !undoStack.length; lastType = 0;
+  hideTools(); clearHit(); applyKinds();
+}
+$('#undo').onclick = undo;
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 $('#ts').onchange = () => $('#doc').classList.toggle('no-ts', !$('#ts').checked);
 const KINDS = ['thinking', 'tool', 'system'];
 const kindOn = k => $('#k-' + k).checked;
 function applyKinds() {
   KINDS.forEach(k => $('#doc').classList.toggle('hide-' + k, !kindOn(k)));
   let shown = 0;
+  const segOn = sg => !KINDS.some(k => sg.classList.contains('seg-' + k) && !kindOn(k));
   document.querySelectorAll('#doc .msg').forEach(m => {   // hide turns that have nothing visible left
-    const vis = [...m.querySelectorAll('.seg')].some(sg => !KINDS.some(k => sg.classList.contains('seg-' + k) && !kindOn(k)));
+    const vis = [...m.querySelector('.body').childNodes].some(n => n.nodeType === 1 && n.classList.contains('seg') ? segOn(n) : n.textContent.trim());
     m.style.display = vis ? '' : 'none'; if (vis) shown++;
   });
-  $('#blockx').style.display = 'none'; status(shown + ' messages shown');
+  hideTools(); status(shown + ' messages shown');
 }
 KINDS.forEach(k => $('#k-' + k).onchange = applyKinds);
 
-// delete-message buttons (added on the fly so they never get exported)
+// ── typing: one undo step per burst of edits; pasted text arrives plain ──
+$('#doc').addEventListener('beforeinput', e => {
+  if (e.inputType.startsWith('history')) { e.preventDefault(); if (e.inputType === 'historyUndo') undo(); return; }
+  const now = Date.now(); if (now - lastType > 1000) snapshot(); lastType = now;
+});
+$('#doc').addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+$('#doc').addEventListener('focusin', () => { document.execCommand('defaultParagraphSeparator', false, 'p'); lastType = 0; });
+addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && $('#editor').style.display === 'block' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); undo(); }
+});
+
+// ── hover tools in the left margin (added on the fly so they never get exported) ──
+const tools = $('#tools');
+function untarget() { document.querySelectorAll('#doc .target').forEach(n => { n.classList.remove('target'); if (!n.className) n.removeAttribute('class'); }); }
+function hideTools() { untarget(); tools.style.display = 'none'; tools._blk = null; }
 $('#doc').addEventListener('mouseover', e => {
   const msg = e.target.closest('.msg'); if (msg && !msg.querySelector('.delmsg')) msg.insertAdjacentHTML('afterbegin', '<button class="delmsg" contenteditable="false">Delete message</button>');
-  const blk = e.target.closest('.seg-text > *, .body > .seg:not(.seg-text)'); const x = $('#blockx');
-  if (blk) { const r = blk.getBoundingClientRect(); x.style.display = 'block'; x.style.top = (scrollY + r.top + 2) + 'px'; x.style.left = (scrollX + r.right - 26) + 'px'; x._blk = blk; }
+  const blk = e.target.closest('.seg-text li, .seg-text tr, .seg-text > *, .body > .seg:not(.seg-text)');
+  if (!blk) return;
+  if (tools._blk && blk !== tools._blk && blk.contains(tools._blk)) return;   // crossing a list's indent on the way to the buttons
+  const r = blk.getBoundingClientRect();
+  tools.style.display = 'flex'; tools._blk = blk;
+  tools.style.top = (scrollY + r.top + 1) + 'px'; tools.style.left = (scrollX + $('.page').getBoundingClientRect().left + 6) + 'px';
 });
-$('#doc').addEventListener('click', e => { const d = e.target.closest('.delmsg'); if (d) { snapshot(); d.closest('.msg').remove(); $('#blockx').style.display='none'; } });
+$('#blockx').onmouseenter = () => tools._blk && tools._blk.classList.add('target');
+$('#blockx').onmouseleave = untarget;
+$('#doc').addEventListener('click', e => { const d = e.target.closest('.delmsg'); if (d) { snapshot(); d.closest('.msg').remove(); hideTools(); } });
 $('#blockx').onclick = () => {
-  const b = $('#blockx')._blk; if (!b || !b.isConnected) return; snapshot();
-  const par = b.parentElement, body = par.closest('.body'), msg = par.closest('.msg');
-  b.remove(); $('#blockx').style.display = 'none';
-  if (par.classList.contains('seg-text') && !par.textContent.trim()) par.remove();
-  if (!body.querySelector('.seg')) msg.remove();
+  const b = tools._blk; if (!b || !b.isConnected) return; snapshot();
+  const msg = b.closest('.msg'), body = msg.querySelector('.body');
+  let par = b.parentElement; b.remove(); hideTools();
+  while (par !== body && !par.textContent.trim()) { const up = par.parentElement; par.remove(); par = up; }   // drop emptied lists/tables
+  if (!body.textContent.trim()) msg.remove();
 };
-document.addEventListener('scroll', () => { $('#blockx').style.display = 'none'; }, {passive:true});
+$('#addline').onclick = () => {
+  const b = tools._blk; if (!b || !b.isConnected) return; snapshot();
+  let el;
+  if (b.tagName === 'LI') el = document.createElement('li');
+  else if (b.tagName === 'TR') { el = b.cloneNode(true); [...el.children].forEach(c => c.innerHTML = '<br>'); }
+  else { el = document.createElement('p'); el.className = 'added'; }
+  if (b.tagName !== 'TR') el.innerHTML = '<br>';
+  if (b.classList.contains('seg')) { const sg = document.createElement('div'); sg.className = 'seg seg-text'; sg.append(el); b.after(sg); }
+  else if (b.tagName === 'TR' && b.parentElement.tagName === 'THEAD') { const tb = b.closest('table').tBodies[0]; if (!tb) return; el.querySelectorAll('th').forEach(c => { const td = document.createElement('td'); td.innerHTML = '<br>'; c.replaceWith(td); }); tb.prepend(el); }
+  else b.after(el);
+  const target = el.tagName === 'TR' ? el.firstElementChild : el;
+  target.closest('.body').focus({ preventScroll: true });
+  const range = document.createRange(); range.setStart(target, 0); range.collapse(true);
+  getSelection().removeAllRanges(); getSelection().addRange(range); hideTools();
+};
+document.addEventListener('scroll', hideTools, { passive: true });
+
+// ── find / replace ──
+const textNodes = () => [...document.querySelectorAll('#doc .body')].flatMap(b => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) out.push(w.currentNode); return out; });
+const findRe = () => new RegExp($('#find').value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $('#case').checked ? 'g' : 'gi');
+const matches = () => $('#find').value ? textNodes().flatMap(node => [...node.nodeValue.matchAll(findRe())].map(m => ({ node, start: m.index, end: m.index + m[0].length }))) : [];
+const isShown = m => m.node.parentElement.getClientRects().length > 0;
+function clearHit() { hit = null; if (window.CSS && CSS.highlights) CSS.highlights.delete('hit'); }
+function showCount() {
+  const all = matches(), vis = all.filter(isShown).length;
+  $('#count').textContent = $('#find').value ? vis + ' found' + (all.length > vis ? ` (+${all.length - vis} in switched-off parts)` : '') : '';
+}
+function findNext() {
+  const vis = matches().filter(isShown);
+  if (!vis.length) { clearHit(); showCount(); return; }
+  let i = 0;
+  if (hit && hit.node.isConnected) i = Math.max(0, vis.findIndex(m => m.node === hit.node ? m.start >= hit.end : hit.node.compareDocumentPosition(m.node) & Node.DOCUMENT_POSITION_FOLLOWING));
+  hit = vis[i];
+  const r = document.createRange(); r.setStart(hit.node, hit.start); r.setEnd(hit.node, hit.end);
+  if (window.Highlight && CSS.highlights) CSS.highlights.set('hit', new Highlight(r));   // marks it without moving the cursor
+  hit.node.parentElement.scrollIntoView({ block: 'center' });
+  $('#count').textContent = `${i + 1} of ${vis.length}`;
+}
+$('#find').oninput = $('#case').onchange = () => { clearHit(); showCount(); };
+$('#find').onkeydown = $('#repl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); findNext(); } };
+$('#next').onclick = findNext;
+$('#rep1').onclick = () => {
+  const still = hit && hit.node.isConnected && matches().some(m => m.node === hit.node && m.start === hit.start);
+  if (!still) return findNext();
+  snapshot();
+  const v = hit.node.nodeValue, w = $('#repl').value;
+  hit.node.nodeValue = v.slice(0, hit.start) + w + v.slice(hit.end);
+  hit.end = hit.start + w.length; findNext();
+};
+function rewriteText(fn) {   // apply fn to every text node; one undo step
+  const changes = textNodes().map(n => [n, fn(n.nodeValue)]).filter(([n, v]) => v !== n.nodeValue);
+  if (changes.length) { snapshot(); changes.forEach(([n, v]) => n.nodeValue = v); clearHit(); }
+}
+$('#repall').onclick = () => {
+  const n = matches().length; if (!n) return showCount();
+  const w = $('#repl').value; rewriteText(v => v.replace(findRe(), () => w));
+  $('#count').textContent = ''; status(`Replaced ${n} (Undo reverses it)`);
+};
+
+// ── long file paths → just the file or folder name ──
+const QUOTED_PATH = /(["'`])((?:~(?=[\/\\])|\/(?:Users|home|private|tmp|var|Volumes|Applications|opt)(?=\/)|[A-Za-z]:(?:\\{1,2}|\/)Users(?=[\/\\]))[\/\\][^"'`\n]*)\1/g;
+const BARE_PATH = /(?<![\w.:\/\\-])(?:~(?=[\/\\])|\/(?:Users|home|private|tmp|var|Volumes|Applications|opt)(?=\/)|[A-Za-z]:(?:\\{1,2}|\/)Users(?=[\/\\]))(?:(?:\/|\\{1,2})(?![^\/\\\n]*\s~)[^\/\\\n"'`<>| ](?:[^\/\\\n"'`<>|]{0,80}?[^\/\\\n"'`<>| ])?(?=[\/\\]))*(?:\/|\\{1,2})[^\s\/\\"'`<>|),;\]]*/g;
+function shortPath(p) {
+  const tail = (p.match(/[.:]+$/) || [''])[0]; p = p.slice(0, p.length - tail.length);
+  if (/^(\/(Users|home)\/[^\/]+|[A-Za-z]:(?:\\{1,2}|\/)Users(?:\\{1,2}|\/)[^\\\/]+)[\/\\]*$/.test(p)) return '~' + tail;   // a bare home folder would show the user name
+  const parts = p.split(/[\/\\]/).filter(Boolean);
+  return parts[parts.length - 1] + (/[\/\\]$/.test(p) ? '/' : '') + tail;
+}
+$('#paths').onclick = () => {
+  let n = 0;
+  rewriteText(v => v.replace(QUOTED_PATH, (all, q, p) => (n++, q + shortPath(p) + q)).replace(BARE_PATH, p => (n++, shortPath(p))));
+  status(n ? `Shortened ${n} file path${n > 1 ? 's' : ''} (Undo reverses it)` : 'No long file paths found');
+};
 
 function cleanDoc() {
   const c = $('#doc').cloneNode(true);
   c.querySelectorAll('.delmsg').forEach(n => n.remove());
+  c.querySelectorAll('.target').forEach(n => n.classList.remove('target'));
+  c.querySelectorAll('p.added').forEach(n => { if (!n.textContent.trim()) n.remove(); });
   c.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
   KINDS.forEach(k => { if (!kindOn(k)) c.querySelectorAll('.seg-' + k).forEach(n => n.remove()); });
   c.querySelectorAll('.msg').forEach(m => { m.removeAttribute('style'); if (!m.querySelector('.body').textContent.trim()) m.remove(); });
@@ -595,7 +948,7 @@ $('#export').onclick = async () => {
   try {
     const j = await api('/api/export', { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ title: $('#title').value, subtitle: cur.subtitle, body: cleanDoc(), timestamps: $('#ts').checked }) });
-    status('Saved: ' + j.path);
+    status('Saved: ' + j.path); dirty = false;
     await api('/api/reveal', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ path: j.path }) });
   } catch (err) { status(err.message, true); }
   $('#export').disabled = false;
@@ -643,11 +996,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, json.dumps({"sessions": [{k: v for k, v in s.items() if k != "path"} for s in discover_sessions()]}))
             elif u.path == "/api/session":
                 sid = q.get("id", [""])[0]
-                if sid not in PATHS:
+                if sid not in PATHS and sid not in IMPORTED:
                     discover_sessions()
-                if sid not in PATHS:
+                if sid not in PATHS and sid not in IMPORTED:
                     return self._send(404, json.dumps({"error": "session not found"}))
-                msgs = load_messages(PATHS[sid])
+                msgs = chat_messages(IMPORTED[sid]) if sid in IMPORTED else load_messages(PATHS[sid])
                 dates = [m["ts"] for m in msgs if m["ts"]]
                 sub = ""
                 if dates:
@@ -665,6 +1018,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             n = int(self.headers.get("Content-Length", 0))
+            if u.path == "/api/import":
+                if n > MAX_IMPORT:
+                    self.close_connection = True
+                    return self._send(413, json.dumps({"error": "That file is too large to open."}))
+                try:
+                    return self._send(200, json.dumps({"added": add_export(self.rfile.read(n))}))
+                except (ValueError, zipfile.BadZipFile) as e:
+                    return self._send(400, json.dumps({"error": str(e)}))
             data = json.loads(self.rfile.read(n) or b"{}")
             if u.path == "/api/export":
                 page = build_pdf_html(data.get("title") or "Claude chat", data.get("subtitle", ""), data.get("body", ""), data.get("timestamps", False))

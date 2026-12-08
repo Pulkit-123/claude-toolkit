@@ -1,6 +1,6 @@
 {
   "name": "compact-on-return",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "After a break of over an hour in a large session, compact first, then run the message you typed.",
   "userConfig": {
     "minTokens": {

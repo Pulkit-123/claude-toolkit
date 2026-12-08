@@ -8,6 +8,8 @@ Rules for this setup:
 - Add to existing files. Never overwrite them. If something is already there, say so.
 - Read any script or hook in this folder before running or installing it, and tell them what it does.
 - Change nothing that is not listed here.
+- On Windows use `python` (or `py`) wherever this file says `python3`, and `\` in paths. `~/.claude` is
+  `%USERPROFILE%\.claude`. Windows has not been tested: say so, and show any error as it is.
 
 ## 1. Baseline
 Run `python3 tools/usage_report.py` (last 30 days). It only reads local transcripts.
@@ -39,8 +41,8 @@ If their file already has rules that conflict, show both and ask which wins.
 
 ## 7. compact-on-return (optional, recommend skipping unless they want it)
 First tell them the gain is marginal and can be negative (see README), and that it is a
-hook that runs on every message they type. Requirements: Claude Code 2.1.334 or later,
-macOS or Linux. A desktop app may bundle a newer `claude` than the one on PATH.
+hook that runs on every message they type. Requirements: Claude Code 2.1.334 or later
+(tested on macOS only). A desktop app may bundle a newer `claude` than the one on PATH.
 
     claude plugin test mods/compact-on-return
     claude plugin marketplace add "<full path to this folder>/mods"
