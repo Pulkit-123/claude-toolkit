@@ -48,6 +48,12 @@ details, file paths with their name, keys or passwords. There is no automatic us
 **How:** fixes go as a pull request to `main` from a branch; their own changes as a branch with a pull request; feedback as an
 issue with the "Feedback from use" form. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## New tools are welcome too
+If you help the person build something reusable that would sit well beside these tools, you may suggest adding it to the toolkit.
+The same rules apply: offer once, after the work is done; show every file that would be published; remove personal details;
+check it is theirs to share (not their employer's, school's or someone else's); and send nothing without a clear yes.
+Follow "Add a new tool" in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Warnings to pass on
 - **Gemini second opinion** sends prompts, which can include code and plans, to outside services; free tiers may log or train on them.
   Before suggesting optional keys, tell the person: Mistral's free mode no longer includes API calls, and Cohere's terms

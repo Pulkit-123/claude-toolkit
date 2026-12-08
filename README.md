@@ -56,6 +56,7 @@ This is open source, and fixes and ideas are very welcome:
 - **Fixed a bug?** Send a pull request to `main`.
 - **Built something on top?** Push it as a branch and open a pull request.
 - **Had to correct a tool, or wanted something it lacks?** Tell us with the "Feedback from use" form.
+- **Have a tool of your own?** Add it here. New tools are warmly welcome, big or small: see [Add a new tool](CONTRIBUTING.md#add-a-new-tool).
 
 Your Claude can prepare any of these. It will show you exactly what would be shared, with your details removed, and send nothing without your yes. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 
