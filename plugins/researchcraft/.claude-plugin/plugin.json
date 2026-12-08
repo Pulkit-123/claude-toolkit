@@ -1,0 +1,8 @@
+{
+  "name": "researchcraft",
+  "description": "Research skill: scope the question, rank sources, match depth to the stakes, report what could not be confirmed.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Pulkit Agrawal (Pulkit-123)"
+  }
+}

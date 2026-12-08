@@ -1,0 +1,338 @@
+# slidecraft theme registry
+#
+# Each theme is pure data: colors + fonts + layout-rhythm notes, consumed by the same DSL
+# primitives (dsl/primitives.py). Adding a theme means adding an entry here, not new code.
+#
+# `source: validated` = colors pulled directly from a real deck's OOXML theme or a firm's
+#   published brand guidelines. `source: approximated` = a good-faith match to the firm's
+#   known public palette, not verified against an official brand book — treat as a starting
+#   point, not gospel, if this ever needs to look pixel-exact for that firm.
+# `source: original` = not modeled on any real firm; a look built for slidecraft itself.
+#
+# Font fallbacks matter: mind LibreOffice vs PowerPoint font substitution.
+# `fallback_*` fonts must be ones confirmed installed in the render environment
+# (`fc-list | grep -i <name>`) — never assume a licensed/branded font is present.
+
+classic-navy:
+  display_name: "Classic Navy (validated)"
+  source: validated
+  provenance: >
+    A navy and bright-blue palette taken from a real deck's PowerPoint theme and checked in
+    use. Colors below match that theme's slots.
+  colors:
+    text_primary: "#2E3B42"       # dk1 — near-black, not pure black
+    heading_navy: "#192890"       # dk2 — used for titles/section headers
+    accent: "#245FFF"             # accent1 — primary bright blue accent
+    accent_secondary: "#80EDD9"   # accent2 — mint/teal, used sparingly
+    neutral_1: "#5D6F7A"          # accent3 — mid gray, secondary text
+    neutral_2: "#95A9B4"          # accent4 — light gray-blue, dividers/inactive
+    neutral_3: "#E6EBEE"          # accent5 — very light gray, card backgrounds
+    neutral_4: "#F4F8FA"          # accent6 — near-white, footer band
+    semantic_negative: "#C03045"  # warning / negative stats
+    semantic_positive: "#1FA98C"  # positive stats
+    background: "#FFFFFF"
+  fonts:
+    display: "Reckless SemiBold"    # licensed font, may not be installed
+    body: "Inter V"
+    fallback_display: "Inter"       # bold weight as display fallback if Reckless isn't installed
+    fallback_body: "Inter"
+  logo: null   # no logo bundled; supply your own per deck
+  notes: >
+    The single validated reference point for the whole theme repository — when in doubt about
+    what "good" looks like for this project, this is the theme to compare against.
+
+mbb-navy:
+  display_name: "MBB Navy (generic)"
+  source: approximated
+  provenance: "McKinsey/BCG-style breakdown from public design writeups, not one firm's exact brand book."
+  colors:
+    text_primary: "#1F2937"
+    heading_navy: "#003366"
+    accent: "#003366"
+    accent_secondary: "#5B9BD5"
+    neutral_1: "#6B7280"
+    neutral_2: "#9CA3AF"
+    neutral_3: "#E5E7EB"
+    neutral_4: "#F3F4F6"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E7A4C"
+    background: "#FFFFFF"
+  fonts:
+    display: "Helvetica Neue"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "The generic 'default consulting deck' look — asymmetric exhibit+commentary layouts, restrained color."
+
+mckinsey-teal:
+  display_name: "McKinsey Teal"
+  source: approximated
+  provenance: "Public breakdowns of McKinsey's 2020+ template refresh."
+  colors:
+    text_primary: "#1A1A1A"
+    heading_navy: "#034641"
+    accent: "#034641"
+    accent_secondary: "#4FA88A"
+    neutral_1: "#6E6E6E"
+    neutral_2: "#9B9B9B"
+    neutral_3: "#E8E8E6"
+    neutral_4: "#F5F5F3"
+    semantic_negative: "#A6192E"
+    semantic_positive: "#2E7D32"
+    background: "#FFFFFF"
+  fonts:
+    display: "EB Garamond"
+    body: "Inter"
+    fallback_display: "Georgia"
+    fallback_body: "Arial"
+  logo: null
+  notes: "Serif display + sans body is the distinguishing move vs. the other MBB looks — don't drop it."
+
+bcg-navy:
+  display_name: "BCG Navy"
+  source: approximated
+  colors:
+    text_primary: "#1C1C1C"
+    heading_navy: "#003366"
+    accent: "#003366"
+    accent_secondary: "#7FB2E5"
+    neutral_1: "#5A5A5A"
+    neutral_2: "#A0A0A0"
+    neutral_3: "#E3E9F0"
+    neutral_4: "#F2F5F9"
+    semantic_negative: "#C0392B"
+    semantic_positive: "#1E8449"
+    background: "#FFFFFF"
+  fonts:
+    display: "Trebuchet MS"
+    body: "Trebuchet MS"
+    fallback_display: "Verdana"
+    fallback_body: "Arial"
+  logo: null
+  notes: "Higher information density than McKinsey/Bain — tighter line spacing, more per slide, two-column-first."
+
+bain-red:
+  display_name: "Bain Red"
+  source: approximated
+  colors:
+    text_primary: "#1A1A1A"
+    heading_navy: "#1A1A1A"
+    accent: "#CC0000"
+    accent_secondary: "#F2A0A0"
+    neutral_1: "#6B6B6B"
+    neutral_2: "#A6A6A6"
+    neutral_3: "#EAEAEA"
+    neutral_4: "#F6F6F6"
+    semantic_negative: "#CC0000"
+    semantic_positive: "#2E7D32"
+    background: "#FFFFFF"
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: >
+    Results-Pyramid structure (answer -> reasons -> evidence). Accent red used only for the
+    ONE number/series that matters per slide — "overuse dilutes impact" is the house rule.
+
+deloitte-green:
+  display_name: "Deloitte Green"
+  source: approximated
+  colors:
+    text_primary: "#1A1A1A"
+    heading_navy: "#1A1A1A"
+    accent: "#86BC25"
+    accent_secondary: "#43B02A"
+    neutral_1: "#6A6A6A"
+    neutral_2: "#A6A6A6"
+    neutral_3: "#E8E8E8"
+    neutral_4: "#F5F5F5"
+    semantic_negative: "#DA291C"
+    semantic_positive: "#43B02A"
+    background: "#FFFFFF"
+  fonts:
+    display: "Open Sans"
+    body: "Open Sans"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "Big-4 register: slightly bolder/blockier than MBB restraint, still one-accent discipline."
+
+ey-yellow-black:
+  display_name: "EY Yellow/Black"
+  source: approximated
+  colors:
+    text_primary: "#2E2E38"
+    heading_navy: "#2E2E38"
+    accent: "#FFE600"
+    accent_secondary: "#000000"
+    neutral_1: "#6A6A72"
+    neutral_2: "#A0A0A6"
+    neutral_3: "#EDEDED"
+    neutral_4: "#F7F7F7"
+    semantic_negative: "#C7384F"
+    semantic_positive: "#2CA02C"
+    background: "#FFFFFF"
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: >
+    High-contrast, bold black text on white with yellow as a pure highlight color (never body
+    text on yellow — legibility fails). Use yellow only for accent bars, badges, single stats.
+
+pwc-orange:
+  display_name: "PwC Orange"
+  source: approximated
+  colors:
+    text_primary: "#2D2D2D"
+    heading_navy: "#2D2D2D"
+    accent: "#D04A02"
+    accent_secondary: "#EB8C00"
+    neutral_1: "#6E6E6E"
+    neutral_2: "#A3A3A3"
+    neutral_3: "#EAEAEA"
+    neutral_4: "#F6F6F6"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#2E7D32"
+    background: "#FFFFFF"
+  fonts:
+    display: "Georgia"
+    body: "Arial"
+    fallback_display: "Georgia"
+    fallback_body: "Arial"
+  logo: null
+  notes: "Warm accent against otherwise neutral gray/charcoal palette."
+
+kpmg-blue:
+  display_name: "KPMG Blue"
+  source: approximated
+  colors:
+    text_primary: "#1A1A2E"
+    heading_navy: "#00338D"
+    accent: "#00338D"
+    accent_secondary: "#0091DA"
+    neutral_1: "#6B6B7A"
+    neutral_2: "#A0A0AD"
+    neutral_3: "#E5E8ED"
+    neutral_4: "#F4F6F8"
+    semantic_negative: "#983418"
+    semantic_positive: "#00A3A1"
+    background: "#FFFFFF"
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "Deep blue primary with a brighter cyan-blue secondary for charts/callouts."
+
+accenture-purple:
+  display_name: "Accenture Purple"
+  source: approximated
+  colors:
+    text_primary: "#1A1A1A"
+    heading_navy: "#1A1A1A"
+    accent: "#A100FF"
+    accent_secondary: "#460073"
+    neutral_1: "#6B6B6B"
+    neutral_2: "#A6A6A6"
+    neutral_3: "#EDEAF2"
+    neutral_4: "#F7F5FA"
+    semantic_negative: "#C0392B"
+    semantic_positive: "#2E7D32"
+    background: "#FFFFFF"
+  fonts:
+    display: "Graphik"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "The boldest brand accent in this set — hold the one-accent discipline extra strictly or it reads gimmicky."
+
+modern-tech:
+  display_name: "Modern Tech / Product"
+  source: original
+  colors:
+    text_primary: "#0F172A"
+    heading_navy: "#0F172A"
+    accent: "#6366F1"
+    accent_secondary: "#22D3EE"
+    neutral_1: "#64748B"
+    neutral_2: "#94A3B8"
+    neutral_3: "#E2E8F0"
+    neutral_4: "#F1F5F9"
+    semantic_negative: "#DC2626"
+    semantic_positive: "#16A34A"
+    background: "#FFFFFF"
+  fonts:
+    display: "Inter"
+    body: "Inter"
+    fallback_display: "Inter"
+    fallback_body: "Inter"
+  logo: null
+  notes: >
+    Not modeled on a real firm — for product/startup pitch decks or personal work where the
+    MBB register would feel out of place. Indigo/cyan pairing, slightly more whitespace than
+    the consulting themes, comfortable with rounded-corner cards and soft shadows.
+
+case-comp-bold:
+  display_name: "Case Competition Bold"
+  source: original
+  provenance: "Built on the point that competition decks are judged differently from client deliverables."
+  colors:
+    text_primary: "#1A1A1A"
+    heading_navy: "#141E3C"
+    accent: "#FF6B4A"
+    accent_secondary: "#141E3C"
+    neutral_1: "#5A5A5A"
+    neutral_2: "#9A9A9A"
+    neutral_3: "#EFEFEF"
+    neutral_4: "#F8F8F8"
+    semantic_negative: "#D7263D"
+    semantic_positive: "#2E9E5B"
+    background: "#FFFFFF"
+    # A SEPARATE palette from the emphasis colors above — those exist to highlight one thing
+    # and gray out the rest; this one exists to SORT content by kind, which real case-comp
+    # decks do on the same slide with several colors at once (see dsl/dense_primitives.py). Chosen for mutual distinguishability at a glance, not matched to
+    # any one real deck's exact hues.
+    categorical: ["#FF6B4A", "#3D6FE0", "#8B5FBF", "#2E9E5B", "#E0A64A", "#D6558F"]
+  fonts:
+    display: "Poppins"
+    body: "Inter"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: >
+    Higher density, bolder headline weight, warmer accent than any client-deliverable theme
+    here — for a room of judges skimming many decks on the same prompt, not a single client.
+    Denser is fine; the hierarchy discipline still applies.
+
+editorial-minimal:
+  display_name: "Editorial Minimal"
+  source: original
+  colors:
+    text_primary: "#111111"
+    heading_navy: "#111111"
+    accent: "#B5651D"
+    accent_secondary: "#111111"
+    neutral_1: "#5F5F5F"
+    neutral_2: "#9C9C9C"
+    neutral_3: "#EEEEEE"
+    neutral_4: "#FAFAFA"
+    semantic_negative: "#8B2E2E"
+    semantic_positive: "#3D6B4F"
+    background: "#FFFFFF"
+  fonts:
+    display: "Georgia"
+    body: "Georgia"
+    fallback_display: "Georgia"
+    fallback_body: "Georgia"
+  logo: null
+  notes: >
+    Serif throughout, single muted terracotta accent, maximum whitespace — a magazine/research-
+    report register for when the MBB house style would feel too corporate for the audience.

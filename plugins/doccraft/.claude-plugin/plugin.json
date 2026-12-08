@@ -1,0 +1,8 @@
+{
+  "name": "doccraft",
+  "description": "Renders written content into a properly structured Word document: styles, table of contents, page numbers, captions, cross-references, validation and page previews.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Pulkit Agrawal (Pulkit-123)"
+  }
+}

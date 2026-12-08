@@ -1,0 +1,23 @@
+{
+  "name": "compact-on-return",
+  "version": "0.1.0",
+  "description": "After a break of over an hour in a large session, compact first, then run the message you typed.",
+  "userConfig": {
+    "minTokens": {
+      "type": "number",
+      "title": "Smallest session to compact (tokens)",
+      "description": "Sessions below this size are left alone.",
+      "default": 250000
+    },
+    "idleMinutes": {
+      "type": "number",
+      "title": "Break length (minutes)",
+      "description": "Compact only when the last reply is at least this old. The prompt cache lasts 60 minutes.",
+      "default": 60
+    }
+  },
+  "license": "UNLICENSED",
+  "author": {
+    "name": "local"
+  }
+}

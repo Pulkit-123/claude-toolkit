@@ -1,0 +1,261 @@
+# slidecraft extra themes: the ten presets of Anthropic's "theme-factory" skill, converted.
+#
+# Attribution: palette values (the hex colours and the descriptions in each `notes` line) are
+# copied from the theme-factory skill in Anthropic's example-skills (github.com/anthropics/skills),
+# Copyright Anthropic, licensed under the Apache License 2.0. The full licence text is in
+# EXTRA_THEMES_LICENSE.txt next to this file. Changes made: colours were assigned to slidecraft's
+# roles (title, accent, neutrals) and some were darkened for readable contrast; fonts were
+# replaced by Arial/Georgia so a deck looks the same on Windows and macOS.
+#
+# Lowest priority: a theme of the same id in themes.yaml or my_themes.yaml wins over these.
+# Ids start with `tf-` so they never clash with the built-in 13.
+
+tf-arctic-frost:
+  display_name: "Arctic Frost (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'arctic-frost' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Ice Blue #d4e4f7; Steel Blue #4a6fa5; Silver #c0c0c0; Crisp White #fafafa. Fonts there: DejaVu Sans Bold / DejaVu Sans."
+  colors:
+    text_primary: "#101824"
+    heading_navy: "#192538"
+    accent: "#4A6FA5"
+    accent_secondary: "#949494"
+    neutral_1: "#535A65"
+    neutral_2: "#C0C0C0"
+    neutral_3: "#D4E4F7"
+    neutral_4: "#FAFAFA"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1C7347"
+    background: "#FFFFFF"
+    categorical: ["#4A6FA5", "#888888", "#7830A6", "#A6305B", "#A67D30", "#50992C"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A cool and crisp winter-inspired theme that conveys clarity, precision, and professionalism. Best for: Healthcare presentations, technology solutions, winter sports, clean tech, pharmaceutical content. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Sans Bold / DejaVu Sans."
+
+tf-botanical-garden:
+  display_name: "Botanical Garden (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'botanical-garden' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Fern Green #4a7c59; Marigold #f9a620; Terracotta #b7472a; Cream #f5f3ed. Fonts there: DejaVu Serif Bold / DejaVu Sans."
+  colors:
+    text_primary: "#101B14"
+    heading_navy: "#192A1F"
+    accent: "#497A57"
+    accent_secondary: "#BD7E18"
+    neutral_1: "#536558"
+    neutral_2: "#A5B6AA"
+    neutral_3: "#E9EDEA"
+    neutral_4: "#F5F7F6"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E7A4C"
+    background: "#F5F3ED"
+    categorical: ["#497A57", "#B07516", "#3082A6", "#5730A6", "#A6307D", "#668B28"]
+  fonts:
+    display: "Georgia"
+    body: "Arial"
+    fallback_display: "Georgia"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A fresh and organic theme featuring vibrant garden-inspired colors for lively presentations. Best for: Garden centers, food presentations, farm-to-table content, botanical brands, natural products. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Georgia (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Serif Bold / DejaVu Sans."
+
+tf-desert-rose:
+  display_name: "Desert Rose (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'desert-rose' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Dusty Rose #d4a5a5; Clay #b87d6d; Sand #e8d5c4; Deep Burgundy #5d2e46. Fonts there: FreeSans Bold / FreeSans."
+  colors:
+    text_primary: "#2E1622"
+    heading_navy: "#462234"
+    accent: "#9C6A5D"
+    accent_secondary: "#B28B8B"
+    neutral_1: "#65535C"
+    neutral_2: "#B6A5AE"
+    neutral_3: "#E8D5C4"
+    neutral_4: "#F7F5F6"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1A6C43"
+    background: "#FFFFFF"
+    categorical: ["#9C6A5D", "#462234", "#7A922A", "#2D9C48", "#3087A6", "#5230A6"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A soft and sophisticated theme with dusty, muted tones perfect for elegant presentations. Best for: Fashion presentations, beauty brands, wedding planning, interior design, boutique businesses. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of FreeSans Bold / FreeSans."
+
+tf-forest-canopy:
+  display_name: "Forest Canopy (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'forest-canopy' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Forest Green #2d4a2b; Sage #7d8471; Olive #a4ac86; Ivory #faf9f6. Fonts there: FreeSerif Bold / FreeSans."
+  colors:
+    text_primary: "#121E12"
+    heading_navy: "#1C2E1B"
+    accent: "#6F7565"
+    accent_secondary: "#8D9473"
+    neutral_1: "#546553"
+    neutral_2: "#A6B6A5"
+    neutral_3: "#E9EDE9"
+    neutral_4: "#F5F7F5"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E7A4C"
+    background: "#FAF9F6"
+    categorical: ["#6F7565", "#1C2E1B", "#2C9756", "#3075A6", "#6330A6", "#A63070"]
+  fonts:
+    display: "Georgia"
+    body: "Arial"
+    fallback_display: "Georgia"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A natural and grounded theme featuring earth tones inspired by dense forest environments. Best for: Environmental presentations, sustainability reports, outdoor brands, wellness content, organic products. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Georgia (headings) and Arial (body), present on every Windows and macOS machine, instead of FreeSerif Bold / FreeSans."
+
+tf-golden-hour:
+  display_name: "Golden Hour (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'golden-hour' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Mustard Yellow #f4a900; Terracotta #c1666b; Warm Beige #d4b896; Chocolate Brown #4a403a. Fonts there: FreeSans Bold / FreeSans."
+  colors:
+    text_primary: "#201D19"
+    heading_navy: "#322C27"
+    accent: "#B05D61"
+    accent_secondary: "#C68900"
+    neutral_1: "#655A53"
+    neutral_2: "#B6ABA5"
+    neutral_3: "#F0E6DA"
+    neutral_4: "#F7F6F5"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1D7549"
+    background: "#FFFFFF"
+    categorical: ["#B05D61", "#322C27", "#B67E00", "#99846C", "#2E9C2D", "#2C9697"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A rich and warm autumnal palette that creates an inviting and sophisticated atmosphere. Best for: Restaurant presentations, hospitality brands, fall campaigns, cozy lifestyle content, artisan products. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of FreeSans Bold / FreeSans."
+
+tf-midnight-galaxy:
+  display_name: "Midnight Galaxy (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'midnight-galaxy' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Deep Purple #2b1e3e; Cosmic Blue #4a4e8f; Lavender #a490c2; Silver #e6e6fa. Fonts there: FreeSans Bold / FreeSans."
+  colors:
+    text_primary: "#1C1428"
+    heading_navy: "#2B1E3E"
+    accent: "#6569A0"
+    accent_secondary: "#9F8CBC"
+    neutral_1: "#5A5365"
+    neutral_2: "#ACA5B6"
+    neutral_3: "#E6E6FA"
+    neutral_4: "#F6F5F7"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1D7749"
+    background: "#FFFFFF"
+    categorical: ["#6569A0", "#2B1E3E", "#A030A6", "#A63033", "#8D8C29", "#2D9C2F"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A dramatic and cosmic theme with deep purples and mystical tones for impactful presentations. Best for: Entertainment industry, gaming presentations, nightlife venues, luxury brands, creative agencies. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of FreeSans Bold / FreeSans."
+
+tf-modern-minimalist:
+  display_name: "Modern Minimalist (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'modern-minimalist' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Charcoal #36454f; Slate Gray #708090; Light Gray #d3d3d3; White #ffffff. Fonts there: DejaVu Sans Bold / DejaVu Sans."
+  colors:
+    text_primary: "#181F23"
+    heading_navy: "#252F36"
+    accent: "#697887"
+    accent_secondary: "#949494"
+    neutral_1: "#535E65"
+    neutral_2: "#D3D3D3"
+    neutral_3: "#E9EBED"
+    neutral_4: "#F5F6F7"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E794B"
+    background: "#FFFFFF"
+    categorical: ["#697887", "#252F36", "#6D30A6", "#A63066", "#A67230", "#59972C"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A clean and contemporary theme with a sophisticated grayscale palette for maximum versatility. Best for: Tech presentations, architecture portfolios, design showcases, modern business proposals, data visualization. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Sans Bold / DejaVu Sans."
+
+tf-ocean-depths:
+  display_name: "Ocean Depths (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'ocean-depths' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Deep Navy #1a2332; Teal #2d8b8b; Seafoam #a8dadc; Cream #f1faee. Fonts there: DejaVu Sans Bold / DejaVu Sans."
+  colors:
+    text_primary: "#111720"
+    heading_navy: "#1A2332"
+    accent: "#2A8181"
+    accent_secondary: "#779B9C"
+    neutral_1: "#535A65"
+    neutral_2: "#A5ABB6"
+    neutral_3: "#DCF0F1"
+    neutral_4: "#F1FAEE"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1D784A"
+    background: "#FFFFFF"
+    categorical: ["#2A8181", "#1A2332", "#6D8F90", "#3330A6", "#A630A1", "#A63730"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A professional and calming maritime theme that evokes the serenity of deep ocean waters. Best for: Corporate presentations, financial reports, professional consulting decks, trust-building content. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Sans Bold / DejaVu Sans."
+
+tf-sunset-boulevard:
+  display_name: "Sunset Boulevard (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'sunset-boulevard' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Burnt Orange #e76f51; Coral #f4a261; Warm Sand #e9c46a; Deep Purple #264653. Fonts there: DejaVu Serif Bold / DejaVu Sans."
+  colors:
+    text_primary: "#122026"
+    heading_navy: "#1B313A"
+    accent: "#BB5A42"
+    accent_secondary: "#C88550"
+    neutral_1: "#536065"
+    neutral_2: "#A5B1B6"
+    neutral_3: "#F8EDD2"
+    neutral_4: "#F5F6F7"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E794B"
+    background: "#FFFFFF"
+    categorical: ["#BB5A42", "#1B313A", "#9E8548", "#7B922A", "#2D9C47", "#3088A6"]
+  fonts:
+    display: "Georgia"
+    body: "Arial"
+    fallback_display: "Georgia"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A warm and vibrant theme inspired by golden hour sunsets, perfect for energetic and creative presentations. Best for: Creative pitches, marketing presentations, lifestyle brands, event promotions, inspirational content. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Georgia (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Serif Bold / DejaVu Sans."
+
+tf-tech-innovation:
+  display_name: "Tech Innovation (theme-factory)"
+  source: imported
+  provenance: "Anthropic theme-factory preset 'tech-innovation' (Apache 2.0, copyright Anthropic; see EXTRA_THEMES_LICENSE.txt). Copied palette: Electric Blue #0066ff; Neon Cyan #00ffff; Dark Gray #1e1e1e; White #ffffff. Fonts there: DejaVu Sans Bold / DejaVu Sans."
+  colors:
+    text_primary: "#141414"
+    heading_navy: "#1E1E1E"
+    accent: "#0066FF"
+    accent_secondary: "#00A3A3"
+    neutral_1: "#5C5C5C"
+    neutral_2: "#ADADAD"
+    neutral_3: "#EBEBEB"
+    neutral_4: "#F6F6F6"
+    semantic_negative: "#B3261E"
+    semantic_positive: "#1E794B"
+    background: "#FFFFFF"
+    categorical: ["#0066FF", "#1E1E1E", "#009898", "#7930A6", "#A6305B", "#A67E30"]
+  fonts:
+    display: "Arial"
+    body: "Arial"
+    fallback_display: "Arial"
+    fallback_body: "Arial"
+  logo: null
+  notes: "A bold and modern theme with high-contrast colors perfect for cutting-edge technology presentations. Best for: Tech startups, software launches, innovation showcases, AI/ML presentations, digital transformation content. Colours darkened where needed so accent text reaches 4.5:1 and titles 9:1 on the background; Fonts are Arial (headings) and Arial (body), present on every Windows and macOS machine, instead of DejaVu Sans Bold / DejaVu Sans."

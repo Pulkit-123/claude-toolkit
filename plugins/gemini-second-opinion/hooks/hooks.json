@@ -1,0 +1,68 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "--directory",
+              "${CLAUDE_PLUGIN_ROOT}",
+              "--python",
+              ">=3.11",
+              "hooks/track_repeats.py"
+            ],
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "--directory",
+              "${CLAUDE_PLUGIN_ROOT}",
+              "--python",
+              ">=3.11",
+              "hooks/track_repeats.py"
+            ],
+            "timeout": 120
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "--directory",
+              "${CLAUDE_PLUGIN_ROOT}",
+              "--python",
+              ">=3.11",
+              "hooks/track_repeats.py"
+            ],
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

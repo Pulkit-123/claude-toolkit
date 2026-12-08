@@ -1,0 +1,11 @@
+{
+  "name": "token-saver-mods",
+  "owner": { "name": "local" },
+  "plugins": [
+    {
+      "name": "compact-on-return",
+      "source": "./compact-on-return",
+      "description": "After a break of over an hour in a large session, compact first, then run your message."
+    }
+  ]
+}

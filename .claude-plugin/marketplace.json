@@ -1,0 +1,88 @@
+{
+  "name": "claude-toolkit",
+  "owner": {
+    "name": "Pulkit Agrawal (Pulkit-123)",
+    "url": "https://github.com/Pulkit-123"
+  },
+  "description": "Claude Code tools for writing, research, Word documents, slide decks and second opinions.",
+  "version": "1.2.0",
+  "metadata": {
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "doccraft",
+      "displayName": "Doccraft",
+      "description": "Turns written content into a structured Word document: contents, page numbers, captions, cross-references, page previews.",
+      "source": "./plugins/doccraft",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "skill",
+        "docx",
+        "word"
+      ]
+    },
+    {
+      "name": "gemini-second-opinion",
+      "displayName": "Gemini Second Opinion",
+      "description": "Independent second opinions from Gemini (optionally Mistral, Groq, Cohere, Cloudflare Workers AI, OpenRouter free models) on plans and stuck problems, with a hook that reminds Claude to ask after repeated failures. Sends your prompts, including code, to those services. Needs uv and a Gemini key.",
+      "source": "./plugins/gemini-second-opinion",
+      "version": "0.5.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "mcp",
+        "gemini",
+        "review",
+        "second-opinion"
+      ]
+    },
+    {
+      "name": "slidecraft",
+      "displayName": "Slidecraft",
+      "description": "Builds designed PowerPoint decks: infographic forms, editable charts, themes or your template, layout checks.",
+      "source": "./plugins/slidecraft",
+      "version": "0.2.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "skill",
+        "pptx",
+        "slides"
+      ]
+    },
+    {
+      "name": "writecraft",
+      "displayName": "Writecraft",
+      "description": "Writing skill: voice, register, depth and conventions for each kind of document.",
+      "source": "./plugins/writecraft",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "skill",
+        "writing"
+      ]
+    },
+    {
+      "name": "researchcraft",
+      "displayName": "Researchcraft",
+      "description": "Research skill: scope the question, rank sources, match depth to the stakes, report what could not be confirmed.",
+      "source": "./plugins/researchcraft",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "skill",
+        "research"
+      ]
+    }
+  ]
+}

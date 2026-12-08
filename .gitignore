@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+node_modules/
+
+# Per-plugin local-testing fallback data dirs (real installs use
+# CLAUDE_PLUGIN_DATA, which lives outside this repo entirely)
+**/.plugin-data/
+
+# gemini-second-opinion's cross-project feedback logbook is a personal
+# usage log, not something to ship with the plugin package
+plugins/gemini-second-opinion/logs/
+
+# Local outputs, secrets and state: never commit
+out/
+.pytest_cache/
+venv/
+.env
+.env.*
+*.log
+state.json
+state.json.lock
+my_notes/PREFERENCES.md
+my_reference/
+LOGBOOK.md

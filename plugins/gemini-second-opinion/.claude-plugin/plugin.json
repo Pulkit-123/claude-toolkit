@@ -1,0 +1,77 @@
+{
+  "name": "gemini-second-opinion",
+  "description": "Independent Gemini, Mistral, Groq, Cohere, Cloudflare Workers AI, and OpenRouter second-opinion/critique MCP server, plus a compliance hook that nudges toward using it when stuck.",
+  "version": "0.5.0",
+  "author": {
+    "name": "Pulkit Agrawal (Pulkit-123)"
+  },
+  "mcpServers": {
+    "gemini-second-opinion": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--no-project",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--python",
+        ">=3.11",
+        "--with-requirements",
+        "requirements.txt",
+        "src/server.py"
+      ],
+      "env": {
+        "GEMINI_API_KEY": "${user_config.gemini_api_key}",
+        "MISTRAL_API_KEY": "${user_config.mistral_api_key}",
+        "GROQ_API_KEY": "${user_config.groq_api_key}",
+        "COHERE_API_KEY": "${user_config.cohere_api_key}",
+        "CLOUDFLARE_ACCOUNT_ID": "${user_config.cloudflare_account_id}",
+        "CLOUDFLARE_API_TOKEN": "${user_config.cloudflare_api_token}",
+        "OPENROUTER_API_KEY": "${user_config.openrouter_api_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "gemini_api_key": {
+      "type": "string",
+      "title": "Gemini API Key",
+      "description": "Required (the main reviewer). Create one at https://aistudio.google.com/apikey with 'Create API key', then paste it here. A free tier exists; on it Google may use what you send to improve its products and people may read it, so send nothing confidential.",
+      "sensitive": true
+    },
+    "mistral_api_key": {
+      "type": "string",
+      "title": "Mistral API Key (optional)",
+      "description": "Leave empty to skip. Used by ask_mistral and multi_angle_review. Create one at https://console.mistral.ai/api-keys. Mistral's docs (Dec 2026) say Free mode has no API usage: calls need pay-as-you-go credit or a plan that includes the API. Training on your data is on unless you turn it off.",
+      "sensitive": true
+    },
+    "groq_api_key": {
+      "type": "string",
+      "title": "Groq API Key (optional)",
+      "description": "Leave empty to skip. Used by ask_groq and multi_angle_review. Create one at https://console.groq.com/keys. A free plan with rate limits is available.",
+      "sensitive": true
+    },
+    "cohere_api_key": {
+      "type": "string",
+      "title": "Cohere API Key (optional)",
+      "description": "Leave empty to skip. Used by ask_cohere and multi_angle_review. Create one at https://dashboard.cohere.com/api-keys. Trial keys: 1,000 calls a month. Cohere's terms say not for personal, family or household use.",
+      "sensitive": true
+    },
+    "cloudflare_account_id": {
+      "type": "string",
+      "title": "Cloudflare Account ID (optional)",
+      "description": "Leave empty to skip. Needs the API token below too. In the Cloudflare dashboard open Workers AI, choose 'Use REST API', and copy the Account ID.",
+      "sensitive": true
+    },
+    "cloudflare_api_token": {
+      "type": "string",
+      "title": "Cloudflare Workers AI API Token (optional)",
+      "description": "Leave empty to skip. On the same 'Use REST API' page create a Workers AI API token. Free allocation: 10,000 neurons a day.",
+      "sensitive": true
+    },
+    "openrouter_api_key": {
+      "type": "string",
+      "title": "OpenRouter API Key (optional)",
+      "description": "Leave empty to skip. Used by ask_openrouter and multi_angle_review. Create one at https://openrouter.ai/settings/keys. Only ':free' models are called (20 requests a minute, 50 a day without bought credits). Free providers may log or train on what is sent.",
+      "sensitive": true
+    }
+  }
+}
