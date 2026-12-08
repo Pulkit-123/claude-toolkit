@@ -60,6 +60,8 @@ This is open source, and fixes and ideas are very welcome:
 
 Your Claude can prepare any of these. It will show you exactly what would be shared, with your details removed, and send nothing without your yes. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Waiting on a fix?** [Open pull requests](https://github.com/Pulkit-123/claude-toolkit/pulls) are visible to everyone. Nobody has reviewed them yet, so ask your Claude to check one before you use it.
+
 ## Licence
 
 [MIT](LICENSE), copyright Pulkit Agrawal (Pulkit-123). Some parts have their own terms: see [NOTICE.md](NOTICE.md). Provided as is, without warranty.

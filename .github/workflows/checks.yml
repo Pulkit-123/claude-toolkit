@@ -1,0 +1,75 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Pull requests can come from anyone: read-only access and no secrets.
+permissions:
+  contents: read
+
+jobs:
+  safety:
+    name: secrets, private data and risky changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the repository
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            # Use the checker from main, so a pull request cannot loosen its own check.
+            git show "$BASE_SHA:scripts/check_repo.py" > "$RUNNER_TEMP/check_repo.py"
+            python "$RUNNER_TEMP/check_repo.py" --base "$BASE_SHA"
+          else
+            python scripts/check_repo.py
+          fi
+      - name: Zips match the source (main only)
+        if: github.event_name == 'push'
+        run: python scripts/make_zips.py --check
+
+  plugins:
+    name: plugins are valid
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: |
+          claude plugin validate .
+          for p in plugins/*/; do claude plugin validate "$p"; done
+
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r plugins/doccraft/requirements.txt -r plugins/gemini-second-opinion/requirements.txt pytest
+      - name: doccraft
+        working-directory: plugins/doccraft
+        run: python -m pytest -q
+      - name: Gemini second opinion
+        working-directory: plugins/gemini-second-opinion
+        run: python -m pytest -q tests
+      - name: Instinct link
+        working-directory: standalone/instinct-link
+        run: python test_link.py
+      - name: Every Python file compiles
+        run: python -m compileall -q -x '/vendor/' plugins standalone scripts

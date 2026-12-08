@@ -32,5 +32,14 @@ Built something that helps you with Claude or Claude Code? Please add it: a skil
 
 You keep the copyright in your work, and it is shared under the repository's [MIT licence](LICENSE). Include only what you are allowed to share; if part of it has other terms, keep its notice and list it in [NOTICE.md](NOTICE.md). Not sure it fits? Open an issue and ask.
 
+## What happens to a pull request
+Automatic checks run on every one: leaked keys, emails or home paths, valid plugins, tests, and a list of changed files that
+run code or instruct Claude. A pull request must not change `zips/`. The maintainer reads it before merging; **nothing is merged
+automatically**. First-time contributors may wait for the maintainer to start the checks.
+
+## Using a change before it is merged
+Open [pull requests](https://github.com/Pulkit-123/claude-toolkit/pulls) are visible to everyone. They are unreviewed, so use
+one at your own risk. Ask your Claude to review it first; [CLAUDE.md](CLAUDE.md) tells it how.
+
 ## Before anything is sent
 Issues and pull requests here are **public**, show your GitHub username, and may be copied even if later deleted. Remove your own content, file paths, names, company or course details, and any key or password.

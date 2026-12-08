@@ -42,6 +42,12 @@ def build(folder: Path) -> bytes:
     return buf.getvalue()
 
 
+def contents(data: bytes):
+    """Names and bytes inside a zip: compression differs between machines, contents must not."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return sorted((i.filename, z.read(i)) for i in z.infolist())
+
+
 def main() -> int:
     check = "--check" in sys.argv[1:]
     out = ROOT / "zips"
@@ -51,7 +57,7 @@ def main() -> int:
         target = out / f"{folder.name}.zip"
         wanted.add(target.name)
         data = build(folder)
-        if not target.exists() or target.read_bytes() != data:
+        if not target.exists() or contents(target.read_bytes()) != contents(data):
             stale.append(target.name)
             if not check:
                 target.write_bytes(data)
