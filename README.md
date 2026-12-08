@@ -2,9 +2,13 @@
 
 Tools for people who use Claude Code, built on a Mac. Take only the ones you want.
 
-**Easiest start:** download or clone this repo, open the folder in Claude Code, and say:
+**Easy start:** download or clone this repo, open the folder in Claude Code, and say:
 
 > Read CLAUDE.md and the README. Tell me what is here, then help me set up the tools I choose.
+
+**Even easier start:** give the link to this repo "https://github.com/Pulkit-123/claude-toolkit" this repo directly to a New Claude Code Session, and say:
+
+> Go to https://github.com/Pulkit-123/claude-toolkit and read CLAUDE.md and the README. Tell me what is there, then help me set up the tools I choose.
 
 ## The tools
 
