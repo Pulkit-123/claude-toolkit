@@ -50,6 +50,8 @@ jobs:
       - run: |
           claude plugin validate .
           for p in plugins/*/; do claude plugin validate "$p"; done
+      - name: Token saver compact-on-return mod
+        run: claude plugin test standalone/token-saver/mods/compact-on-return
 
   tests:
     name: tests
@@ -71,5 +73,17 @@ jobs:
       - name: Instinct link
         working-directory: standalone/instinct-link
         run: python test_link.py
+      - name: Add-on switcher
+        working-directory: standalone/addon-switcher
+        run: python -m unittest -v
+      - name: Course notebook sync
+        working-directory: standalone/course-notebook
+        run: python -m unittest -v
+      - name: Chat to PDF export
+        working-directory: standalone/chat-export/app
+        run: python -m unittest -v
+      - name: Token saver usage report
+        working-directory: standalone/token-saver
+        run: python -m unittest discover -v
       - name: Every Python file compiles
         run: python -m compileall -q -x '/vendor/' plugins standalone scripts
