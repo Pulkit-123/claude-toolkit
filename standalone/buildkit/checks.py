@@ -85,7 +85,10 @@ def _plan_ruff(
     install_hint = "missing tool (pip install ruff)"
     if not tools.has_module("ruff"):
         return _skipped("ruff", folder, install_hint, fix_hint)
-    args = [tools.python_exe, "-m", "ruff", "check", "--output-format", "concise"]
+    args = [
+        tools.python_exe, "-m", "ruff", "check",
+        "--output-format", "concise", "--force-exclude",
+    ]
     if fix:
         args.append("--fix")
     if files is not None:
