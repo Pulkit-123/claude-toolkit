@@ -2,6 +2,13 @@
 
 Graded coursework: case analyses, valuation writeups, strategy assignments. Narrative-humanized register, draft-then-discuss mode (see `modes.md`). Inherits the Constitution's no-em-dash and banned-word rules — this file adds the parts specific to graded academic writing.
 
+## Corrections seen in real coursework (added 2026-12-09)
+- **Match the model the course gives you.** If a write-up looks machine-made, read the instructor's own files first and copy how they format and word their models, then draft.
+- **New answers join the existing format.** When adding to a multi-question file, reuse the earlier questions' format rather than default formatting; match only as far as needed for consistency.
+- **Do not over-justify a modelling choice.** State the approach in one line and move on.
+- **Sources as categorised bullet lists, not tables**, when references or data sources are requested.
+- **Exhibit markers keep the body font size, and line spacing matches the body.**
+
 ## The standing honor-code meta-rule (belongs here, applies everywhere)
 
 Before helping with any graded assignment, get the *live* rule for that specific piece of work — don't decide from a printed syllabus table what kind of help is allowed.

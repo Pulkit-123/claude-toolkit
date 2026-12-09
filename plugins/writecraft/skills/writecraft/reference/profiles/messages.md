@@ -95,6 +95,9 @@ State *why* it matters, not just the instruction — that's what separates deleg
 
 Documenting prior attempts is the single highest-leverage move here: it reframes the message from "complaint" to "next logical step." Executives operate under time scarcity, not information scarcity — same over-inclusion trap as status updates.
 
+## Writing as the user (added 2026-12-09)
+When drafting text the user will say or send as themselves (prompts for another chat, messages, points to read out), match how they dictate and write, not a polished corporate register. Read a few of the user's own messages in the session first and mirror sentence length and word choice.
+
 ## Anti-patterns (on top of the constitution's universal list)
 
 Operational-managerial register specifically should avoid corporate passive-aggression: "per my last email," "just bubbling this up," "as previously mentioned." These read as veiled criticism dressed as neutrality — say the actual thing.
