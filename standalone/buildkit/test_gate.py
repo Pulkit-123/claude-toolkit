@@ -294,3 +294,21 @@ class ProjectImportErrorTest(unittest.TestCase):
         )
         out = RunOutcome(returncode=1, stderr="ModuleNotFoundError: No module named 'requests'")
         self.assertEqual(parse_outcome(spec, out).status, FAIL)
+
+
+class InitBaselineEndToEndTest(unittest.TestCase):
+    """--init must work with the real cleancheck, not only with fakes."""
+
+    def test_init_writes_baseline_file(self):
+        import tempfile
+        from pathlib import Path
+
+        import gate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "m.py").write_text(
+                "def f():\n    try:\n        pass\n    except:\n        pass\n"
+            )
+            self.assertEqual(gate.init_baseline(folder), 0)
+            self.assertTrue((folder / ".cleancheck-baseline.json").is_file())

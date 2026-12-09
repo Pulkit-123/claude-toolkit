@@ -255,7 +255,13 @@ def init_baseline(
     if not probe.cleancheck_exists(CLEANCHECK_SCRIPT):
         sys.stderr.write(f"gate: cleancheck not found: {CLEANCHECK_SCRIPT}\n")
         return 2
-    cmd = (probe.python_exe, str(CLEANCHECK_SCRIPT), str(folder), "--write-baseline")
+    cmd = (
+        probe.python_exe,
+        str(CLEANCHECK_SCRIPT),
+        str(folder),
+        "--write-baseline",
+        str(baseline_path),
+    )
     outcome = exec_fn(cmd, folder, None)
     if outcome.returncode != 0:
         msg = outcome.stderr.strip() or outcome.stdout.strip() or outcome.error or "failed"
