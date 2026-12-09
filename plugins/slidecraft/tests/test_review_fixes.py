@@ -65,3 +65,20 @@ def test_empty_slide_powerpoint_safe():
     prs = Presentation()
     prs.slides.add_slide(prs.slide_layouts[6])
     make_powerpoint_safe(prs)  # finding 2: must not raise
+
+
+def test_hygiene_check_flags_leftovers_and_empty_placeholders():
+    from pptx import Presentation
+    from pptx.util import Inches
+    sys.path.insert(0, str(ROOT / "qa"))
+    import geometry_check as g
+    prs = Presentation()
+    s = prs.slides.add_slide(prs.slide_layouts[1])  # title + body placeholders, both empty
+    s.shapes.title.text = "Real title"
+    tb = s.shapes.add_textbox(Inches(1), Inches(1), Inches(3), Inches(1))
+    tb.text_frame.text = "Lorem ipsum dolor"
+    kinds = {f["check"] for f in g.check_hygiene(s)}
+    assert {"empty_placeholder", "leftover_text"} <= kinds
+    clean = prs.slides.add_slide(prs.slide_layouts[5])
+    clean.shapes.title.text = "Fine"
+    assert g.check_hygiene(clean) == []

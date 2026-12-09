@@ -1,5 +1,5 @@
-"""Parses the doccraft content IR (see skills/doccraft/references/content-ir.md) into
-DocumentBuilder calls. YAML frontmatter for document/archetype metadata; the body is plain Markdown
+"""Parses the doccraft content IR (see reference/content-ir.md) into DocumentBuilder
+calls. YAML frontmatter for document/archetype metadata; the body is plain Markdown
 (headings, paragraphs, lists, GFM tables, images) parsed via mistune's AST mode, with a small,
 explicit set of HTML-comment directives for what plain Markdown can't express (panels,
 captions, live cross-references, section-boundary markers). No custom AST extensions --
@@ -434,11 +434,19 @@ def build_document_from_ir(text: str, *, base_dir: str | Path | None = None) -> 
             "definitions -- use named_only"
         )
 
-    builder = DocumentBuilder(theme_name=metadata.get("theme", "default"), page_size=metadata.get("page_size"))
+    builder = DocumentBuilder(
+        theme_name=metadata.get("theme", "default"),
+        page_size=metadata.get("page_size"),
+        caption_size_pt=metadata.get("caption_size"),
+    )
     is_memo = metadata["archetype"] in ("memo", "decision_memo")
 
     if is_memo:
-        # memos never have a cover page or title page
+        # research/document-archetypes-research.md S3: "No cover page, no TOC, no
+        # title page -- the single most universal identifying feature of the memo
+        # genre." A real bug found via the document-types battery (2026-09-16): every
+        # archetype was unconditionally getting a full cover page, including memos,
+        # which produced an extraneous title page Word memos never have.
         if metadata.get("memo_to"):
             builder.add_memo_header(
                 to=metadata["memo_to"],
@@ -447,7 +455,8 @@ def build_document_from_ir(text: str, *, base_dir: str | Path | None = None) -> 
                 subject=metadata.get("memo_subject", ""),
             )
         else:
-            # decision_memo without a header block (just a title and body) -- still needs
+            # decision_memo without a header block (the HKS policy-memo model, S6:
+            # "no To/From/Date header at all, just a title and body") -- still needs
             # the title rendered somewhere, just not as a full cover page.
             builder.add_heading(metadata["title"], level=1)
     else:

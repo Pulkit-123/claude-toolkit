@@ -1,7 +1,10 @@
 """DocumentBuilder: the DSL surface. Combines theme.py + fields.py + tables.py +
-sections.py + panels.py into shared primitives (cover page, table of contents, summary,
-appendix, exhibit, running header/footer, references, memo header) so nothing above this
-module ever touches raw python-docx/oxml. That constraint is the point: it keeps the theme and field-construction discipline enforced
+sections.py + panels.py into the shared primitives DESIGN.md and
+research/document-archetypes-research.md's synthesis proposed -- cover_page, toc_block,
+front_summary_block, appendix_block, exhibit_block, running_header_footer,
+references_block, memo_header_block -- so nothing above this module ever touches raw
+python-docx/oxml directly. That constraint is the point, same as slidecraft's dsl/core.py
+docstring: it's what keeps the theme and field-construction discipline enforced
 everywhere instead of hand-rolled per document.
 """
 
@@ -17,7 +20,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Mm
+from docx.shared import Inches, Mm, Pt
 from docx.text.run import Run
 
 from . import fields as _fields
@@ -38,7 +41,8 @@ _KEEP_TOGETHER_MAX_ROWS = 20
 
 
 class DocumentBuilder:
-    def __init__(self, theme_name: str = "default", *, page_size: str | None = None):
+    def __init__(self, theme_name: str = "default", *, page_size: str | None = None,
+                 caption_size_pt: float | None = None):
         self.theme: Theme = load_theme(theme_name)
         # python-docx loads the whole package into memory, so the temp copy can go at once
         with tempfile.TemporaryDirectory(prefix="doccraft_") as tmp:
@@ -49,6 +53,12 @@ class DocumentBuilder:
         self._seq_counts: dict[str, int] = {}
         self._labels: dict[str, str] = {}  # bookmark -> "Table 2"
         self._refs: list[tuple] = []  # (cached w:t element, bookmark)
+        if caption_size_pt is not None:
+            size = float(caption_size_pt)
+            if not 6 <= size <= 24:
+                raise ValueError(f"caption_size must be between 6 and 24 pt, got {caption_size_pt}")
+            if "Caption" in [s.name for s in self.document.styles]:
+                self.document.styles["Caption"].font.size = Pt(size)
         if page_size:
             key = str(page_size).lower()
             if key not in PAGE_SIZES:
@@ -128,7 +138,8 @@ class DocumentBuilder:
 
     def start_body_section(self, *, restart_page_number: bool = True) -> None:
         """Close front matter (roman numerals) and open the body section (arabic,
-        restarting at 1). Call once, right before
+        restarting at 1) -- research/document-archetypes-research.md's most
+        consistently corroborated cross-archetype convention. Call once, right before
         the first real body heading.
 
         Implementation note: python-docx's add_section() clones the CURRENT trailing
@@ -151,7 +162,8 @@ class DocumentBuilder:
         # add_section() clones the whole previous sectPr, including several one-off
         # page decorations (titlePg, pgNumType/@start, ...) that shouldn't silently
         # carry into the body section -- see sections.reset_non_inheritable_section_
-        # properties for the full list and why.
+        # properties for the full list and why (found one property at a time via a
+        # stress test before being generalized into one shared reset).
         _sections.reset_non_inheritable_section_properties(self._body_section)
         _sections.set_page_number_format(self._front_matter_section, fmt="lowerRoman")
         if restart_page_number:
@@ -198,7 +210,11 @@ class DocumentBuilder:
         heading: str = "Document Revisions",
         columns: tuple[str, ...] = ("Version", "Date", "Author", "Summary"),
     ):
-        """Revision-history table for specs, procedures and technical reports."""
+        """Revision-history table -- a real, near-universal element in corporate specs,
+        SOPs, and technical reports flagged by an external review (2026-09-16) as
+        missing; also satisfies the whitepaper archetype's document_revisions_block
+        from research/document-archetypes-research.md #4b (AWS's own template has
+        exactly this as a named back-matter section)."""
         self.add_heading(heading, level=1)
         rows = [list(columns)] + [[str(entry.get(c, "")) for c in columns] for entry in entries]
         return self.add_table_block(rows, header=True)
@@ -210,8 +226,10 @@ class DocumentBuilder:
         heading: str = "Approval",
         columns: tuple[str, ...] = ("Name", "Role", "Signature", "Date"),
     ):
-        """Sign-off table (Name/Role/Signature/Date). A cell stays blank for manual
-        completion unless the signer dict supplies that column."""
+        """Sign-off table (Name/Role/Signature/Date) -- flagged by an external review
+        (2026-09-16) as a common, cheap-to-add element for memos/specs/SOWs. Signature
+        and Date cells are intentionally left blank for physical/manual completion even
+        when a signer dict supplies them, unless explicitly included in `columns`."""
         self.add_heading(heading, level=1)
         rows = [list(columns)]
         for signer in signers:
@@ -359,7 +377,8 @@ class DocumentBuilder:
         (e.g. `lambda: doc.add_picture(path, width=...)` or a table-building call) --
         keeps this primitive content-agnostic (image, table, or anything else).
         track: the SEQ counter name ('Figure', 'Table', 'Exhibit', ...) -- 'unified'
-        vs 'split' numbering is just a matter of which track name every caller passes.
+        vs 'split' numbering (research/document-archetypes-research.md primitive #6)
+        is just a matter of which track name every caller passes.
 
         The caption and its content are kept on the same page where the content is
         small enough to fit on one.
@@ -431,8 +450,11 @@ class DocumentBuilder:
     def add_figure(self, image_path: str, caption_text: str | list[dict], *, width_in: float | None = None,
                    alt_text: str | None = None, **kwargs):
         def _add():
-            # Never let a figure exceed the current section's printable width: shrink
-            # proportionally, but never enlarge a small image just to fill the page.
+            # Real bug found via the document-types battery (2026-09-16): an
+            # unconstrained image (native pixel size, no width_in given) ran off the
+            # right margin entirely. Never let a figure exceed the current section's
+            # printable width -- shrink proportionally (preserving aspect ratio) if it
+            # would, but never enlarge a small image just to fill the page.
             current_section = self.document.sections[-1]
             printable_width = current_section.page_width - current_section.left_margin - current_section.right_margin
 

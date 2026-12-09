@@ -1,7 +1,7 @@
 {
   "name": "slidecraft",
   "description": "A DSL and rendering pipeline for building polished, theme-consistent PowerPoint decks.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "Pulkit Agrawal (Pulkit-123)"
   }

@@ -54,11 +54,11 @@ def test_summary_block_abstract_vs_executive_summary_headings():
 
 def test_memo_header_fields_present():
     doc = DocumentBuilder()
-    doc.add_memo_header(to="Team", from_="Alex", date="2026-01-15", subject="Status")
+    doc.add_memo_header(to="Team", from_="Pulkit", date="2026-09-15", subject="Status")
     all_text = "\n".join(p.text for p in doc.document.paragraphs)
     assert "To: Team" in all_text
-    assert "From: Alex" in all_text
-    assert "Date: 2026-01-15" in all_text
+    assert "From: Pulkit" in all_text
+    assert "Date: 2026-09-15" in all_text
     assert "Subject: Status" in all_text
 
 
@@ -73,7 +73,8 @@ def test_start_body_section_sets_roman_front_matter_and_arabic_restart():
 
 
 def test_start_body_section_does_not_inherit_cover_pages_titlepg():
-    """Regression test: the cover page's different_first_page_header_footer=True leaked into
+    """Regression test for a real bug found via the landscape-header stress test
+    (2026-09-16): the cover page's different_first_page_header_footer=True leaked into
     the body section via add_section()'s clone-the-trailing-sectPr behavior, causing
     the running header to render blank on every page after the cover, not just the
     landscape one."""
@@ -135,7 +136,8 @@ def test_table_block_col_width_mismatch_propagates_clear_error():
 
 
 def test_exhibit_caption_has_no_duplicate_numbering():
-    """Regression test for the double-numbering bug found via visual QA: the caption text must not contain the SEQ
+    """Regression test for the double-numbering bug found via visual QA
+    (demo/build_demo.py, 2026-09-15): the caption text must not contain the SEQ
     number written out twice (once by hand, once by the field)."""
     doc = DocumentBuilder()
     doc.add_exhibit(lambda: doc.add_paragraph("content"), "A description.", track="Table")
@@ -178,8 +180,8 @@ def test_add_cross_reference_targets_given_bookmark():
 
 
 def test_add_figure_shrinks_oversized_image_to_printable_width(tmp_path):
-    """Regression test:
-    an unconstrained image ran off the right margin because its native
+    """Regression test for a real bug found via the document-types battery
+    (2026-09-16): an unconstrained image ran off the right margin because its native
     pixel size, with no width_in given, was never checked against the page's
     printable width."""
     from PIL import Image as PILImage
@@ -226,7 +228,8 @@ def test_add_landscape_table_reverts_to_portrait_afterward():
 
 
 def test_add_landscape_table_content_lands_in_the_landscape_section_not_after_it():
-    """Regression test for the blank-landscape-page bug found via visual QA: the table must be a body element that falls
+    """Regression test for the blank-landscape-page bug found via visual QA
+    (demo/build_demo.py, 2026-09-15): the table must be a body element that falls
     structurally BEFORE the landscape-orientation sectPr marker that closes its
     section -- in OOXML, an embedded sectPr describes the section ENDING at that
     point, not the one that follows (a real gotcha, confirmed by dumping the actual
@@ -296,7 +299,7 @@ def test_add_list_of_figures_adds_heading_and_field():
 def test_document_control_block_builds_table_from_entries():
     doc = DocumentBuilder()
     table = doc.add_document_control_block(
-        [{"Version": "1.0", "Date": "2026-01-16", "Author": "PA", "Summary": "Initial draft"}]
+        [{"Version": "1.0", "Date": "2026-09-16", "Author": "PA", "Summary": "Initial draft"}]
     )
     assert table.cell(0, 0).paragraphs[0].runs[0].text == "Version"
     assert table.cell(1, 0).paragraphs[0].runs[0].text == "1.0"
@@ -305,8 +308,8 @@ def test_document_control_block_builds_table_from_entries():
 
 def test_approval_block_leaves_signature_blank_by_default():
     doc = DocumentBuilder()
-    table = doc.add_approval_block([{"Name": "Alex Morgan", "Role": "Engagement Lead"}])
-    assert table.cell(1, 0).paragraphs[0].runs[0].text == "Alex Morgan"
+    table = doc.add_approval_block([{"Name": "Pulkit Agrawal", "Role": "Engagement Lead"}])
+    assert table.cell(1, 0).paragraphs[0].runs[0].text == "Pulkit Agrawal"
     assert table.cell(1, 2).paragraphs[0].runs == []  # Signature cell left blank
 
 
@@ -329,3 +332,14 @@ def test_running_header_without_title_has_no_leading_separator():
     doc = DocumentBuilder()
     doc.set_running_header_footer(title="", category_label="Confidential")
     assert doc._front_matter_section.header.paragraphs[0].text == "Confidential"
+
+
+def test_caption_size_default_and_override():
+    from docx.shared import Pt
+
+    default = DocumentBuilder()
+    assert default.document.styles["Caption"].font.size == Pt(11)
+    custom = DocumentBuilder(caption_size_pt=9)
+    assert custom.document.styles["Caption"].font.size == Pt(9)
+    with pytest.raises(ValueError):
+        DocumentBuilder(caption_size_pt=2)

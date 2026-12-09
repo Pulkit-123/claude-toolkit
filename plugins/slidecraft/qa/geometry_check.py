@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -784,6 +785,32 @@ def find_unregistered_tags(prs) -> dict[str, list[int]]:
     return found
 
 
+_LEFTOVER_RE = re.compile(r"click to (add|edit)|lorem ipsum|\bxxx+\b|\[(insert|your|add)[^\]]*\]|\bTODO\b", re.IGNORECASE)
+
+
+def check_hygiene(slide) -> list[dict]:
+    """Leftover template text, empty placeholders and repeated shape ids: all pass a render but
+    look unfinished or make PowerPoint report the file as damaged (idea from a review of
+    Anthropic's public pptx skill, 2026-12-09, rewritten here). WARN level."""
+    out, seen = [], set()
+    for sh in slide.shapes:
+        sid = sh.shape_id
+        if sid in seen:
+            out.append({"level": "WARN", "check": "duplicate_shape_id", "tag": sh.name,
+                        "detail": f"shape id {sid} is used twice on this slide; PowerPoint may flag the file as damaged (run make_powerpoint_safe)"})
+        seen.add(sid)
+        if not sh.has_text_frame:
+            continue
+        text = sh.text_frame.text.strip()
+        if sh.is_placeholder and not text:
+            out.append({"level": "WARN", "check": "empty_placeholder", "tag": sh.name,
+                        "detail": "empty placeholder: shows 'Click to add text' in edit view; fill or delete it"})
+        elif _LEFTOVER_RE.search(text):
+            out.append({"level": "WARN", "check": "leftover_text", "tag": sh.name,
+                        "detail": f"looks like leftover template or filler text: {text[:50]!r}"})
+    return out
+
+
 def check_slide(slide, slide_num: int) -> list[dict]:
     boxes = extract_boxes(slide)
     findings = (
@@ -795,6 +822,7 @@ def check_slide(slide, slide_num: int) -> list[dict]:
         + check_text_overflow(boxes)
         + check_content_fill(boxes)
         + check_container_overflow(boxes)
+        + check_hygiene(slide)
     )
     if _is_standard_content_slide(boxes):
         findings += check_body_zone_boundary(boxes) + check_dead_space(boxes) + check_pre_banner_gap(boxes)

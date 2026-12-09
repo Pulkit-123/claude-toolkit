@@ -15,7 +15,7 @@
       "displayName": "Doccraft",
       "description": "Turns written content into a structured Word document: contents, page numbers, captions, cross-references, page previews.",
       "source": "./plugins/doccraft",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },
@@ -46,7 +46,7 @@
       "displayName": "Slidecraft",
       "description": "Builds designed PowerPoint decks: infographic forms, editable charts, themes or your template, layout checks.",
       "source": "./plugins/slidecraft",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },

@@ -21,6 +21,7 @@ summary_mode: executive_summary   # abstract | executive_summary | none
 list_of_figures: false
 list_of_tables: false
 page_size: letter              # letter | a4
+caption_size: 11              # caption size in pt (6 to 24); default 11, same as body
 page_numbers: true             # default false for memo, decision_memo, executive_brief
 running_header: "..."          # optional; no header by default
 memo_to: "..."                 # memo / decision_memo: To, From, Date, Subject block
