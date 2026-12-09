@@ -29,7 +29,7 @@ from models import (
     GateConfig,
     RunOutcome,
 )
-from runner import SystemToolProbe, run_command
+from runner import SystemToolProbe, git_changed_paths, run_command
 
 HOOK_BUDGET_SECONDS = 20.0
 
@@ -202,7 +202,11 @@ def run_hook_mode(
             return 0
         config = load_config(folder)
         py_files = find_hook_python_files(folder, config)
-        recent_files = tuple(filter_recent_files(py_files, config.hook_recent_minutes))
+        changed = git_changed_paths(folder, timeout=min(5.0, budget_seconds))
+        if changed is None:
+            recent_files = tuple(filter_recent_files(py_files, config.hook_recent_minutes))
+        else:
+            recent_files = tuple(p for p in py_files if p.resolve() in changed)
         if not recent_files:
             return 0
         probe = tools if tools is not None else SystemToolProbe(sys.executable)

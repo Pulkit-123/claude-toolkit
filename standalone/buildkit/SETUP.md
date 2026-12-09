@@ -13,7 +13,7 @@ Merge this into `~/.claude/settings.json` under `hooks`, after backing the file 
 ```json
 {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "python3 /path/to/standalone/buildkit/gate.py --hook"}]}]}}
 ```
-It checks only Python files edited in the last 45 minutes (so old code does not block you), does nothing in folders without Python files or with a `.gate-off` file, skips when the hook has already fired once, and never blocks on its own errors. Optional `timeout: 30` on the hook entry is sensible.
+It checks only the Python files you changed (git's list in a git repo, otherwise files edited in the last 45 minutes), so old code does not block you, does nothing in folders without Python files or with a `.gate-off` file, skips when the hook has already fired once, and never blocks on its own errors. Optional `timeout: 30` on the hook entry is sensible.
 
 ## 3. Claude Code skills this approach uses (install from their own marketplaces)
 | Skill | What for | Source |

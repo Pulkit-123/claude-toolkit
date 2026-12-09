@@ -46,9 +46,9 @@ Missing tools are reported as `SKIPPED` with an install hint.
 ## Hook Mode (`--hook`)
 
 Reads Claude Code Stop hook JSON from `stdin`:
-- Exits `0` silently when `stop_hook_active` is `true` or when no `.py` files were modified within `hook_recent_minutes` (default `45`).
+- Inside a git work tree (`git rev-parse --show-toplevel`), selects `.py` files in the folder that `git status --porcelain -z` reports as modified, added, renamed, or untracked-and-not-ignored (ignoring deleted files). Outside git (or if `git` is missing), falls back to `.py` files modified within `hook_recent_minutes` (default `45`). Exits `0` silently when `stop_hook_active` is `true` or no files match.
 - Ignores folders listed in `hook_skip_folders` and any folder containing a `.gate-off` file.
-- Judges only recently modified files: `ruff` checks only those files, `cleancheck` runs with `--json` and keeps only findings in those files, and `import-linter` runs only if a recent file is inside its configured `root_package`.
+- Judges only those selected files: `ruff` checks only those files, `cleancheck` runs with `--json` and keeps only findings in those files, and `import-linter` runs only if a selected file is inside its configured `root_package`.
 - Runs the fast path (`ruff`, `import-linter` if applicable, `cleancheck`) within a 20s budget unless `gate.toml` sets `hook_full = true`.
 - Fails open (`0`) on timeouts, missing tools, or internal errors; writes failure summaries to `stderr` and exits `2`.
 

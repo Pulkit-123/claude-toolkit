@@ -98,6 +98,28 @@ def filter_recent_files(
     return recent
 
 
+def parse_git_status_z(stdout: str, toplevel: Path) -> set[Path]:
+    """Parse `git status --porcelain -z` output into resolved target paths."""
+    paths: set[Path] = set()
+    entries = stdout.split("\0")
+    idx = 0
+    while idx < len(entries):
+        entry = entries[idx]
+        idx += 1
+        if len(entry) < 4:
+            continue
+        x_flag, y_flag = entry[0], entry[1]
+        rel_path = entry[3:]
+        if x_flag in ("R", "C") or y_flag in ("R", "C"):
+            idx += 1
+        if x_flag == "!" or y_flag == "!":
+            continue
+        if y_flag == "D" or (x_flag == "D" and y_flag == " "):
+            continue
+        paths.add((toplevel / rel_path).resolve())
+    return paths
+
+
 def has_test_files(py_files: list[Path]) -> bool:
     """Return True if any Python file matches standard test naming."""
     return any(p.name.startswith("test_") or p.name.endswith("_test.py") for p in py_files)

@@ -10,6 +10,7 @@ import sysconfig
 from dataclasses import dataclass
 from pathlib import Path
 
+from config import parse_git_status_z
 from models import RunOutcome
 
 IMPORTLINTER_FALLBACK = Path("~/Library/Python/3.14/bin/lint-imports")
@@ -88,3 +89,31 @@ def run_command(
         return RunOutcome(returncode=124, timed_out=True, error="timed out")
     except OSError as exc:
         return RunOutcome(returncode=1, error=str(exc))
+
+
+def git_toplevel(folder: Path, timeout: float = 5.0) -> Path | None:
+    """Return the resolved git work-tree root for folder, or None outside git."""
+    outcome = run_command(
+        ("git", "-C", str(folder), "rev-parse", "--show-toplevel"),
+        folder,
+        timeout=timeout,
+    )
+    if outcome.missing_tool or outcome.timed_out or outcome.returncode != 0:
+        return None
+    raw = outcome.stdout.strip()
+    return Path(raw).resolve() if raw else None
+
+
+def git_changed_paths(folder: Path, timeout: float = 5.0) -> set[Path] | None:
+    """Return resolved modified/added/untracked-not-ignored paths, or None outside git."""
+    toplevel = git_toplevel(folder, timeout=timeout)
+    if toplevel is None:
+        return None
+    outcome = run_command(
+        ("git", "-C", str(toplevel), "status", "--porcelain", "-z", "-uall"),
+        toplevel,
+        timeout=timeout,
+    )
+    if outcome.missing_tool or outcome.timed_out or outcome.returncode != 0:
+        return set()
+    return parse_git_status_z(outcome.stdout, toplevel)
