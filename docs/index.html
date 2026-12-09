@@ -13,24 +13,28 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"claude-toolkit","description":"Open-source plugins, skills and Python tools for Claude Code.","codeRepository":"https://github.com/Pulkit-123/claude-toolkit","license":"https://opensource.org/licenses/MIT","programmingLanguage":"Python","author":{"@type":"Person","name":"Pulkit Agrawal","url":"https://github.com/Pulkit-123"}}
 </script>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{line-height:1.2}a{color:#0b5fff}li{margin:.4rem 0}</style>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:0 1rem 3rem;color:#1a1a1a}h1{line-height:1.2}a{color:#0b5fff}li{margin:.3rem 0}img{max-width:100%;height:auto}.banner{display:block;margin:0 -1rem;width:calc(100% + 2rem);max-width:none}figure{margin:1.2rem 0}figcaption{font-size:.9rem;color:#555}pre{background:#f3f5f8;padding:.8rem;border-radius:6px;overflow:auto}</style>
 </head>
 <body>
 <main>
+<img class="banner" src="assets/repo/repo-banner.png" alt="claude-toolkit: plugins, skills and tools that make Claude Code better">
 <h1>claude-toolkit: plugins, skills and tools for Claude Code</h1>
-<p>A free, open-source (MIT) collection for people who use <a href="https://claude.com/claude-code">Claude Code</a>. Take only the tools you want. Source and install steps are on <a href="https://github.com/Pulkit-123/claude-toolkit">GitHub</a>.</p>
-<h2>What is in it</h2>
-<ul>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/doccraft">doccraft</a>: structured Word (.docx) documents.</li>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/slidecraft">slidecraft</a>: designed PowerPoint (.pptx) decks.</li>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/writecraft">writecraft</a> and <a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/researchcraft">researchcraft</a>: writing and live-research skills.</li>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/gemini-second-opinion">Gemini second opinion</a>: another model reviews plans and stuck problems.</li>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/buildkit">Code quality gate</a> and <a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/cleancheck">cleancheck</a>: keep AI-written Python clean and modular (tests, ruff, vulture, complexity, architecture checks, Stop hook).</li>
-<li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/token-saver">Token saver</a> and <a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/addon-switcher">add-on switcher</a>: lower Claude Code usage.</li>
-</ul>
+<p>A free, open-source (MIT) collection for people who use <a href="https://claude.com/claude-code">Claude Code</a>: Word and PowerPoint files, writing and research rules, a code quality gate for AI-written code, and less token waste. Take only the tools you want. Source and install steps are on <a href="https://github.com/Pulkit-123/claude-toolkit">GitHub</a>.</p>
 <h2>Install</h2>
 <pre>/plugin marketplace add Pulkit-123/claude-toolkit
 /plugin install doccraft@claude-toolkit</pre>
+<p>The other tools are plain folders: clone the repo or download a zip from GitHub.</p>
+<h2>What is in it</h2>
+<figure><img src="assets/repo/repo-tool-map.png" alt="The 15 tools in five groups" loading="lazy"><figcaption>15 tools in five groups.</figcaption></figure>
+<h3>Documents and slides</h3><ul><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/doccraft">doccraft</a>: Structured Word documents with contents, captions and cross-references.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/slidecraft">slidecraft</a>: Designed PowerPoint decks with a layout check.</li></ul><h3>Writing and research</h3><ul><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/writecraft">writecraft</a>: Writing skill: voice, structure, banned AI phrases.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/researchcraft">researchcraft</a>: Research skill: live search, ranked sources, honest confidence.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/course-notebook">NotebookLM course sync</a>: One notebook per course folder.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/chat-export">Chat to PDF</a>: Export Claude conversations as PDFs.</li></ul><h3>Code quality</h3><ul><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/buildkit">Code quality gate</a>: Tests, ruff, vulture, complexity and architecture checks in one command.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/cleancheck">cleancheck</a>: Quality checker with no AI and no installs.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/reuse-map">reuse-map</a>: Map of existing functions so Claude reuses code.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/modular-python-starter">modular-python starter</a>: Project template with layer boundaries checked.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/plugins/gemini-second-opinion">Gemini second opinion</a>: Another model reviews plans and stuck problems.</li></ul><h3>Claude setup</h3><ul><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/token-saver">Token saver</a>: Lower Claude Code usage without lower quality.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/addon-switcher">Add-on switcher</a>: Plugins on only when needed.</li></ul><h3>Integrations</h3><ul><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/instinct-link">Instinct link</a>: Claude talks to one iMessage contact.</li><li><a href="https://github.com/Pulkit-123/claude-toolkit/tree/main/standalone/lms-sync">LMS Sync</a>: Moodle files and deadlines.</li></ul>
+<h2>See it work</h2>
+<figure><img src="assets/doccraft/doccraft-input-vs-output.png" alt="A Markdown file and the Word page built from it" loading="lazy"><figcaption>doccraft: Markdown in, a validated Word document out.</figcaption></figure>
+<figure><img src="assets/slidecraft/slidecraft-theme-comparison.png" alt="The same slide in three themes" loading="lazy"><figcaption>slidecraft: one slide in three themes.</figcaption></figure>
+<figure><img src="assets/buildkit/gate-fail.png" alt="The quality gate failing with fix hints" loading="lazy"><figcaption>The code quality gate: clear fixes, so Claude repairs its own code.</figcaption></figure>
+<figure><img src="assets/ab-trial/ab-trial-summary.png" alt="Table comparing five tasks with and without a coding brief" loading="lazy"><figcaption>Does the coding brief help? Five small tasks, one model: a signal, not proof.</figcaption></figure>
+<h2>How it fits together</h2>
+<figure><img src="assets/repo/repo-how-it-fits-together.png" alt="Workflow from request to checked result" loading="lazy"><figcaption>From a request to a checked result.</figcaption></figure>
+<p>Built on other people's tools too: see <a href="https://github.com/Pulkit-123/claude-toolkit/blob/main/THIRD-PARTY.md">what is used, why and how to install it</a>.</p>
 </main>
 </body>
 </html>
