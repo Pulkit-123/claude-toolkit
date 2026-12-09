@@ -1,0 +1,2 @@
+chat-export-flow.png: Claude Code chats or a Claude Chat export are picked, edited, and exported to PDF locally
+chat-export-sample-page.png: a page of a PDF made by the tool from a made-up chat with a list, table and code block

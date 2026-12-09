@@ -1,0 +1,3 @@
+repo-banner.png: claude-toolkit banner with five icons for the groups: documents and slides, writing and research, code quality, Claude setup, integrations
+repo-how-it-fits-together.png: flow from a request through researchcraft and writecraft, doccraft and slidecraft, a second opinion and a code quality gate, with token-saver and addon-switcher alongside
+repo-tool-map.png: grid of all 15 tools as cards grouped into five groups with a short description each

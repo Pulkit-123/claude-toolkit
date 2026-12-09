@@ -1,0 +1,4 @@
+slidecraft-theme-comparison.png: The same chart slide rendered in three themes: classic-navy, bain-red and mckinsey-teal.
+slidecraft-deck-contact-sheet.png: Contact sheet of the seven slides of the classic demo deck: title, agenda, table, process, comparison, charts, closing.
+slidecraft-single-slide.png: One infographic slide with a waterfall-style revenue chart and three stat cards, built from made-up data.
+slidecraft-qa-output.png: Terminal output of the geometry check: one content-fill warning on the classic demo deck and a clean result on the infographic deck.

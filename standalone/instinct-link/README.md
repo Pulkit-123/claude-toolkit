@@ -1,9 +1,40 @@
 # Instinct link (macOS only)
 
-> **macOS only; works** (the author uses it). It cannot work on Windows.
+**Lets Claude Code exchange iMessages with one contact you choose, and nobody else.**
+
+![Claude Code talks through link.py to one iMessage contact, with limits: 20 sends an hour, 30 minute watcher, one watcher at a time](../../docs/assets/instinct-link/instinct-link-flow.png)
+
+| At a glance | |
+|---|---|
+| For | Mac users who have their own assistant reachable over iMessage |
+| Type | standalone (plain files, no `/plugin` install) |
+| Works on | macOS: works · Windows: not possible |
+| Needs | Mac signed in to iMessage, Python 3, Full Disk Access |
+| Version | current |
 
 ## What it does
-Lets Claude Code exchange messages with **one** iMessage contact (such as your Instinct assistant) and nobody else. It stops at 20 messages an hour and the watcher turns itself off after 30 minutes.
+- Sends messages to **one** saved iMessage contact (such as your own assistant), labelled as from Claude.
+- Watches that one chat for new messages and prints each as a JSON line.
+- Stops at 20 sends an hour.
+- Turns the watcher off by itself after 30 minutes.
+
+## See it work
+![Claude Code, link.py, one iMessage contact, and the limits](../../docs/assets/instinct-link/instinct-link-flow.png)
+
+Look for the three limits at the bottom: 20 sends an hour, a 30 minute watcher, and one watcher at a time.
+
+When the hourly limit is hit, `link.py send` stops with (from the code):
+
+```text
+ERROR: hourly send limit reached (20)
+```
+
+## How it works
+1. `link.py setup <handle>` saves the contact's number or Apple ID.
+2. `link.py send "text"` sends to that chat, labelled `[From Claude]`.
+3. `link.py watch [--after ID]` prints new messages from that chat only (direct chat with the saved handle).
+4. The watcher starts from now with no history. Only one can run at a time, and it stops itself after 30 minutes.
+5. `--after ID` lets the same session resume its own watch without a gap.
 
 ## Works on
 | macOS | Windows |
@@ -22,7 +53,15 @@ Paste this into your Claude Code:
 > Read standalone/instinct-link/link.py and explain what it can read and send. If I agree, tell me how to grant Full Disk Access myself, run `link.py setup` with the number I give you, and message the contact only when I ask.
 
 ## Check it works
-`python3 test_link.py` runs the tests without touching your messages.
+`python3 test_link.py` runs the tests without touching your messages. Success: it finishes without errors.
+
+## Quick reference
+| Command or file | What it does |
+|---|---|
+| `link.py setup <handle>` | Save the contact's number or Apple ID |
+| `link.py watch [--after ID]` | Print new messages from that chat, one JSON line each |
+| `link.py send "text"` | Send to that chat, labelled as from Claude |
+| `test_link.py` | Tests that do not touch your messages |
 
 ## If something breaks
 See [CLAUDE.md](../../CLAUDE.md): fix small things and send a pull request, otherwise open an issue.

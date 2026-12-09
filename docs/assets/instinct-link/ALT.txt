@@ -1,0 +1,1 @@
+instinct-link-flow.png: Claude Code talks through link.py to one iMessage contact, with limits: 20 sends an hour, 30 minute watcher, one watcher at a time

@@ -1,0 +1,2 @@
+researchcraft-how-it-works.png: steps from a question to findings: read core files, read the stakes, pick a process mode, search live and rank sources in five tiers, report with confidence
+researchcraft-before-after.png: an unsourced one-line answer with its problems marked beside the answer structure researchcraft asks for, with bracketed slots

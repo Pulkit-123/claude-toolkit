@@ -1,0 +1,2 @@
+writecraft-how-it-works.png: steps from a request to a draft: read three core files, pick mode, register and depth, match a format profile, draft under the rules, optional Word file
+writecraft-before-after.png: a generic AI-sounding project update with tell-tale phrases highlighted in red beside a plain, specific rewrite following writecraft's rules (fictional text)

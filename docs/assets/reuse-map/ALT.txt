@@ -1,0 +1,2 @@
+reuse-map-output.png: Terminal showing reuse_map.py printing a compact index of files and public functions in a sample project.
+reuse-map-find.png: Terminal showing reuse_map.py --find tax price returning the matching function.

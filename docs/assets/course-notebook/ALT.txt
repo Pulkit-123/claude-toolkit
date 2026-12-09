@@ -1,0 +1,1 @@
+course-notebook-flow.png: a course folder is planned offline, passes a privacy filter that skips sensitive files, then syncs to a NotebookLM notebook

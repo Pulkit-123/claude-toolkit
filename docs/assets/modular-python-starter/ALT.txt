@@ -1,0 +1,3 @@
+starter-generated-tree.png: Terminal showing copier creating a project, then a listing of the generated files and layered folders.
+starter-boundary-break.png: Terminal showing lint-imports passing, then failing with a broken contract after domain imports adapters.
+starter-layers.png: Diagram of layers cli, adapters, services, domain with allowed downward imports and forbidden upward imports.

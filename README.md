@@ -1,42 +1,96 @@
-# claude-toolkit: plugins, skills and tools for Claude Code
+![claude-toolkit](docs/assets/repo/repo-banner.png)
 
-A free, open-source (MIT) collection of Claude Code plugins, skills and Python tools: Word document and PowerPoint slide generation, writing and research skills, a second-opinion reviewer, a Python code quality gate for AI-written code, token saving, and more. Built on a Mac; take only the ones you want.
+# claude-toolkit
 
-**Easy start:** download or clone this repo, open the folder in Claude Code, and say:
+**Free, open-source plugins, skills and Python tools that make Claude Code better: Word and PowerPoint files, writing and research rules, a code quality gate for AI-written code, and less token waste.** MIT licensed. Built on a Mac; take only the tools you want.
 
-> Read CLAUDE.md and the README. Tell me what is here, then help me set up the tools I choose.
+## Start in one minute
 
-**Even easier start:** give the link to this repo "https://github.com/Pulkit-123/claude-toolkit" directly to a New Claude Code Session, and say:
+Give this repo's link to a new Claude Code session and say:
 
 > Go to https://github.com/Pulkit-123/claude-toolkit and read CLAUDE.md and the README. Tell me what is there, then help me set up the tools I choose.
 
+Or download or clone the repo, open the folder in Claude Code and say: "Read CLAUDE.md and the README. Tell me what is here, then help me set up the tools I choose."
+
+## What is in it
+
+![The 15 tools in five groups](docs/assets/repo/repo-tool-map.png)
+
+![How the toolkit fits together](docs/assets/repo/repo-how-it-fits-together.png)
+
+## See it work
+
+| | |
+|---|---|
+| ![A Markdown file becomes a finished Word page](docs/assets/doccraft/doccraft-input-vs-output.png) **doccraft:** Markdown in, a validated Word document out. | ![The same slide in three themes](docs/assets/slidecraft/slidecraft-theme-comparison.png) **slidecraft:** one slide, three themes, checked for layout problems. |
+| ![The quality gate failing with fix hints](docs/assets/buildkit/gate-fail.png) **Code quality gate:** one command, clear fixes; Claude is sent back to repair its own code. | ![Findings reported by cleancheck](docs/assets/cleancheck/cleancheck-findings.png) **cleancheck:** finds long, tangled and duplicated code with no AI and no installs. |
+| ![Import-linter catching a forbidden import](docs/assets/modular-python-starter/starter-boundary-break.png) **modular-python starter:** a forbidden import between layers fails the check. | ![Coding brief versus none, five tasks](docs/assets/ab-trial/ab-trial-summary.png) **Does the coding brief help?** Five small tasks, one model: a signal, not proof. |
+
 ## The tools
 
-| Tool | What it does | macOS | Windows | You need | Update |
-|---|---|---|---|---|---|
-| [doccraft](plugins/doccraft) | Writes structured Word documents | Works | Fixed, not tested | Python 3.10+; LibreOffice optional | Current |
-| [Gemini second opinion](plugins/gemini-second-opinion) | Another model reviews plans and stuck problems | Works | Fixed, not tested | uv; your own free Gemini key (others optional) | Current |
-| [slidecraft](plugins/slidecraft) | Builds designed PowerPoint decks | Works | Experimental | Python 3.10+, LibreOffice | Pending |
-| [writecraft](plugins/writecraft) | Writing skill | Works | Should work, not tested | Claude Code only | Pending |
-| [researchcraft](plugins/researchcraft) | Research skill | Works | Should work, not tested | Claude Code with web search | Pending |
-| [Token saver](standalone/token-saver) | Cuts Claude Code token use | Works | Fixed, not tested | Python | Current |
-| [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Fixed, not tested | Python, `claude` command | Current |
-| [Chat to PDF](standalone/chat-export) | Exports Claude Code and Claude Chat conversations as PDFs | Works | Claude Code export tested; newest features not | Python 3.11+, Chrome or Edge | Current |
-| [NotebookLM course sync](standalone/course-notebook) | One notebook per course folder | Works | Fixed, not tested | notebooklm-py, Google account | Current |
-| [cleancheck](standalone/cleancheck) | Python and JS code quality checker with no AI and no installs | Works | Not tested | Python 3.11+ | Current |
-| [Code quality gate](standalone/buildkit) | One command: tests, ruff, vulture, complexity, architecture checks; Claude Code Stop hook | Works | Not tested | Python 3.11+, free pip tools (see SETUP.md) | Current |
-| [reuse-map](standalone/reuse-map) | Prints a compact map of the functions already in a project, so Claude reuses code instead of duplicating it | Works | Not tested | Python 3.11+ | Current |
-| [modular-python starter](standalone/modular-python-starter) | Copier template for a Python project with domain, services and adapters layers, boundary checks and the gate already wired in | Works | Not tested | Python 3.11+, `pip install copier` | Current |
-| [Instinct link](standalone/instinct-link) | Claude talks to one iMessage contact | Works | Not possible | iMessage, Full Disk Access | Current |
-| [LMS Sync](standalone/lms-sync) | ISB Moodle files and deadlines (separate repo) | Works | Works (automated checks) | Your ISB login | Current |
+Every tool has its own page with requirements, setup, a prompt to paste into your Claude, and a check that it works. "Works" on macOS means the author uses it there. The copies here may differ slightly, because personal details were removed.
 
-"Works" on macOS means the author uses it there. The copies here may differ slightly, because personal details were removed.
+### Documents and slides
 
-Each tool's folder has its own page: requirements, how to get any key, a prompt to paste into your Claude, and how to check it works.
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [doccraft](plugins/doccraft) | Structured Word documents with contents, captions and cross-references | Works | Fixed, not tested | Python 3.10+; LibreOffice optional |
+| [slidecraft](plugins/slidecraft) | Designed PowerPoint decks, with a layout check | Works | Experimental | Python 3.10+, LibreOffice |
+
+### Writing and research
+
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [writecraft](plugins/writecraft) | Writing skill: voice, structure, banned AI phrases | Works | Should work, not tested | Claude Code only |
+| [researchcraft](plugins/researchcraft) | Research skill: live search, ranked sources, honest confidence | Works | Should work, not tested | Claude Code with web search |
+| [NotebookLM course sync](standalone/course-notebook) | One NotebookLM notebook per course folder | Works | Fixed, not tested | notebooklm-py, Google account |
+| [Chat to PDF](standalone/chat-export) | Exports Claude Code and Claude Chat conversations as PDFs | Works | Claude Code export tested; newest features not | Python 3.11+, Chrome or Edge |
+
+### Code quality
+
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [cleancheck](standalone/cleancheck) | Python and JS quality checker, no AI, no installs | Works | Not tested | Python 3.11+ |
+| [Code quality gate](standalone/buildkit) | One command: tests, ruff, vulture, complexity, architecture; Claude Code Stop hook | Works | Not tested | Python 3.11+, free pip tools (see SETUP.md) |
+| [reuse-map](standalone/reuse-map) | Map of existing functions so Claude reuses code instead of duplicating it | Works | Not tested | Python 3.11+ |
+| [modular-python starter](standalone/modular-python-starter) | Copier template with layers, boundary checks and the gate wired in | Works | Not tested | Python 3.11+, `pip install copier` |
+| [Gemini second opinion](plugins/gemini-second-opinion) | Another model reviews plans and stuck problems | Works | Fixed, not tested | uv; your own free Gemini key (others optional) |
+
+### Claude setup
+
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [Token saver](standalone/token-saver) | Cuts Claude Code token use without lowering quality | Works | Fixed, not tested | Python |
+| [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Fixed, not tested | Python, `claude` command |
+
+### Integrations
+
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [Instinct link](standalone/instinct-link) | Claude talks to one iMessage contact | Works | Not possible | iMessage, Full Disk Access |
+| [LMS Sync](standalone/lms-sync) | Moodle files and deadlines (separate repo) | Works | Works (automated checks) | Your school Moodle login |
+
+**Built on other people's tools:** ruff, vulture, complexipy, import-linter, Copier, python-docx, python-pptx and more. [THIRD-PARTY.md](THIRD-PARTY.md) lists each one with why it is wired in, how, and how to install it.
+
+## What is in this repository
+
+```
+plugins/      Claude Code plugins, installed with /plugin
+              doccraft  gemini-second-opinion  researchcraft  slidecraft  writecraft
+standalone/   Plain folders of files, no install step
+              addon-switcher  buildkit  chat-export  cleancheck  course-notebook
+              instinct-link  lms-sync  modular-python-starter  reuse-map  token-saver
+docs/         The project web page and the images used in the READMEs (docs/assets)
+zips/         One zip per tool, for download without git
+scripts/      Maintainer checks (check_repo.py) and zip builder (make_zips.py)
+CLAUDE.md     What Claude should do when helping you use this repo
+CONTRIBUTING.md  How to send fixes, feedback or a new tool
+THIRD-PARTY.md   Outside tools used, with sources and install steps
+```
 
 ## Install
 
-**Plugins** (the first five in the table), inside Claude Code:
+**Plugins** (the five in the plugins folder), inside Claude Code:
 
 ```
 /plugin marketplace add Pulkit-123/claude-toolkit

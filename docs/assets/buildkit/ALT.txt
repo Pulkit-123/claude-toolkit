@@ -1,0 +1,4 @@
+gate-fail.png: Terminal showing gate.py with ruff, vulture and complexipy failing, each followed by a fix hint.
+gate-pass.png: Terminal showing gate.py --init writing baselines, then every check passing.
+gate-hook.png: Diagram of the Stop hook: Claude finishes, the gate checks changed files, exit 2 sends Claude back to fix, exit 0 finishes; fail-open on errors.
+gate-baseline-flow.png: Diagram of baselines: old findings are recorded once and ignored, new findings fail the gate.

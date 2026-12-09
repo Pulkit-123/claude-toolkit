@@ -1,14 +1,59 @@
 # Token saver
 
-> **macOS: works** (the author uses it). **Windows: fixed, not tested on Windows**; ask your Claude to check it on your computer before relying on it.
+**Cut how many tokens Claude Code uses, without switching to a weaker model or lower effort.**
+
+![Three places tokens go (re-reading, storing again after idle, loaded at the start), each with the settings and habits that reduce them](../../docs/assets/token-saver/token-saver-where-tokens-go.png)
+
+| At a glance | |
+|---|---|
+| For | Claude Code users who hit usage limits or want to see where their tokens go |
+| Type | standalone (plain files, no `/plugin` install) |
+| Works on | macOS: works · Windows: fixed, not tested on Windows |
+| Needs | Claude Code and Python 3.9 or newer, no accounts or API keys |
+| Version | current |
 
 ## What it does
-Settings and habits that cut Claude Code token use without a weaker model: a usage report, a light helper agent, rules for `CLAUDE.md` and an optional auto-compact add-on. Full details in [GUIDE.md](GUIDE.md).
+- Reports where your own tokens go, offline, using none.
+- Adds a light helper agent (`lean-worker`) so long jobs run in a side agent.
+- Adds rules for `CLAUDE.md` so Claude batches calls, reads less and delegates long work.
+- Guides you to set auto-compact and to switch off unused connectors and plugins.
+- Offers an optional add-on (compact-on-return) that compacts a big session when you return after a break.
+
+Full details, habits and undo steps are in [GUIDE.md](GUIDE.md).
+
+## See it work
+![Three places tokens go and what reduces each](../../docs/assets/token-saver/token-saver-where-tokens-go.png)
+
+The picture shows the three places tokens go. Look for the matching fix under each one.
+
+Expected output of the report help (`python3 tools/usage_report.py --help`):
+
+```text
+usage_report.py                    last 30 days
+usage_report.py --days 7
+usage_report.py --split 2026-12-05 compare before and after a change
+```
+
+Look for the `--split` option: run it a week or two after setup to compare before and after.
+
+## How it works
+Every request re-reads the whole conversation. After about an hour idle, the next request also has to store all of it again. So the savings come from smaller conversations, fewer requests and less loaded at the start.
+
+1. Run the usage report to get a baseline.
+2. Set the auto-compact window (`/autocompact 400k`).
+3. Switch off connectors and plugins you did not use.
+4. Copy `lean-worker` to `~/.claude/agents/` and append the rules to `~/.claude/CLAUDE.md`.
+5. Optionally install compact-on-return.
+6. Run the report again with `--split` to compare.
+
+The guide says the numbers in it are estimates from replaying one heavy user's last month, not measured results. In that replay, a 400k window brought use to about 74 from 100, and unused connectors off to about 71. Adding lean helpers brought it to about 56 to 62. If your sessions are already short, expect much less. compact-on-return added only about 1.5% in the replay without lean helpers, and with them it came out 2% to 5% worse, so skip it unless you often return to very large sessions.
 
 ## Works on
 | macOS | Windows |
 |---|---|
 | works | fixed for Windows, not tested on Windows |
+
+Ask your Claude to check it on your computer before relying on it on Windows.
 
 ## You need
 - Claude Code (the optional compact-on-return add-on needs 2.1.334 or newer).
@@ -23,8 +68,23 @@ Paste this into your Claude Code:
 > Read SETUP.md in standalone/token-saver and set this up for me. Check my operating system first, show me each change, and ask before making it.
 
 ## Check it works
-`python3 tools/usage_report.py` (Windows: `python tools\usage_report.py`) prints a report of your own usage.
+```bash
+python3 tools/usage_report.py
+```
+On Windows: `python tools\usage_report.py`. Success: it prints a report of your own usage.
+
 Self-test: `python3 tools/test_usage_report.py` ends with `OK`.
+
+## Quick reference
+| Item | What it is |
+|---|---|
+| `tools/usage_report.py` | Usage report; options `--days N` and `--split YYYY-MM-DD` |
+| `tools/test_usage_report.py` | Self-test |
+| `agents/lean-worker.md` | Light helper agent |
+| `rules/CLAUDE-token-rules.md` | Rules to append to `CLAUDE.md` |
+| `mods/compact-on-return` | Optional add-on |
+| [SETUP.md](SETUP.md) | Steps Claude follows, with a yes before each |
+| [GUIDE.md](GUIDE.md) | Full guide, habits, limits, undo |
 
 ## If something breaks
 See [CLAUDE.md](../../CLAUDE.md): fix small things and send a pull request, otherwise open an issue.

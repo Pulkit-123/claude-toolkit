@@ -1,0 +1,1 @@
+token-saver-where-tokens-go.png: three places tokens go (re-reading, storing again after idle, loaded at the start) each with the settings and habits that reduce them

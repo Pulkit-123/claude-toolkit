@@ -1,0 +1,2 @@
+cleancheck-findings.png: Terminal showing cleancheck listing eight findings (import cycle, bare except, duplicate function, long function, deep nesting) on a sample project.
+cleancheck-baseline.png: Terminal showing a baseline being written, a clean run passing, then a new bare except failing with exit 1.

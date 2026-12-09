@@ -1,0 +1,1 @@
+second-opinion-flow.png: Claude drafts a plan, asks another model, gets a critique and weighs it; a claim to verify, never an authority

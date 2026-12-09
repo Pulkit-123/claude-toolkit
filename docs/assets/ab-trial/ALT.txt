@@ -1,0 +1,3 @@
+ab-trial-complexity.png: Bar chart: tasks with an over-limit function, 0 of 5 with the coding brief versus 4 of 5 without.
+ab-trial-longest-function.png: Grouped bar chart of longest function length per task, with brief versus without, and the 60-line limit.
+ab-trial-summary.png: Table comparing with-brief and without-brief runs on over-limit tasks, function length, tests and source lines.

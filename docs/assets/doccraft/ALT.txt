@@ -1,0 +1,4 @@
+doccraft-cover-and-contents.png: The cover page and the contents-page placeholder of the doccraft example report, side by side.
+doccraft-body-pages.png: Two body pages of the example report showing a captioned table, a bar chart figure, a callout box and numbered steps.
+doccraft-input-vs-output.png: The first 18 lines of the Markdown source on the left, an arrow, and the resulting cover page on the right.
+doccraft-checks.png: Terminal output of the demo build showing validation OK, 7 pages and the page-preview notes.

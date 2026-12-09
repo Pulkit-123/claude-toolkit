@@ -1,8 +1,39 @@
 # gemini-second-opinion
 
+**Lets Claude Code ask other AI models for a critique of its plan, and nudges it to ask when it is stuck.**
+
+![Claude drafts a plan, asks another model, gets a critique and weighs it; a claim to verify, never an authority](../../docs/assets/gemini-second-opinion/second-opinion-flow.png)
+
+| At a glance | |
+|---|---|
+| For | Claude Code users who want an independent review of plans, or help when stuck |
+| Type | Plugin (install with /plugin) |
+| Works on | macOS: tested (see below) · Windows: fixed for Windows, not tested on Windows |
+| Needs | Claude Code (recent), uv, and a free Gemini API key |
+| Version | 0.5.0 |
+
+**Warning: this plugin sends prompts to outside services.** See "What leaves your computer" below before using it.
+
 ## What it does
-Lets Claude Code ask other AI models (Gemini, and optionally Mistral, Groq, Cohere, Cloudflare Workers AI, OpenRouter free models) to critique a plan or help when stuck.
-After 3 failures in a row of the same command or file edit, a hook reminds Claude to ask Gemini.
+- Lets Claude ask Gemini, and optionally Mistral, Groq, Cohere, Cloudflare Workers AI and OpenRouter free models, to critique a plan.
+- `multi_angle_review` sends the plan to every provider you gave a key.
+- After 3 failures in a row of the same command or file edit, a hook reminds Claude to ask Gemini.
+- Provides 14 tools through an MCP server.
+- Keeps feedback logs and the hook's counter on your computer only.
+
+## See it work
+Claude drafts a plan, asks another model, and weighs the critique. The reply is a claim to verify, never an authority.
+
+![Claude drafts a plan, asks another model, gets a critique and weighs it; a claim to verify, never an authority](../../docs/assets/gemini-second-opinion/second-opinion-flow.png)
+
+Ask Claude: "Use ask_gemini to review this plan: store user sessions in a global variable." Success is a critique coming back. If you see "GEMINI_API_KEY is not set", the key field is empty.
+
+## How it works
+1. You install the plugin and type your keys into its configuration dialog.
+2. Claude Code starts the MCP server with `uv`, which fetches Python 3.11+ and the packages.
+3. Claude calls a tool such as `ask_gemini`, which sends the prompt to that provider.
+4. The critique comes back and Claude weighs it.
+5. A hook counts repeated failures and reminds Claude to ask Gemini after 3 in a row.
 
 ## Works on
 
@@ -84,6 +115,19 @@ The first start downloads packages. If `/mcp` shows it failed, wait a minute and
 If it says `uv` is not found, restart Claude Code (and the terminal) so it picks up the new PATH.
 
 Feedback logs and the hook's counter stay on your computer, under `~/.claude/plugins/data/`.
+
+## Quick reference
+
+| Tool | Use |
+|---|---|
+| `ask_gemini`, `ask_mistral`, `ask_groq`, `ask_cohere`, `ask_cloudflare`, `ask_openrouter` | ask one provider about a problem |
+| `multi_angle_review` | send a plan to every provider you gave a key |
+| `critique_plan`, `continue_plan_review` | critique a plan, then continue a pending review |
+| `track_event`, `reset_tracking` | count repeated failures or edits (used by the hook) |
+| `record_decision`, `flush_decision_batch` | batch decisions |
+| `log_feedback` | write feedback to a log on your computer |
+
+Commands: `/plugin marketplace add Pulkit-123/claude-toolkit`, `/plugin install gemini-second-opinion@claude-toolkit`, `/plugin configure gemini-second-opinion@claude-toolkit`, `/mcp`.
 
 ## If something breaks
 See [../../CLAUDE.md](../../CLAUDE.md): fix small things and send a pull request, or open an issue.

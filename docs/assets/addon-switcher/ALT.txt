@@ -1,0 +1,2 @@
+addon-switcher-flow.png: plug.py commands: status, find, on, restart, off, plus profiles with use and drop, and the approval needed for hooks
+addon-switcher-help.png: terminal showing the real output of python3 plug.py --help

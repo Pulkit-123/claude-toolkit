@@ -1,0 +1,1 @@
+lms-sync-flow.png: sign in to Moodle, choose what to sync, daily sync into local folders, with deadlines and announcements shown

@@ -1,7 +1,17 @@
 # LMS Sync
 
+**A helper that pulls course files, announcements and deadlines from Moodle into local folders.**
+
+![Sign in to Moodle, choose what to sync, daily sync into local folders, with deadlines and announcements shown](../../docs/assets/lms-sync/lms-sync-flow.png)
+
 LMS Sync has its own home, because installed copies update themselves from there:
 
 **https://github.com/Pulkit-123/lms-sync-app**
 
-An unofficial helper for ISB students using Moodle: course files, announcements and deadlines. macOS and Windows; its automated checks run on both. Follow the install steps on that page. You sign in with your own ISB account.
+## What it does
+- Signs in to Moodle with your own school account.
+- Lets you choose what to sync.
+- Syncs daily into local folders.
+- Shows deadlines and announcements.
+
+It is an unofficial helper for students using Moodle. It runs on macOS and Windows, and its automated checks run on both. Follow the install steps on the page above.

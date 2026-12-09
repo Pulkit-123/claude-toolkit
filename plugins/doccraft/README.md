@@ -1,11 +1,48 @@
 # doccraft
 
+**Turns text you have already written into a finished Word document, then checks the result for you.**
+
+![The cover page and the contents-page placeholder of the doccraft example report, side by side.](../../docs/assets/doccraft/doccraft-cover-and-contents.png)
+
+| At a glance | |
+|---|---|
+| For | Anyone who wants Claude to produce a real `.docx` report, memo or whitepaper |
+| Type | Plugin (install with /plugin) |
+| Works on | macOS: tested · Windows: fixed for Windows, not tested on Windows |
+| Needs | Python 3.10+ and a few Python packages; LibreOffice optional for previews |
+| Version | 0.2.0 |
+
 ## What it does
 
-Turns written content into a properly built Word document: styles, table of contents, page
-numbers, numbered captions and cross-references, lists, tables, callout boxes, landscape
-pages and appendices. It then validates the file, renders page previews and checks page
-count and font. It does not write the content for you or edit existing Word files.
+- Builds styles, a table of contents, page numbers, numbered captions and cross-references.
+- Adds lists, tables, callout boxes, landscape pages and appendices.
+- Validates the file, renders page previews, and checks the page count and font.
+- Lets you set the caption size in the front matter: `caption_size`, 6 to 24 pt, default 11 (same as body text).
+- Does not write the content for you and does not edit existing Word files.
+
+## See it work
+
+You write Markdown with a short front matter. doccraft turns it into a Word file.
+
+![The first 18 lines of the Markdown source on the left, an arrow, and the resulting cover page on the right.](../../docs/assets/doccraft/doccraft-input-vs-output.png)
+
+Look for: the title and details in the source appear on the cover page.
+
+![Two body pages of the example report showing a captioned table, a bar chart figure, a callout box and numbered steps.](../../docs/assets/doccraft/doccraft-body-pages.png)
+
+Look for: numbered captions, the figure, the callout box and the numbered steps.
+
+![Terminal output of the demo build showing validation OK, 7 pages and the page-preview notes.](../../docs/assets/doccraft/doccraft-checks.png)
+
+Look for: `validation: OK`, a page count, and the notes at the end. The contents page in these previews is a placeholder, because LibreOffice does not build a table of contents. Opening the `.docx` in Word fills it in.
+
+## How it works
+
+1. You and Claude agree the content, page limit and page size.
+2. Claude writes the content as a Markdown file (format in `skills/doccraft/references/content-ir.md`).
+3. `scripts/build.py` writes the `.docx` and validates it.
+4. It renders a PDF and page images into a `_preview` folder (needs LibreOffice).
+5. It counts pages and checks the font. Exit code 1 means failure, 2 means over the page limit.
 
 ## Works on
 
@@ -86,6 +123,19 @@ Success: all tests pass; the demo prints `validation: OK`, a `pdf` line and a pa
 and `demo/out/example_report_preview/pages/` holds readable pages. A note that the table
 of contents is still a placeholder is expected. Without LibreOffice the demo stops after
 `validation: OK` and prints how to install it.
+
+## Quick reference
+
+| Item | What it is |
+|---|---|
+| `scripts/build.py report.md` | Build, validate and preview a document |
+| `--max-pages N` | Fail with exit code 2 if over N pages |
+| `--cover-pages N` | Cover pages that do not count toward the limit |
+| `--no-word` | macOS: do not drive Microsoft Word |
+| `caption_size: <pt>` | Front matter, 6 to 24, default 11 |
+| `page_size: a4` | Front matter; US Letter is the default |
+| `skills/doccraft/references/content-ir.md` | The Markdown content format |
+| `demo/build_demo.py` | Builds the example report |
 
 ## If something breaks
 
