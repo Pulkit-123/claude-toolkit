@@ -85,5 +85,11 @@ jobs:
       - name: Token saver usage report
         working-directory: standalone/token-saver
         run: python -m unittest discover -v
+      - name: cleancheck
+        working-directory: standalone/cleancheck
+        run: python -m unittest discover -v
+      - name: Code quality gate
+        working-directory: standalone/buildkit
+        run: python -m unittest discover -v
       - name: Every Python file compiles
         run: python -m compileall -q -x '/vendor/' plugins standalone scripts

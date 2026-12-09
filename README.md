@@ -1,6 +1,6 @@
-# claude-toolkit
+# claude-toolkit: plugins, skills and tools for Claude Code
 
-Tools for people who use Claude Code, built on a Mac. Take only the ones you want.
+A free, open-source (MIT) collection of Claude Code plugins, skills and Python tools: Word document and PowerPoint slide generation, writing and research skills, a second-opinion reviewer, a Python code quality gate for AI-written code, token saving, and more. Built on a Mac; take only the ones you want.
 
 **Easy start:** download or clone this repo, open the folder in Claude Code, and say:
 
@@ -23,6 +23,8 @@ Tools for people who use Claude Code, built on a Mac. Take only the ones you wan
 | [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Fixed, not tested | Python, `claude` command | Current |
 | [Chat to PDF](standalone/chat-export) | Exports Claude Code and Claude Chat conversations as PDFs | Works | Claude Code export tested; newest features not | Python 3.11+, Chrome or Edge | Current |
 | [NotebookLM course sync](standalone/course-notebook) | One notebook per course folder | Works | Fixed, not tested | notebooklm-py, Google account | Current |
+| [cleancheck](standalone/cleancheck) | Python and JS code quality checker with no AI and no installs | Works | Not tested | Python 3.11+ | Current |
+| [Code quality gate](standalone/buildkit) | One command: tests, ruff, vulture, complexity, architecture checks; Claude Code Stop hook | Works | Not tested | Python 3.11+, free pip tools (see SETUP.md) | Current |
 | [Instinct link](standalone/instinct-link) | Claude talks to one iMessage contact | Works | Not possible | iMessage, Full Disk Access | Current |
 | [LMS Sync](standalone/lms-sync) | ISB Moodle files and deadlines (separate repo) | Works | Works (automated checks) | Your ISB login | Current |
 

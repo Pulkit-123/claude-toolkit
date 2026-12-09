@@ -27,3 +27,6 @@ state.json.lock
 my_notes/PREFERENCES.md
 my_reference/
 LOGBOOK.md
+.ruff_cache/
+.pytest_cache/
+.complexipy_cache/
