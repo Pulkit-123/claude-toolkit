@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {"__pycache__", ".pytest_cache", ".venv", "venv", "node_modules", "out", ".git", "PDFs"}
+SKIP_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".complexipy_cache", ".venv", "venv", "node_modules", "out", ".git", "PDFs"}
 SKIP_FILES = {".DS_Store", "skills-index.json", "PLUGINS.md"}  # last two list your own plugins
 
 
