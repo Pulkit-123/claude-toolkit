@@ -1,0 +1,15 @@
+# {{ project_name }}
+
+{{ one_line_description }}
+
+## Develop
+```
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+ruff check .
+vulture
+lint-imports
+```
+
+See `CODING-BRIEF.md` for the standards and `CLAUDE.md` for the Claude instructions.

@@ -25,6 +25,8 @@ A free, open-source (MIT) collection of Claude Code plugins, skills and Python t
 | [NotebookLM course sync](standalone/course-notebook) | One notebook per course folder | Works | Fixed, not tested | notebooklm-py, Google account | Current |
 | [cleancheck](standalone/cleancheck) | Python and JS code quality checker with no AI and no installs | Works | Not tested | Python 3.11+ | Current |
 | [Code quality gate](standalone/buildkit) | One command: tests, ruff, vulture, complexity, architecture checks; Claude Code Stop hook | Works | Not tested | Python 3.11+, free pip tools (see SETUP.md) | Current |
+| [reuse-map](standalone/reuse-map) | Prints a compact map of the functions already in a project, so Claude reuses code instead of duplicating it | Works | Not tested | Python 3.11+ | Current |
+| [modular-python starter](standalone/modular-python-starter) | Copier template for a Python project with domain, services and adapters layers, boundary checks and the gate already wired in | Works | Not tested | Python 3.11+, `pip install copier` | Current |
 | [Instinct link](standalone/instinct-link) | Claude talks to one iMessage contact | Works | Not possible | iMessage, Full Disk Access | Current |
 | [LMS Sync](standalone/lms-sync) | ISB Moodle files and deadlines (separate repo) | Works | Works (automated checks) | Your ISB login | Current |
 

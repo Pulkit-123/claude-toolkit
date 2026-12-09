@@ -1,0 +1,12 @@
+"""Example use case. It receives its output function, so it never imports an adapter."""
+
+from collections.abc import Callable
+
+from {{ package_name }}.domain.greeting import build_greeting
+
+
+def greet(name: str, emit: Callable[[str], None]) -> str:
+    """Build a greeting, pass it to emit and return it."""
+    message = build_greeting(name)
+    emit(message)
+    return message

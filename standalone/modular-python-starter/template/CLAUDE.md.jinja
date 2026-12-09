@@ -1,0 +1,29 @@
+# {{ project_name }}
+
+{{ one_line_description }}
+
+## Layout (Python {{ python_version }}+)
+- `src/{{ package_name }}/domain/`: pure logic and data types. No I/O, no imports from other layers.
+- `src/{{ package_name }}/services/`: use cases built from domain logic. Receive adapters as arguments (functions or objects passed in by `cli.py`); never import them.
+- `src/{{ package_name }}/adapters/`: all I/O (files, network, databases, third-party APIs). May import `services` and `domain`.
+- `src/{{ package_name }}/cli.py`: entry point; parse arguments, call services, print.
+- `tests/`: pytest. Import direction is enforced by import-linter (see `pyproject.toml`).
+
+## Rules
+- Read `CODING-BRIEF.md` before writing code and follow it.
+- Write the failing test first; never edit an existing test to make it pass.
+- Put new code in the lowest layer that can hold it. Do not add imports that point upward.
+- Search for an existing helper before writing a new one.
+
+## Before finishing, always run
+```
+pytest
+python3 {{ gate_path }}/gate.py .
+```
+Fix every failure. If a tool is reported as SKIPPED, say so in your summary.
+If the gate path above is still `<PATH-TO-BUILDKIT>`, ask the user where `gate.py` lives and edit this file.
+
+## Commands
+- Install dev tools: `pip install -e ".[dev]"`
+- Boundary check only: `lint-imports`
+- Template updates: `copier update --trust` (answers are in `.copier-answers.yml`; do not edit it by hand).

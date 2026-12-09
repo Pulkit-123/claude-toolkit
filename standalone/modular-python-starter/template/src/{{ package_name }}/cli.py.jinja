@@ -1,0 +1,19 @@
+"""Command-line entry point."""
+
+import argparse
+
+from {{ package_name }}.adapters.output import write_line
+from {{ package_name }}.services.greet import greet
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments and run the greeting use case."""
+    parser = argparse.ArgumentParser(description="{{ one_line_description }}")
+    parser.add_argument("name", nargs="?", default="world")
+    args = parser.parse_args(argv)
+    greet(args.name, write_line)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

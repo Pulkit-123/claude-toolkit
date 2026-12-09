@@ -1,0 +1,11 @@
+from {{ package_name }}.cli import main
+from {{ package_name }}.domain.greeting import build_greeting
+
+
+def test_build_greeting_defaults_to_world():
+    assert build_greeting("  ") == "Hello, world!"
+
+
+def test_cli_prints_greeting(capsys):
+    assert main(["Ada"]) == 0
+    assert capsys.readouterr().out == "Hello, Ada!\n"
