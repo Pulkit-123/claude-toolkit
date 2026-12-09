@@ -490,8 +490,11 @@ def finish(leaves):
     algorithm), so duotone icons become ONE colour with real transparent holes. If no light leaf
     touches ink, the original Bezier paths are kept untouched.
     """
-    from shapely.geometry import Polygon, MultiPolygon
-    from shapely.geometry.polygon import orient
+    try:
+        from shapely.geometry import Polygon, MultiPolygon
+        from shapely.geometry.polygon import orient
+    except ImportError:  # shapely is optional: keep original paths, no hole subtraction
+        Polygon = MultiPolygon = orient = None
     if all(is_light(lf.color) for lf in leaves):
         # white icon on a dark slide: nothing to subtract, so every leaf is ink
         for lf in leaves:
@@ -510,6 +513,26 @@ def finish(leaves):
     main_color = max(weights, key=weights.get)
     ink = None
     touched = False
+    if Polygon is None:
+        ink_leaves = [lf for lf in leaves if not light(lf.color)]
+        b = node_bbox(ink_leaves)
+        if b is None:
+            return None
+        x0, y0, x1, y1 = b
+        w, h = x1 - x0, y1 - y0
+        if w <= 0 or h <= 0:
+            return None
+        scale = CANVAS / max(w, h)
+        paths = [" ".join(cmds_to_d(c, x0, y0, scale) for c in lf.paths) for lf in ink_leaves]
+        return {
+            "aspect": round(w / h, 4),
+            "w": round(w * scale, 1),
+            "h": round(h * scale, 1),
+            "paths": paths,
+            "n_colors": len({lf.color for lf in ink_leaves}),
+            "main_color": main_color,
+            "cut": False,
+        }
     for lf in leaves:
         g = leaf_polygon(lf)
         if g is None or g.is_empty:
@@ -840,11 +863,12 @@ def load_candidates(max_dups=True, min_chars=0):
         for node in walk(tree, theme, no):
             add(finish(node.leaves), node.key)
     svgs = sorted((n for n in z.namelist() if n.endswith(".svg")),
-                  key=lambda n: int(re.findall(r"\d+", n)[0]))
+                  key=lambda n: int((re.findall(r"\d+", n) or ["0"])[0]))
     for n in svgs:
         lv = svg_leaves(z.read(n).decode("utf-8"))
         if lv:
             add(finish(lv), "svg:" + Path(n).stem)
+    z.close()
     return cands
 
 
@@ -854,7 +878,8 @@ def cmd_candidates(out_dir):
     out.mkdir(parents=True, exist_ok=True)
     cands = load_candidates(min_chars=150)
     print(len(cands), "unique candidates")
-    json.dump(cands, open(out / "candidates.json", "w", encoding="utf-8"))
+    with open(out / "candidates.json", "w", encoding="utf-8") as f:
+        json.dump(cands, f)
     cell, cols, rows = 110, 14, 10
     font = ImageFont.load_default()
     per = cols * rows
@@ -873,7 +898,8 @@ def cmd_candidates(out_dir):
 
 
 def cmd_build():
-    cur = json.load(open(CURATION, encoding="utf-8"))
+    with open(CURATION, encoding="utf-8") as f:
+        cur = json.load(f)
     cands = {c["key"]: c for c in load_candidates(max_dups=False)}
     icons = {}
     for key, meta in cur.items():
@@ -934,8 +960,11 @@ def _font(size):
 def cmd_catalog():
     """Write ICON_CATALOG.md and icon_catalog*.png (beside icon_library.json) from the library + curation."""
     from PIL import Image, ImageDraw
-    lib = json.load(open(OUT_JSON, encoding="utf-8"))["icons"]
-    cur = {v["name"]: v for v in json.load(open(CURATION, encoding="utf-8")).values()}
+    with open(OUT_JSON, encoding="utf-8") as f:
+        lib = json.load(f)["icons"]
+    with open(CURATION, encoding="utf-8") as f:
+        raw_cur = json.load(f)
+    cur = {v["name"]: v for k, v in raw_cur.items() if not k.startswith("_") and isinstance(v, dict) and "name" in v}
     groups = {}
     for n, ic in lib.items():
         groups.setdefault(ic["group"], []).append(n)
@@ -1011,7 +1040,7 @@ def cmd_catalog():
     for g in order:
         md += ["## %s" % GROUP_TITLES.get(g, g), "", "| Name | Tags | Shows |", "|---|---|---|"]
         for n in sorted(groups[g]):
-            md.append("| `%s` | %s | %s |" % (n, ", ".join(lib[n]["tags"]), cur[n].get("desc", "")))
+            md.append("| `%s` | %s | %s |" % (n, ", ".join(lib[n]["tags"]), cur.get(n, {}).get("desc", "")))
         md.append("")
     md += ["## PNG-mask icons (older, raster, work through the same API)", "",
            ", ".join("`%s`" % n for n in png) + ".", "",

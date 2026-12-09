@@ -276,6 +276,121 @@ class TestGateAndHookMode(unittest.TestCase):
             self.assertIn("ruff", names)
 
 
+def _have(*modules: str) -> bool:
+    return all(importlib.util.find_spec(m) is not None for m in modules)
+
+
+def _run_gate(folder: Path) -> tuple[int, dict]:
+    """Run the real gate on folder and return (exit code, parsed --json output)."""
+    out = io.StringIO()
+    with redirect_stdout(out):
+        code = gate.main([str(folder), "--json"])
+    return code, json.loads(out.getvalue())
+
+
+def _status(data: dict, name: str) -> str:
+    return next(c["status"] for c in data["checks"] if c["name"] == name)
+
+
+@unittest.skipUnless(_have("ruff"), "ruff not installed")
+class GateBaselineRealToolsTest(unittest.TestCase):
+    """Baseline and exclude behaviour with the real ruff, vulture, complexipy and cleancheck."""
+
+    def _folder(self, tmp: str) -> Path:
+        folder = Path(tmp)
+        (folder / "gate.toml").write_text('skip = ["tests"]\n', encoding="utf-8")
+        (folder / "old.py").write_text("import os\n\nVALUE = 1\n", encoding="utf-8")
+        return folder
+
+    def test_init_then_pass_then_new_violation_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._folder(tmp)
+            self.assertEqual(_run_gate(folder)[0], 2)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(gate.main([str(folder), "--init"]), 0)
+            baseline = json.loads((folder / ".gate-baseline.json").read_text(encoding="utf-8"))
+            self.assertIn("ruff", {e["check"] for e in baseline["findings"]})
+            code, data = _run_gate(folder)
+            self.assertEqual((code, _status(data, "ruff")), (0, "PASS"))
+            # fewer findings than baselined still passes
+            (folder / "old.py").write_text("VALUE = 1\n", encoding="utf-8")
+            self.assertEqual(_run_gate(folder)[0], 0)
+            # a new violation in new code fails; the old one stays suppressed
+            (folder / "old.py").write_text("import os\n\nVALUE = 1\n", encoding="utf-8")
+            (folder / "new.py").write_text("import sys\n", encoding="utf-8")
+            code, data = _run_gate(folder)
+            self.assertEqual((code, _status(data, "ruff")), (2, "FAIL"))
+            ruff = next(c for c in data["checks"] if c["name"] == "ruff")
+            self.assertEqual(ruff["count"], 1)
+            # same rule and message again in the old file is also new (ordinal 1)
+            (folder / "new.py").unlink()
+            (folder / "old.py").write_text("import os\nimport os\n", encoding="utf-8")
+            self.assertEqual(_run_gate(folder)[0], 2)
+
+    def test_hook_honours_baseline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._folder(tmp)
+            payload = json.dumps({"cwd": str(folder)})
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(gate.run_hook_mode(payload), 2)
+            with redirect_stdout(io.StringIO()):
+                gate.main([str(folder), "--init"])
+            self.assertEqual(gate.run_hook_mode(payload), 0)
+            (folder / "new.py").write_text("import sys\n", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(gate.run_hook_mode(payload), 2)
+
+    def test_init_refuses_overwrite_without_force(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._folder(tmp)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(gate.main([str(folder), "--init"]), 0)
+                self.assertEqual(gate.main([str(folder), "--init", "--force"]), 0)
+            with redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(gate.main([str(folder), "--init"]), 2)
+            self.assertIn("--force", err.getvalue())
+
+    @unittest.skipUnless(_have("vulture"), "vulture not installed")
+    def test_vulture_baseline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._folder(tmp)
+            (folder / "gate.toml").write_text('skip = ["tests", "ruff"]\n', encoding="utf-8")
+            self.assertEqual(_status(_run_gate(folder)[1], "vulture"), "FAIL")
+            with redirect_stdout(io.StringIO()):
+                gate.main([str(folder), "--init"])
+            self.assertEqual(_status(_run_gate(folder)[1], "vulture"), "PASS")
+            (folder / "new.py").write_text("import json\n", encoding="utf-8")
+            self.assertEqual(_status(_run_gate(folder)[1], "vulture"), "FAIL")
+
+    def test_gate_toml_exclude_reaches_cleancheck(self) -> None:
+        bad = "def f():\n    try:\n        pass\n    except:\n        pass\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._folder(tmp)
+            # cleancheck only inspects the last scanned file for bare except (its own
+            # bug), so the bad file lives in gen/, scanned after the clean a.py.
+            (folder / "old.py").rename(folder / "a.py")
+            (folder / "gen").mkdir()
+            (folder / "gen" / "m.py").write_text(bad, encoding="utf-8")
+            self.assertEqual(_status(_run_gate(folder)[1], "cleancheck"), "FAIL")
+            (folder / "gate.toml").write_text(
+                'skip = ["tests", "ruff"]\nexclude = ["gen"]\n', encoding="utf-8"
+            )
+            self.assertEqual(_status(_run_gate(folder)[1], "cleancheck"), "PASS")
+
+
+class CleancheckConfigTest(unittest.TestCase):
+    def test_merge_keeps_own_settings_and_adds_excludes(self) -> None:
+        import tomllib
+
+        from cleancheck_cfg import merged_cleancheck_toml
+
+        own = 'exclude = ["a"]\n[thresholds]\nmax_function_lines = 30\n[layers]\nx = ["y"]\n'
+        data = tomllib.loads(merged_cleancheck_toml(own, ("gen", "a")))
+        self.assertEqual(data["exclude"], ["a", "gen"])
+        self.assertEqual(data["thresholds"], {"max_function_lines": 30})
+        self.assertEqual(data["layers"], {"x": ["y"]})
+
+
 if __name__ == "__main__":
     unittest.main()
 

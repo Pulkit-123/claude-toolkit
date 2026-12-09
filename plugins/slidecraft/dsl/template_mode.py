@@ -123,7 +123,7 @@ def _norm(name: str) -> str:
 
 def layout_by_name(prs, name) -> object | None:
     if isinstance(name, int):
-        return prs.slide_layouts[name]
+        return prs.slide_layouts[name] if 0 <= name < len(prs.slide_layouts) else None
     for lay in prs.slide_layouts:
         if _norm(lay.name) == _norm(str(name)):
             return lay
@@ -288,10 +288,8 @@ def footer_shapes_for_slide(layout, harvested: dict, footer_text: str | None) ->
         if harvested.get(key) is not None:
             el = copy.deepcopy(harvested[key])
             if is_ftr and footer_text is not None:
-                for t in el.iter(qn("a:t")):
-                    t.text = footer_text
-                    footer_text = None  # only the first run carries it
-                    break
+                for i, t in enumerate(el.iter(qn("a:t"))):
+                    t.text = footer_text if i == 0 else ""  # first run carries it; clear sample text
             out.append(el)
             continue
         if is_ftr:

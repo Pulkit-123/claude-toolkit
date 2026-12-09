@@ -211,6 +211,8 @@ _WF_KINDS = {"start": "total", "end": "total", "subtotal": "total", "total": "to
 def _norm_steps(steps) -> list[dict]:
     out = []
     n = len(steps)
+    if not n:
+        raise ValueError("waterfall needs at least one step")
     for i, s in enumerate(steps):
         if isinstance(s, dict):
             label, value, kind = s["label"], s.get("value"), s.get("kind")

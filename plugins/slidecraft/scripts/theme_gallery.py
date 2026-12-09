@@ -48,6 +48,8 @@ def add_sample_slide(deck: SlideCraftDeck, theme_id: str) -> None:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Contact sheet with one sample slide per theme.")
     ap.add_argument("--themes", help="comma-separated theme ids")
     ap.add_argument("--prefix", help="only theme ids starting with this")

@@ -36,7 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(errors="replace")  # Windows consoles are not always UTF-8
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # Windows consoles are not always UTF-8
 
     source = Path(args.input).resolve()
     try:
@@ -59,6 +60,9 @@ def main(argv: list[str] | None = None) -> int:
     if not validation.ok:
         return 1
     if args.no_render:
+        if args.max_pages is not None:
+            print("ERROR: --no-render cannot be used with --max-pages (page count not checked)", file=sys.stderr)
+            return 1
         return 0
 
     preview = Path(args.preview_dir) if args.preview_dir else docx_path.parent / f"{docx_path.stem}_preview"

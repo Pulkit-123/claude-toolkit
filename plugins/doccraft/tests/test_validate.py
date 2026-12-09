@@ -75,3 +75,43 @@ def test_validate_docx_short_circuits_on_broken_package(tmp_path):
     assert not result.ok
     # should not also report a pile of xml-wellformed/roundtrip errors for a non-zip file
     assert len(result.errors) == 1
+
+
+def test_rooted_relationship_target_passes_package_integrity(tmp_path):
+    doc = Document()
+    doc.add_paragraph("hello")
+    base_path = tmp_path / "base.docx"
+    doc.save(base_path)
+
+    rooted_path = tmp_path / "rooted.docx"
+    with zipfile.ZipFile(base_path) as src, zipfile.ZipFile(rooted_path, "w") as dst:
+        for item in src.infolist():
+            data = src.read(item.filename)
+            if item.filename == "_rels/.rels":
+                data = data.replace(b'Target="word/document.xml"', b'Target="/word/document.xml"')
+            dst.writestr(item, data)
+
+    result = validate.check_package_integrity(str(rooted_path))
+    assert result.ok
+    assert result.errors == []
+
+
+def test_validate_cli_handles_stringio_stdout(tmp_path, monkeypatch):
+    import io
+    import runpy
+    import sys
+
+    import pytest
+
+    doc = Document()
+    doc.add_paragraph("hello")
+    path = tmp_path / "ok.docx"
+    doc.save(path)
+
+    buf = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", buf)
+    monkeypatch.setattr(sys, "argv", ["qa.validate", str(path)])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_module("qa.validate", run_name="__main__")
+    assert exc.value.code == 0
+    assert "OK" in buf.getvalue()

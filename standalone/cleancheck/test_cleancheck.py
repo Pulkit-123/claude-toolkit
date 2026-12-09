@@ -278,3 +278,31 @@ class BroadExceptBaselineTest(unittest.TestCase):
                 + "\ndef g():\n    try:\n        y = 1\n    except:\n        pass\n"
             )
             self.assertEqual(run("--baseline", str(base)).returncode, 1)
+
+
+class BroadExceptEveryFileTest(unittest.TestCase):
+    """A bare except must be found in every scanned file, not only the last one."""
+
+    def test_all_files_checked_and_empty_folder_does_not_crash(self):
+        import subprocess
+        import sys
+
+        here = Path(__file__).parent / "cleancheck.py"
+        bad = "def f():\n    try:\n        x = 1\n    except:\n        pass\n"
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "a.py").write_text(bad)
+            (root / "b.py").write_text("x = 1\n")
+            done = subprocess.run(
+                [sys.executable, str(here), str(root)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            self.assertIn("a.py", done.stdout)
+        with tempfile.TemporaryDirectory() as d:
+            done = subprocess.run(
+                [sys.executable, str(here), d], check=False, capture_output=True, text=True
+            )
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

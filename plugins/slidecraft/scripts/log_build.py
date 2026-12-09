@@ -63,6 +63,8 @@ def checker_counts(deck):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("deck")
     ap.add_argument("--note", default="")

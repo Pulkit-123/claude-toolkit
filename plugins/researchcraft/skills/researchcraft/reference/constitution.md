@@ -15,7 +15,11 @@ over authoritative but less highly-ranked sources" — ranking-by-retrievability
 ranking-by-authority are different signals, and a naive process conflates them. Measurement
 work on deep-research agents (2026 preprints) found citation counts go *up* relative to plain
 search-augmented models, but so does the hallucination rate — roughly 3-13% of citation URLs
-either don't resolve or carry corrupted metadata. OpenAI's own analysis of SimpleQA found
+either don't resolve or carry corrupted metadata. A March 2025 Tow Center evaluation of 8 AI search engines found they gave incorrect
+answers to more than 60% of news queries, with fabricated URLs and citations of syndicated
+copies over original reporting (added 2026-12-09; recheck the exact figure on the primary
+source before quoting it). Two 2026 arXiv audits of fabricated citations were reported by the
+helper but could not be checked and are left out. OpenAI's own analysis of SimpleQA found
 overconfidence is substantially an artifact of evaluation design that rewards confident
 guessing over honest abstention. And the single largest lever in OpenAI's own BrowseComp
 benchmark wasn't raw capability — it was iteration: single-attempt accuracy (51.5%) vs.
@@ -95,8 +99,11 @@ filing/annual-report/peer-reviewed-literature hierarchy; a case-law-over-comment
 - **Tier 4** — reputable journalism corroborating a claim, where the journalism is doing real
   verification work (not just repeating a press release).
 - **Tier 5** — vendor-sponsored studies, SEO/content-marketing blogs, anything with a sales
-  motive baked into the finding. Directional/illustrative only — never load-bearing alone, and
-  never presented with the same confidence as a Tier 1-3 finding.
+  motive baked into the finding, and AI-generated / synthetic web pages or scraped/syndicated
+  rewrites lacking an accountable human author/editor or original methodology (added 2026-12-09).
+  Directional/illustrative only — never load-bearing alone, and never presented with the same
+  confidence as a Tier 1-3 finding. Trace past syndicated or AI-rewritten summaries to the original
+  reporting or primary source whenever possible.
 
 **When tiers conflict, the higher tier wins and the lower tier gets flagged as a caveat or open
 question — never blended into one unweighted synthesis.** This is the same logic GRADE
@@ -129,11 +136,16 @@ is what fools people, including experts who should know better.
 
 ## 4. Citation verification is not optional — a generated citation is unverified by default
 
-Never treat a citation's presence in output as evidence it's real. Check that the URL resolves
-and that it actually says what's being attributed to it before it goes into a finding — this
-directly targets the measured 3-13%+ hallucinated-citation rate in deep-research systems, and
-the corrupted-metadata failure mode (right paper, wrong author/year/venue) that's easy to miss
-because the citation *looks* fine at a glance.
+Never treat a citation's presence in output — or even a `200 OK` URL on a real domain — as
+evidence it's real. Verify three things before a citation enters a finding (updated 2026-12-09
+from the 2025 Tow Center evaluation): (1) **existence** in an authoritative registry or
+primary site (Crossref, OpenAlex, PubMed, Semantic Scholar for formal literature; the publisher's
+own page for web/news), (2) **metadata match** (author, year, title, venue — guarding against
+partial attribute corruption), and (3) **claim-in-context match** (the resolved page actually
+supports the attributed claim with its qualifiers intact — guarding against identifier hijacking
+and claim drift). This directly targets the measured 3-13%+ hallucinated-citation rate in
+deep-research systems and the corrupted-metadata failure mode that's easy to miss because the
+citation *looks* fine at a glance.
 
 ## 5. Category-precision, not just recency
 
@@ -152,7 +164,11 @@ method, a different origin, a different institution. Before treating multiple so
 corroboration, trace citations back at least one hop: if three sources trace to the same single
 origin, that's one data point, not three (citogenesis — the mechanism that let one 2012
 vendor-sponsored eye-tracking study masquerade as independently-corroborated fact across dozens
-of career blogs, caught and downgraded during writecraft's own build). The positive version of this:
+of career blogs, caught and downgraded during writecraft's own build). Watch especially for
+**AI-accelerated citogenesis and claim drift** (added 2026-12-09): multiple web pages or AI search
+summaries repeating the same figure are often LLM-to-LLM echoes or syndicated rewrites of one
+orphaned claim, with scope and sample qualifiers stripped across summary hops. Trace back to
+the empirical origin before counting them as independent corroboration. The positive version of this:
 a contested claim is treated as solid only once corroborated independently by a second primary
 source, and the writeup says so explicitly rather than presenting the number flatly.
 

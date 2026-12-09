@@ -228,3 +228,54 @@ def test_uncaptioned_table_falls_back_to_plain_table_block():
     assert len(builder.document.tables) == 1
     captions = [p for p in builder.document.paragraphs if p.style.name == "Caption"]
     assert captions == []
+
+
+def test_inline_raw_html_raises():
+    text = (
+        '---\narchetype: consulting_report\ntitle: "X"\ntoc: false\nsummary_mode: none\n---\n'
+        "<!-- body -->\n\n## H\n\nWater is H<sub>2</sub>O.\n"
+    )
+    with pytest.raises(content_ir.ContentIRError, match="raw HTML"):
+        content_ir.build_document_from_ir(text)
+
+
+def test_numbered_list_inside_panel_restarts_numbering():
+    text = (
+        '---\narchetype: consulting_report\ntitle: "X"\ntoc: false\nsummary_mode: none\n---\n'
+        "<!-- body -->\n\n## H\n\n1. First\n2. Second\n\n"
+        "<!-- panel: rule -->\n1. Panel first\n2. Panel second\n<!-- /panel -->\n"
+    )
+    builder = content_ir.build_document_from_ir(text)
+    body_list_p = next(p for p in builder.document.paragraphs if p.text == "First")
+    panel_list_p = next(p for p in builder.document.tables[0].cell(1, 0).paragraphs if p.text == "Panel first")
+    body_num_id = body_list_p._p.pPr.numPr.numId.val
+    panel_num_id = panel_list_p._p.pPr.numPr.numId.val
+    assert panel_num_id != body_num_id
+
+
+def test_duplicate_body_marker_raises():
+    text = (
+        '---\narchetype: consulting_report\ntitle: "X"\ntoc: true\nsummary_mode: none\n---\n'
+        "<!-- body -->\n\n## H1\n\nText.\n\n<!-- body -->\n\n## H2\n\nMore.\n"
+    )
+    with pytest.raises(content_ir.ContentIRError, match="duplicate"):
+        content_ir.build_document_from_ir(text)
+
+
+def test_remote_image_url_raises_content_ir_error():
+    text = (
+        '---\narchetype: consulting_report\ntitle: "X"\ntoc: false\nsummary_mode: none\n---\n'
+        "<!-- body -->\n\n## H\n\n![chart](https://example.com/chart.png)\n\n"
+        "<!-- caption: figure id=fig_remote -->\nRemote chart.\n<!-- /caption -->\n"
+    )
+    with pytest.raises(content_ir.ContentIRError, match="remote image"):
+        content_ir.build_document_from_ir(text)
+
+
+def test_image_inside_heading_raises():
+    text = (
+        '---\narchetype: consulting_report\ntitle: "X"\ntoc: false\nsummary_mode: none\n---\n'
+        "<!-- body -->\n\n# ![alt](img.png) Heading\n\nBody.\n"
+    )
+    with pytest.raises(content_ir.ContentIRError, match="image"):
+        content_ir.build_document_from_ir(text)

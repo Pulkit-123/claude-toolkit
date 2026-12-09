@@ -38,6 +38,8 @@ delve, leverage, underscore, harness, foster, utilize, facilitate, streamline, e
 
 **A word is a hint, never a verdict.** isitslop.io's own framing (a site built to catalog these tells): "density and combination matter more than isolated instances... non-native English speakers face disproportionate false accusations when word lists are misapplied." Banning "delve" from your own output is uncontroversial — it's about voice. If this system is ever used to judge someone else's writing, a single flagged word is weak evidence; say so.
 
+**Update note (2026-12-09):** Wikipedia's `Wikipedia:Signs of AI writing` (`WP:AISIGNS`) documents that as newer models shed heavily stereotyped 2023–2024 buzzwords (*delve*, *tapestry*, *testament*), AI tells increasingly concentrate in structural habits (significance puffery, negative parallelisms, editorializing) and rotating filler transitions rather than any single static word list. Hold the §4 structural rules as the primary guard, not just the vocabulary ban.
+
 ## 4. Banned structural patterns
 
 Beyond vocabulary — these are catchable *constructions*, not word choices:
@@ -51,6 +53,8 @@ Beyond vocabulary — these are catchable *constructions*, not word choices:
 - **Coordination over subordination** as a default (see §1) — flag it as a structural issue, not just a rhythm issue.
 - **AI scaffolding**: "Certainly! Here's...", "I hope this helps," placeholder brackets, self-referential disclaimers ("as an AI language model," "I don't have personal experience"). These are the most extreme tells that exist — Pangram's frequency analysis found "as an AI language model" appears roughly 294,000x more often in AI text than human text. Nobody writes that by accident; it reveals the text was generated for a chat turn, not authored for its stated reader.
 - **No bold-lead bullets, no Title Case headings, no listicle phrasing** ("The first reason is... the second is...") unless a list is explicitly what's asked for.
+- **Significance and legacy puffery** (2026-12-09, `WP:AISIGNS`): inflating a routine point with grand framing ("marks a turning point," "a testament to," "broader implications") without concrete facts. State what actually changed instead. Also avoid unnecessary bold inside running prose.
+- **Editorializing meta-commentary** (2026-12-09, `WP:AISIGNS`): unprompted narrator interjections ("no discussion would be complete without," "it is worth remembering," "interestingly") that tell the reader how to feel about the next sentence. Cut the throat-clearing and state the point directly.
 
 ## 5. The positive complement — what to do instead
 

@@ -7,9 +7,12 @@ import json
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
-from checks import ToolProbe, parse_outcome, plan_checks
+from baseline import Key, apply_baseline, load_baseline
+from checks import ToolProbe, extract_json_list, parse_outcome, plan_checks
+from cleancheck_cfg import cleancheck_config
 from config import (
     effective_excludes,
     filter_recent_files,
@@ -19,8 +22,8 @@ from config import (
     load_config,
 )
 from formatter import format_json, format_text
+from initbase import init_baseline
 from models import (
-    CLEANCHECK_SCRIPT,
     FAIL,
     PASS,
     SKIPPED,
@@ -48,24 +51,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--json", action="store_true", dest="json_output", help="Emit JSON output")
     parser.add_argument("--hook", action="store_true", help="Run as Claude Code Stop hook")
     parser.add_argument(
-        "--init", action="store_true", help="Write .cleancheck-baseline.json via cleancheck"
+        "--init", action="store_true", help="Write .cleancheck-baseline.json, .gate-baseline.json"
     )
     parser.add_argument(
         "--force", action="store_true", help="Overwrite existing baseline when used with --init"
     )
     return parser.parse_args(argv)
-
-
-def _extract_json_list(data: object, keys: tuple[str, ...]) -> list[object] | None:
-    """Return a list from JSON data directly or under the first matching dict key."""
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        for key in keys:
-            val = data.get(key)
-            if isinstance(val, list):
-                return val
-    return None
 
 
 def _resolve_finding_path(item: object, folder: Path) -> Path | None:
@@ -114,7 +105,7 @@ def _filter_cleancheck_outcome(
         data = json.loads(outcome.stdout)
     except json.JSONDecodeError:
         return parse_outcome(spec, outcome)
-    items = _extract_json_list(data, ("findings", "issues", "results", "errors"))
+    items = extract_json_list(data, ("findings", "issues", "results", "errors"))
     if items is None:
         return parse_outcome(spec, outcome)
     recent_resolved = {p.resolve() for p in recent_files}
@@ -131,6 +122,17 @@ def _filter_cleancheck_outcome(
     )
 
 
+def _judge(
+    spec: CheckSpec, outcome: RunOutcome, folder: Path | None, baseline: frozenset[Key] | None
+) -> CheckResult:
+    """Turn an outcome into a result, removing baselined findings first."""
+    if folder is not None:
+        filtered = apply_baseline(spec, outcome, folder, baseline)
+        if filtered is not None:
+            return filtered
+    return parse_outcome(spec, outcome)
+
+
 def _execute_specs(
     specs: list[CheckSpec],
     exec_fn: ExecFn,
@@ -138,6 +140,7 @@ def _execute_specs(
     *,
     folder: Path | None = None,
     recent_files: tuple[Path, ...] | None = None,
+    baseline: frozenset[Key] | None = None,
 ) -> tuple[list[CheckResult], bool]:
     """Run planned CheckSpecs sequentially within an optional time budget."""
     results: list[CheckResult] = []
@@ -155,7 +158,7 @@ def _execute_specs(
         if spec.name == "cleancheck" and recent_files is not None and folder is not None:
             result = _filter_cleancheck_outcome(spec, outcome, folder, recent_files)
         else:
-            result = parse_outcome(spec, outcome)
+            result = _judge(spec, outcome, folder, baseline)
         results.append(result)
         if outcome.timed_out:
             return results, True
@@ -176,11 +179,14 @@ def run_gate(
     resolved_config = config if config is not None else load_config(folder)
     py_files = find_python_files(folder, effective_excludes(resolved_config))
     probe = tools if tools is not None else SystemToolProbe(sys.executable)
-    specs = plan_checks(
-        folder, resolved_config, has_tests=has_test_files(py_files),
-        fix=fix, hook_mode=hook_mode, tools=probe,
-    )
-    results, timed_out = _execute_specs(specs, exec_fn, budget_seconds)
+    with cleancheck_config(folder, resolved_config.exclude) as cc_config:
+        specs = plan_checks(
+            folder, replace(resolved_config, cleancheck_config=cc_config),
+            has_tests=has_test_files(py_files), fix=fix, hook_mode=hook_mode, tools=probe,
+        )
+        results, timed_out = _execute_specs(
+            specs, exec_fn, budget_seconds, folder=folder, baseline=load_baseline(folder),
+        )
     has_failure = any(item.status == FAIL for item in results)
     return results, (2 if has_failure else 0), timed_out
 
@@ -210,66 +216,22 @@ def run_hook_mode(
         if not recent_files:
             return 0
         probe = tools if tools is not None else SystemToolProbe(sys.executable)
-        specs = plan_checks(
-            folder, config, has_tests=has_test_files(py_files),
-            fix=False, hook_mode=True, tools=probe, recent_files=recent_files,
-        )
-        results, timed_out = _execute_specs(
-            specs, exec_fn, budget_seconds, folder=folder, recent_files=recent_files,
-        )
+        with cleancheck_config(folder, config.exclude) as cc_config:
+            specs = plan_checks(
+                folder, replace(config, cleancheck_config=cc_config),
+                has_tests=has_test_files(py_files),
+                fix=False, hook_mode=True, tools=probe, recent_files=recent_files,
+            )
+            results, timed_out = _execute_specs(
+                specs, exec_fn, budget_seconds, folder=folder,
+                recent_files=recent_files, baseline=load_baseline(folder),
+            )
         if timed_out or not any(item.status == FAIL for item in results):
             return 0
         sys.stderr.write(format_text(results) + "\n")
         return 2
-    except (json.JSONDecodeError, OSError, ValueError, TypeError, KeyError):
+    except (OSError, ValueError, TypeError, KeyError):
         return 0
-
-
-def _count_baseline_entries(baseline_path: Path) -> int:
-    """Count baselined findings in a .cleancheck-baseline.json file."""
-    data = json.loads(baseline_path.read_text(encoding="utf-8"))
-    items = _extract_json_list(data, ("findings", "entries", "items"))
-    if items is not None:
-        return len(items)
-    if isinstance(data, dict):
-        count = data.get("count")
-        return count if isinstance(count, int) else len(data)
-    return 0
-
-
-def init_baseline(
-    folder: Path,
-    *,
-    force: bool = False,
-    tools: ToolProbe | None = None,
-    exec_fn: ExecFn = run_command,
-) -> int:
-    """Write .cleancheck-baseline.json using cleancheck --write-baseline."""
-    baseline_path = folder / ".cleancheck-baseline.json"
-    if baseline_path.exists() and not force:
-        sys.stderr.write(
-            f"gate: baseline already exists: {baseline_path} (use --force to overwrite)\n"
-        )
-        return 2
-    probe = tools if tools is not None else SystemToolProbe(sys.executable)
-    if not probe.cleancheck_exists(CLEANCHECK_SCRIPT):
-        sys.stderr.write(f"gate: cleancheck not found: {CLEANCHECK_SCRIPT}\n")
-        return 2
-    cmd = (
-        probe.python_exe,
-        str(CLEANCHECK_SCRIPT),
-        str(folder),
-        "--write-baseline",
-        str(baseline_path),
-    )
-    outcome = exec_fn(cmd, folder, None)
-    if outcome.returncode != 0:
-        msg = outcome.stderr.strip() or outcome.stdout.strip() or outcome.error or "failed"
-        sys.stderr.write(f"gate: --init failed: {msg}\n")
-        return 2
-    count = _count_baseline_entries(baseline_path) if baseline_path.is_file() else 0
-    sys.stdout.write(f"Baselined {count} findings in {baseline_path}\n")
-    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -285,7 +247,11 @@ def main(argv: list[str] | None = None) -> int:
         return init_baseline(target, force=args.force)
     # --baseline is accepted on CLI; cleancheck uses .cleancheck-baseline.json if present.
     _ = args.baseline
-    results, exit_code, _ = run_gate(target, fix=args.fix, hook_mode=False)
+    try:
+        results, exit_code, _ = run_gate(target, fix=args.fix, hook_mode=False)
+    except ValueError as exc:
+        sys.stderr.write(f"gate: {exc}\n")
+        return 2
     output = format_json(target, results, exit_code) if args.json_output else format_text(results)
     sys.stdout.write(output + "\n")
     return exit_code

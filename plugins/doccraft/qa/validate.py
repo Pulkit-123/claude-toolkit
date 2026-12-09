@@ -65,7 +65,10 @@ def check_package_integrity(path: str) -> ValidationResult:
                 mode = rel.get("TargetMode", "Internal")
                 if not target or mode == "External":
                     continue
-                resolved = posixpath.normpath(posixpath.join(base_dir, target))
+                if target.startswith("/"):
+                    resolved = posixpath.normpath(target.lstrip("/"))
+                else:
+                    resolved = posixpath.normpath(posixpath.join(base_dir, target))
                 if resolved not in names:
                     result.errors.append(f"{rels_name}: relationship target missing: {target}")
     return result
@@ -132,7 +135,8 @@ if __name__ == "__main__":
         print("usage: python validate.py <path-to-docx>")
         raise SystemExit(2)
 
-    sys.stdout.reconfigure(errors="replace")  # Windows consoles are not always UTF-8
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # Windows consoles are not always UTF-8
     outcome = validate_docx(sys.argv[1])
     for w in outcome.warnings:
         print(f"WARNING: {w}")

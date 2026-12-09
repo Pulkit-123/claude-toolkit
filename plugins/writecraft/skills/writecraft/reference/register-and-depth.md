@@ -80,4 +80,6 @@ Jargon isn't inherently good or bad — it's a shorthand that only pays off when
 
 A practical two-question test for any given term: does the target reader already know it? If yes, use it unadorned — defining a term the reader already holds is itself a mild insult to their expertise. If they don't already know it, is it important enough to be worth teaching? If yes, gloss it once in place (plain-first for a general audience, technical-first for a mostly-expert one); if no, cut it and use the plain version outright.
 
+**Coursework: use the class's own terms (added 2026-12-09).** When writing for a course, use the terminology the instructor and course materials use wherever it applies, in preference to equivalent outside vocabulary. Scan the course slides and notes for those terms before drafting graded or course-linked text. This is the matched-reader rule above applied to a known audience.
+
 Keep this distinct from the Layer 1 banned-word list. That list bans *empty* jargon — words like "synergy" or "leverage" that perform sophistication without carrying any real precision, in any register, for any audience. Real domain jargon used because it's the only accurate word for the thing (WACC, EBITDA-multiple, a named technical method) is a different category entirely, and calibrating it to the audience is this section's job, not Layer 1's ban-list.

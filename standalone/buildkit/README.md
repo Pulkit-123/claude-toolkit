@@ -31,7 +31,7 @@ Checks run in order:
 1. `tests` (`pytest -q` if available, else `unittest discover`; skipped if no test files)
 2. `ruff` (`--fix` applies auto-fixes)
 3. `vulture` (`--min-confidence 80`, plus `vulture_whitelist.py` if present)
-4. `complexipy`
+4. `complexipy` (`--failed --plain`)
 5. `import-linter` (only if `.importlinter` or `[tool.importlinter]` exists)
 6. `cleancheck` (uses `.cleancheck-baseline.json` if present)
 7. `tach` (only if `tach.toml` exists)
@@ -52,13 +52,19 @@ Reads Claude Code Stop hook JSON from `stdin`:
 - Runs the fast path (`ruff`, `import-linter` if applicable, `cleancheck`) within a 20s budget unless `gate.toml` sets `hook_full = true`.
 - Fails open (`0`) on timeouts, missing tools, or internal errors; writes failure summaries to `stderr` and exits `2`.
 
-## Baseline Init (`--init`)
+## Baselines (`--init`)
 
 ```bash
-python3 gate.py --init <folder> [--force]
+python3 gate.py <folder> --init [--force]
 ```
 
-Writes `<folder>/.cleancheck-baseline.json` using `cleancheck.py --write-baseline` and prints how many findings were baselined. Refuses to overwrite an existing baseline unless `--force` is passed.
+Writes two files in the folder so old code passes while new code is held to the bar:
+- `.cleancheck-baseline.json` (via `cleancheck.py --write-baseline`).
+- `.gate-baseline.json` for `ruff`, `vulture` and `complexipy` findings (tests are never baselined). Keys avoid line numbers: ruff = path + rule + message + ordinal; vulture = path + name + kind; complexipy = path + function.
+
+Normal and `--hook` runs drop baselined findings before counting. New findings fail; fewer findings than baselined still pass; the baseline only changes through `--init --force`. A missing file means no suppression. `--init` refuses to run if either file exists unless `--force` is given.
+
+`gate.toml` `exclude` is also passed to cleancheck (merged into a temporary `--config`, keeping the folder's own `cleancheck.toml`).
 
 ## Config (`gate.toml`)
 

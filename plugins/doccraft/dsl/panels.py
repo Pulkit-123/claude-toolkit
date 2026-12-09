@@ -39,6 +39,10 @@ def add_panel(document, label: str, body_text: str | list, *, writer=None) -> Ta
         else:
             if line.get("style"):
                 p.style = line["style"]
+            if line.get("num_id") is not None:
+                num_pr = p._p.get_or_add_pPr().get_or_add_numPr()
+                num_pr.get_or_add_ilvl().val = 0
+                num_pr.get_or_add_numId().val = line["num_id"]
             writer(p, line["parts"])
         first = False
 

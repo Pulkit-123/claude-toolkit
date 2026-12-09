@@ -30,7 +30,7 @@ Install: `/plugin marketplace add <source>` then `/plugin install <name>@<market
 Research found long instruction files do not improve results and cost more ([arXiv 2602.11988](https://arxiv.org/abs/2602.11988)). Put what a tool can check into the gate, and keep CLAUDE.md or AGENTS.md under about 60 lines.
 
 ## 5. Baseline for existing code
-`python3 gate.py --init <folder>` once (writes `.cleancheck-baseline.json`); after that only new problems fail.
+`python3 gate.py --init <folder>` once (writes `.cleancheck-baseline.json` and `.gate-baseline.json`); after that only new problems fail.
 
 ## 6. Standards file
 `CODING-BRIEF.md` is the short list of rules to paste into your CLAUDE.md or AGENTS.md (keep it that short).

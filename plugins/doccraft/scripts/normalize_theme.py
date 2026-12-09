@@ -44,10 +44,15 @@ def unpack_and_normalize(docx_path: Path, out_dir: Path) -> None:
                 f.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    out_root = out_dir.resolve()
     with zipfile.ZipFile(docx_path) as zf:
         for name in zf.namelist():
+            if name.endswith("/"):
+                continue
+            target = (out_root / name).resolve()
+            if not target.is_relative_to(out_root) or target == out_root:
+                raise ValueError(f"unsafe zip member path: {name!r}")
             data = zf.read(name)
-            target = out_dir / name
             target.parent.mkdir(parents=True, exist_ok=True)
             if name.endswith(".xml") or name.endswith(".rels"):
                 try:

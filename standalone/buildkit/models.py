@@ -23,6 +23,7 @@ class GateConfig:
     skip: tuple[str, ...] = ()
     hook_recent_minutes: int = 45
     hook_skip_folders: tuple[str, ...] = ()
+    cleancheck_config: Path | None = None  # set at run time, not read from gate.toml
 
 
 @dataclass(frozen=True)

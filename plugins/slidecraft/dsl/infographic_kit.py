@@ -183,7 +183,8 @@ def icon(s, name, x, y, size, color=None, pal=DEFAULT_PALETTE, tag=None):
         dot.fill.fore_color.rgb = color
         dot.line.fill.background()
         return _name(s, dot, tag)
-    mask = Image.open(path).getchannel("A")
+    with Image.open(path) as src:
+        mask = src.convert("RGBA").getchannel("A")
     im = Image.new("RGBA", mask.size, tuple(color) + (0,))
     im.putalpha(mask)
     buf = io.BytesIO()

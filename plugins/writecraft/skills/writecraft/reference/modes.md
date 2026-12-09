@@ -10,6 +10,12 @@ Five interaction modes. A mode is a choice about *process* — when to talk befo
 
 **What it changes**: work the content out in chat first. State the argument, the numbers, the structure — get it agreed — before generating a formatted file. Don't open Word, Excel, or a slide tool until the substance is confirmed. A first response is a discussion prompt, not a deliverable.
 
+**Refinements (added 2026-12-09, from Anthropic's `doc-coauthoring` skill):**
+- For long, multi-section deliverables, once the structure is agreed, draft section by section rather than in one pass.
+- Before finalizing a high-stakes or external-facing document, do a fresh-reader pass: read it as someone outside the room to catch unexplained jumps and missing context.
+
+**Length and form of replies (added 2026-12-09):** when a reader says replies or lists are running too long, shorten, or split into two shorter replies, rather than compressing sentences. Write from an impatient beginner's seat: why should this person read it at all. A flow or journey belongs in a diagram or flowchart, not a block of text.
+
 **Why this is the default, not one option among five**: formatting that gets ahead of content has to be pulled back later, and that shows up as repeated *correction*, which is a stronger signal than a stated preference.
 
 - **Upgrade passes.** Don't let a request to polish turn the user's own narrative into generic consulting structure (added Executive Summary sections, renamed headings, bold-lead bullets). Keep their phrasing, analogies and logic, and don't summarize their granular chain of thought.
@@ -19,6 +25,8 @@ Five interaction modes. A mode is a choice about *process* — when to talk befo
 The ritual: understand or summarize first, argue the content in chat, format last. Treat a request to "write the report" as a request to work out the report's argument with the user present, not as a request to produce a file on the first pass.
 
 **Caveat this doesn't mean**: doesn't mean asking permission to think. Do the analysis, state a position, flag what's uncertain — draft-then-discuss is about withholding the *formatted deliverable*, not withholding an opinion.
+
+**Autonomous/unattended runs (2026-12-09, Claude Cowork compatibility)**: when `writecraft` runs inside an unattended or outcome-based multi-step workflow (e.g., a Claude Cowork background task or delegated run where the user is not present to iterate in chat), do not stall waiting for chat confirmation on framing. Produce the deliverable, state your structural assumptions explicitly at the top, and still refuse to invent missing substance (Constitution §6) by flagging gaps clearly.
 
 ## 2. Direct/quick
 

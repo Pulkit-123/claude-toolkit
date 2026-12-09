@@ -156,6 +156,6 @@ def check_hygiene(parsed_files: list[ParsedFile]) -> list[Finding]:
                         message=f"Private name '{name}' is never referenced",
                     )
                 )
+        findings.extend(_broad_except_findings(pf))
 
-    findings.extend(_broad_except_findings(pf))
     return findings

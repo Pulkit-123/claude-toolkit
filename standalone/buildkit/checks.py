@@ -132,7 +132,7 @@ def _plan_complexipy(folder: Path, tools: ToolProbe) -> CheckSpec:
         return _skipped("complexipy", folder, install_hint, fix_hint)
     return CheckSpec(
         name="complexipy",
-        cmd=(*command, str(folder)),
+        cmd=(*command, str(folder), "--failed", "--plain"),
         cwd=folder,
         fix_hint=fix_hint,
         install_hint=install_hint,
@@ -169,6 +169,7 @@ def _plan_cleancheck(
     tools: ToolProbe,
     *,
     json_output: bool = False,
+    config_path: Path | None = None,
 ) -> CheckSpec:
     """Plan the cleancheck check."""
     fix_hint = "refactor flagged functions/modules or update .cleancheck-baseline.json"
@@ -178,6 +179,8 @@ def _plan_cleancheck(
     args = [tools.python_exe, str(CLEANCHECK_SCRIPT), str(folder)]
     if json_output:
         args.append("--json")
+    if config_path is not None:
+        args.extend(["--config", str(config_path)])
     baseline_file = folder / ".cleancheck-baseline.json"
     if baseline_file.is_file():
         args.extend(["--baseline", str(baseline_file)])
@@ -233,7 +236,9 @@ def plan_checks(
         candidates.append(_plan_vulture(folder, config, tools))
         candidates.append(_plan_complexipy(folder, tools))
     candidates.append(_plan_importlinter(folder, tools, recent_files=recent_files))
-    candidates.append(_plan_cleancheck(folder, tools, json_output=hook_mode))
+    candidates.append(
+        _plan_cleancheck(folder, tools, json_output=hook_mode, config_path=config.cleancheck_config)
+    )
     if not fast_only:
         candidates.append(_plan_tach(folder, tools))
 
@@ -243,6 +248,18 @@ def plan_checks(
         if resolved is not None:
             planned.append(resolved)
     return planned
+
+
+def extract_json_list(data: object, keys: tuple[str, ...]) -> list[object] | None:
+    """Return a list from JSON data directly or under the first matching dict key."""
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        for key in keys:
+            val = data.get(key)
+            if isinstance(val, list):
+                return val
+    return None
 
 
 def extract_findings(stdout: str, stderr: str) -> tuple[int, tuple[str, ...]]:

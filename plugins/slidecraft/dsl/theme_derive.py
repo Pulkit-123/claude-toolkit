@@ -408,6 +408,8 @@ def theme_from_pptx(path: str | Path, theme_id: str, display_name: str | None = 
     background = lt1 if luminance(lt1) > 0.8 else "#FFFFFF"
     chromatic = [c for c in accents if saturation(c) >= 0.2] or accents
     notes = []
+    if not chromatic:
+        raise ValueError("template theme defines no usable accent1..accent6 colours (srgbClr/sysClr)")
     accent = chromatic[0]
     # A brand colour that dominates slide 1 but is not one of the theme's accents wins: designers
     # often hard-code the real brand colour on the cover shapes and leave the Office palette alone.

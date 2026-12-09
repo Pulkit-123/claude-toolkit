@@ -163,7 +163,8 @@ def _plain_shape(slide, kind, x, y, w, h, color):
 
 def _add_png_icon(slide, name, x_in, y_in, size_in, color):
     from PIL import Image
-    mask = Image.open(_PNG_DIR / f"{name}.png").getchannel("A")
+    with Image.open(_PNG_DIR / f"{name}.png") as src:
+        mask = src.convert("RGBA").getchannel("A")
     im = Image.new("RGBA", mask.size, (color[0], color[1], color[2], 0))
     im.putalpha(mask)
     buf = io.BytesIO()

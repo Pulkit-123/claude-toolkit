@@ -60,6 +60,13 @@ Then search-read-refine per sub-question (live search as default, per Constituti
 tracking source tier and primary/secondary/tertiary status as you go (§1-2), and synthesize with
 tiered weighting (§6) rather than a flat blend.
 
+**Parallel subagents and workspace connectors (added 2026-12-09, capability-gated):** when
+running in an environment with parallel subagents or Cowork-style workspace/MCP connectors (local
+folders, Drive, external tools), fan out independent sub-questions from step 2 in parallel
+(Anthropic's orchestrator-worker pattern for breadth-first research) and check connected local
+sources alongside live web search when relevant. Filter bulky fetched results before synthesis, and
+treat every subagent-returned citation as unverified until it clears Constitution §4.
+
 **On the apparent tension with Constitution §12 (bluntness over diplomacy)**: the reference
 interview and bluntness operate at different stages and don't conflict. Reference-interview
 clarifying is about *scope* — what to research, asked once, before work starts, only when genuinely
@@ -77,6 +84,8 @@ come from treating the scoping step as real work, not a preamble to rush through
 decomposition, state a working hypothesis, flag what's uncertain — scoped research is about
 sequencing the work, not withholding a synthesis until every sub-question is exhaustively
 closed.
+
+**Research during planning, unasked (added 2026-12-09).** When the user is planning a solution, tool or build, research prior art, established best practices, known pitfalls and simpler alternatives for what they propose, without waiting to be asked and without limiting the search to the narrow question. Report findings as options with a recommendation, and say which are proven in use versus only claimed.
 
 ## 2. Quick lookup
 

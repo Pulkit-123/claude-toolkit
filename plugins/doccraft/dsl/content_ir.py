@@ -130,12 +130,14 @@ def _inline_parts(children: list[dict], *, bold=False, italic=False, link=None) 
         elif t == "link":
             parts.extend(_inline_parts(child["children"], bold=bold, italic=italic, link=child["attrs"]["url"]))
         elif t == "inline_html":
+            raw = child["raw"].strip()
             directive = _parse_directive(child["raw"])
             if directive and directive.name == "ref" and not directive.closing:
                 parts.append({"ref": directive.args})
-            elif re.match(r"^<br\s*/?>$", child["raw"].strip(), re.IGNORECASE):
+            elif re.match(r"^<br\s*/?>$", raw, re.IGNORECASE):
                 parts.append({"br": True})
-            # other tags and comments carry no text of their own
+            elif not raw.startswith("<!--"):
+                raise ContentIRError(f"raw HTML is not supported: {raw[:60]!r}")
         elif t == "image":
             raise ContentIRError("an image must stand alone in its own paragraph, followed by its caption block")
         elif "children" in child:
@@ -148,7 +150,7 @@ def _inline_parts(children: list[dict], *, bold=False, italic=False, link=None) 
 def _plain_text(children: list[dict]) -> str:
     """Text only, for places that cannot hold formatting (headings, alt text)."""
     out = []
-    for part in _inline_parts([c for c in children if c["type"] != "image"]):
+    for part in _inline_parts(children):
         if "ref" in part:
             raise ContentIRError(f"a <!-- ref: {part['ref']} --> cannot go in a heading or alt text")
         out.append(" " if part.get("br") else part["text"])
@@ -203,6 +205,7 @@ class _Walker:
             or metadata.get("list_of_figures") or metadata.get("list_of_tables")
         )
         self.before_body = self.has_front_matter
+        self.body_started = False
         self.summary_started = False
 
     def run(self, tokens: list[dict]) -> None:
@@ -223,6 +226,9 @@ class _Walker:
                     i += 1  # an ordinary comment
                     continue
                 if directive.name == "body" and not directive.closing:
+                    if self.body_started:
+                        raise ContentIRError("duplicate <!-- body --> directive")
+                    self.body_started = True
                     # a memo with nothing in front of the body must not be split in two
                     if self.has_front_matter or self.metadata["archetype"] not in _SHORT_ARCHETYPES:
                         self.builder.start_body_section()
@@ -349,12 +355,11 @@ class _Walker:
             raise ContentIRError(f"image {url!r} has no <!-- caption: figure ... --> block -- every figure needs one")
         kv, caption_parts, next_i = caption
         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
-            resolved_path = url
-        else:
-            # mistune percent-encodes spaces, accents and Windows backslashes
-            resolved_path = unquote(url)
-            if self.base_dir is not None:
-                resolved_path = str((self.base_dir / resolved_path).resolve())
+            raise ContentIRError(f"remote image URLs are not supported (use a local file path): {url!r}")
+        # mistune percent-encodes spaces, accents and Windows backslashes
+        resolved_path = unquote(url)
+        if self.base_dir is not None:
+            resolved_path = str((self.base_dir / resolved_path).resolve())
         self.builder.add_figure(resolved_path, caption_parts, track=kv.get("track", "Figure"),
                                 bookmark_name=kv.get("id"), alt_text=alt_text)
         return next_i
@@ -366,6 +371,7 @@ class _Walker:
             raise ContentIRError(f"unknown panel variant '{variant}'. Available: {', '.join(PANEL_VARIANTS)}")
         i += 1
         body_lines: list[dict] = []
+        numbering: dict = {}
         while i < len(tokens):
             t = tokens[i]
             if t["type"] == "block_html":
@@ -378,10 +384,11 @@ class _Walker:
                 body_lines.append({"parts": _inline_parts(t["children"])})
             elif t["type"] == "list":
                 for item in _list_items(t):
-                    base = "List Number" if item["ordered"] else "List Bullet"
-                    level = min(item["level"], 2)
-                    style = base if level == 0 else f"{base} {level + 1}"
-                    body_lines.append({"parts": item["parts"], "style": style})
+                    style, num_id = self.builder.list_style_and_num_id(item, numbering)
+                    entry: dict = {"parts": item["parts"], "style": style}
+                    if num_id is not None:
+                        entry["num_id"] = num_id
+                    body_lines.append(entry)
             elif t["type"] != "blank_line":
                 raise ContentIRError(f"unsupported content inside a panel: {t['type']!r}")
             i += 1
@@ -416,8 +423,8 @@ def build_document_from_ir(text: str, *, base_dir: str | Path | None = None) -> 
     """base_dir: directory relative image paths resolve against (typically the source
     .md file's own directory). Left as None, image paths are passed through to
     python-docx unresolved (relative to the process's own cwd) -- fine for a caller
-    that already deals in absolute paths, fragile otherwise. A URL (scheme://...) is
-    never touched, resolved or not, since fetching a remote image is out of scope."""
+    that already deals in absolute paths, fragile otherwise. A remote URL (scheme://...)
+    raises ContentIRError, since fetching a remote image is out of scope."""
     metadata, body = parse_frontmatter(text)
     metadata = apply_archetype_defaults(metadata)
 

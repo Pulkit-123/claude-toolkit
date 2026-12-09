@@ -178,9 +178,7 @@ class DocumentBuilder:
     def set_running_header_footer(self, *, title: str, category_label: str | None = None, page_numbers: bool = True) -> None:
         if title or category_label:
             header_p = self._front_matter_section.header.paragraphs[0]
-            header_p.text = title
-            if category_label:
-                header_p.add_run(f"  |  {category_label}")
+            header_p.text = "  |  ".join(part for part in (title, category_label) if part)
 
         if page_numbers:
             footer_p = self._front_matter_section.footer.paragraphs[0]
@@ -266,23 +264,32 @@ class DocumentBuilder:
         run.underline = True
         return run
 
+    def list_style_and_num_id(self, item: dict, numbering: dict) -> tuple[str, int | None]:
+        """Return (style_name, num_id) for a list item, allocating a fresh numbering
+        sequence per (list_id, level) for ordered lists so each list restarts."""
+        base = "List Number" if item.get("ordered") else "List Bullet"
+        level = min(int(item.get("level", 0)), 2)
+        style = base if level == 0 else f"{base} {level + 1}"
+        self.theme.require_style(style)
+        num_id = None
+        if item.get("ordered"):
+            key = (item.get("list_id"), level)
+            if key not in numbering:
+                numbering[key] = self._new_numbering(style, item.get("start", 1))
+            num_id = numbering[key]
+        return style, num_id
+
     def add_list(self, items: list[dict]) -> None:
         """items: {"parts" or "text", "level": 0-2, "ordered": bool, "list_id", "start"}.
         Items sharing a list_id share one numbering sequence; a new list_id restarts it."""
         numbering: dict = {}
         for item in items:
-            base = "List Number" if item.get("ordered") else "List Bullet"
-            level = min(int(item.get("level", 0)), 2)
-            style = base if level == 0 else f"{base} {level + 1}"
-            self.theme.require_style(style)
+            style, num_id = self.list_style_and_num_id(item, numbering)
             p = self.document.add_paragraph(style=style)
-            if item.get("ordered"):
-                key = (item.get("list_id"), level)
-                if key not in numbering:
-                    numbering[key] = self._new_numbering(style, item.get("start", 1))
+            if num_id is not None:
                 num_pr = p._p.get_or_add_pPr().get_or_add_numPr()
                 num_pr.get_or_add_ilvl().val = 0
-                num_pr.get_or_add_numId().val = numbering[key]
+                num_pr.get_or_add_numId().val = num_id
             self.write_parts(p, item.get("parts") or [{"text": item.get("text", "")}])
 
     def _new_numbering(self, style_name: str, start: int) -> int:

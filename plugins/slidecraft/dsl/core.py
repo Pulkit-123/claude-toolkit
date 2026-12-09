@@ -576,7 +576,7 @@ class SlideBuilder:
     def _apply_header_template(self, meta: SlideMeta):
         deck = self.deck
         z = deck.zone
-        ph = self.slide.shapes.title
+        ph = self.slide.shapes.title or tm.title_placeholder(self.slide)
         text = meta.action_title
         ph.text_frame.text = text
         ph.text_frame.word_wrap = True
@@ -789,7 +789,7 @@ class SlideCraftDeck:
             lay = self.content_layout
             self.warn_once("nocover", "no cover/section layout found in the template; those slides use the content layout")
         slide = self._new_template_slide(lay)
-        slide.shapes.title.text_frame.text = headline
+        (slide.shapes.title or tm.title_placeholder(slide)).text_frame.text = headline
         sub = None
         for ph in slide.placeholders:
             t = tm._ph_type(ph)
@@ -799,7 +799,7 @@ class SlideCraftDeck:
         if sub is not None and secondary:
             sub.text_frame.text = secondary
         elif secondary and kind == "section":
-            slide.shapes.title.text_frame.text = f"{secondary}  {headline}"
+            (slide.shapes.title or tm.title_placeholder(slide)).text_frame.text = f"{secondary}  {headline}"
         elif secondary:
             self.warn_once("nosub", "the cover layout has no subtitle placeholder; subtitle text was dropped")
         keep = (tm.PP_PLACEHOLDER.TITLE, tm.PP_PLACEHOLDER.CENTER_TITLE)

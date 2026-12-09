@@ -323,3 +323,9 @@ def test_unicode_and_emoji_content_survives_save_and_validate(tmp_path):
     reopened = Document(str(out))
     assert "🎉" in reopened.paragraphs[0].text
     assert "🚀" in reopened.paragraphs[1].text
+
+
+def test_running_header_without_title_has_no_leading_separator():
+    doc = DocumentBuilder()
+    doc.set_running_header_footer(title="", category_label="Confidential")
+    assert doc._front_matter_section.header.paragraphs[0].text == "Confidential"

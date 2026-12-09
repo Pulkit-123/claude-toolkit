@@ -224,7 +224,8 @@ class TestHookSkipAndInit(unittest.TestCase):
             baseline = root / ".cleancheck-baseline.json"
 
             def fake_write(cmd: tuple[str, ...], _d: Path, _t: float | None) -> RunOutcome:
-                self.assertIn("--write-baseline", cmd)
+                if "--write-baseline" not in cmd:
+                    return RunOutcome(0)  # ruff, vulture and complexipy find nothing here
                 baseline.write_text(
                     json.dumps({"findings": [{"id": 1}, {"id": 2}]}), encoding="utf-8"
                 )
