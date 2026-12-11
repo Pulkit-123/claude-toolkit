@@ -46,7 +46,7 @@
       "displayName": "Slidecraft",
       "description": "Builds designed PowerPoint decks: infographic forms, editable charts, themes or your template, layout checks.",
       "source": "./plugins/slidecraft",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },
@@ -61,7 +61,7 @@
       "displayName": "Writecraft",
       "description": "Writing skill: voice, register, depth and conventions for each kind of document.",
       "source": "./plugins/writecraft",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },

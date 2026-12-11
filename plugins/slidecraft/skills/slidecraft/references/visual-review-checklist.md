@@ -4,7 +4,8 @@ Look at every slide image. Fix before presenting; do not nudge pixels to chase L
 
 **Message**
 - The headline states the conclusion in at most two lines, not a topic label.
-- One or two points per slide. If you can cut a sentence without losing the point, cut it.
+- One message per slide. Cut every text element the story survives without.
+- A picture, infographic or icon carries the message; words only label it.
 
 **Form**
 - The slide has a visual form that matches its content (steps, build-up, ranking, cycle, split, timeline),
@@ -17,7 +18,9 @@ Look at every slide image. Fix before presenting; do not nudge pixels to chase L
 - Same font family and title position on every slide.
 
 **Layout**
-- Content fills the slide with even margins; columns end at roughly the same height.
+- Even margins and aligned columns. White space is fine; never add text to fill it.
+- Illustrations look like the thing they show; evidence is readable without zooming.
+- No jargon the audience was not taught, no internal labels.
 - Nothing touches the edge or another element; text is not clipped or overlapping chart labels.
 - Shapes that should line up do line up (check left edges and gaps).
 

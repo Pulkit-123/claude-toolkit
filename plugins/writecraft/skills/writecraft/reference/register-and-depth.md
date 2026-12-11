@@ -18,6 +18,8 @@ The clearest test of this register: asked to humanize a piece, ban robotic, AI-s
 
 Opinionated, no fluff, information-dense, self-explanatory — built to be skimmed and still land. Default for case comps, stakeholder decks, client reports. This is not a register the user merely tolerates; they ask for it directly when the artifact calls for it.
 
+**Not for slide text:** presented decks use minimum text and let visuals carry the story. Use this density on a slide only when the user asks for an information-heavy, read-without-a-presenter deck.
+
 **Anti-patterns**: hollow-jargon inflation — "synergistic alignment of operational bandwidth" is dense-sounding and says nothing. Every sentence in this register has to earn its density with an actual claim; if a sentence would read the same with the jargon removed, the jargon wasn't doing anything. This is the register most prone to Layer 1's banned-word list (leverage, synergy, robust) sneaking back in under cover of "sounding consultant-y" — hold the line here hardest.
 
 ### Functional-technical

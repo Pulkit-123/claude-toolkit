@@ -9,6 +9,12 @@ Graded coursework: case analyses, valuation writeups, strategy assignments. Narr
 - **Sources as categorised bullet lists, not tables**, when references or data sources are requested.
 - **Exhibit markers keep the body font size, and line spacing matches the body.**
 
+## Group paper that goes with a presentation
+- **Paper and slides have different tones.** A playful framing that suits slides does not suit the paper: formal title and headings.
+- **Follow the assignment's suggested structure**; course terms can be sub-headings.
+- **Link course concepts without naming the class** (no "as discussed in class", lecture numbers or class examples).
+- **Plain language.** Case detail, exhibits and models go in a rich appendix; the body carries the argument, the viewpoint comes at the end.
+
 ## The standing honor-code meta-rule (belongs here, applies everywhere)
 
 Before helping with any graded assignment, get the *live* rule for that specific piece of work — don't decide from a printed syllabus table what kind of help is allowed.

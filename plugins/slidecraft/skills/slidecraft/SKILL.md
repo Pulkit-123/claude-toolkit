@@ -31,7 +31,7 @@ them: `my_notes/`, `my_themes.yaml`, `icons/`, `icon_library.json`. Call it `HOM
 
 ## Before building anything
 
-1. Read [design-principles](references/design-principles.md), above all "Default behaviour", and
+1. Read [deck-playbook](references/deck-playbook.md) (a deck is a story, not a report), then [design-principles](references/design-principles.md), above all "Default behaviour", and
    [deck-recipes](references/deck-recipes.md).
 2. Read `HOME_DIR/my_notes/PREFERENCES.md` if it exists and apply every rule in it without being
    asked. If it does not, offer to copy the blank one from `ROOT/my_notes/PREFERENCES.md`.

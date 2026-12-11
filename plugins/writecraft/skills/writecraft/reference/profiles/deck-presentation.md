@@ -1,6 +1,14 @@
 # Deck / stakeholder presentation copy
 
-Dense-consulting register, draft-then-discuss, critique mode invited. Slide plus separate spoken script, not a document split across two mediums. Suppresses the constitution's prose-rhythm rules for on-slide text (a crux line isn't read for rhythm, it's read in one glance) but the spoken script, if written out, follows the constitution in full.
+Sharp consulting titles, very little text, draft-then-discuss, critique mode invited. A deck is a story, not a report. Slide plus separate spoken script, not a document split across two mediums. Suppresses the constitution's prose-rhythm rules for on-slide text (a crux line isn't read for rhythm, it's read in one glance) but the spoken script, if written out, follows the constitution in full.
+
+## Minimum text (overrides the research below where they differ)
+
+Put on each slide the minimum that carries its step of the story, and let images, infographics and
+icons do the work. Cut every text element the story survives without. Agree the story, then 2 or 3
+sample slides, before building the rest. Once the user or their team edits the file by hand, edit
+that file and do not rebuild it from scripts. "Dense-consulting" means a sharp, specific register,
+never more words on a slide.
 
 ## Action titles — the single most load-bearing convention
 
