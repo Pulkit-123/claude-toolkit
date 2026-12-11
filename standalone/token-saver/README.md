@@ -81,6 +81,8 @@ Self-test: `python3 tools/test_usage_report.py` ends with `OK`.
 | `tools/usage_report.py` | Usage report; options `--days N` and `--split YYYY-MM-DD` |
 | `tools/test_usage_report.py` | Self-test |
 | `agents/lean-worker.md` | Light helper agent |
+| `agents/quick-worker.md` | Cheap Haiku helper for simple, checkable jobs |
+| [MODEL-ROUTING.md](MODEL-ROUTING.md) | Which model gets which job, and when to move up |
 | `rules/CLAUDE-token-rules.md` | Rules to append to `CLAUDE.md` |
 | `mods/compact-on-return` | Optional add-on |
 | [SETUP.md](SETUP.md) | Steps Claude follows, with a yes before each |
