@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from models import FAIL, PASS, CheckResult
+from models import ADVISORY, FAIL, PASS, CheckResult
 
 MAX_FINDINGS_PER_CHECK = 10
 MAX_TOTAL_LINES = 58
+ADVISORY_FINDINGS = 5
 
 
 def _format_summary(results: list[CheckResult]) -> list[str]:
@@ -30,10 +31,21 @@ def _format_failure_block(
 ) -> list[str]:
     """Render findings and fix hint for a single failing check."""
     lines = ["", f"[{item.name}] ({item.count} findings)"]
-    shown = list(item.findings[:finding_cap])
+    shown = list(dict.fromkeys(item.findings))[:finding_cap]
     for finding in shown:
         lines.append(f"  {finding}")
-    lines.append(f"fix: {item.fix_hint}")
+    if item.fix_hint:
+        lines.append(f"fix: {item.fix_hint}")
+    return lines
+
+
+def _format_advisory_block(item: CheckResult) -> list[str]:
+    """Render a few findings of an advisory (non-blocking) check."""
+    lines = ["", f"[{item.name}] ({item.count} findings, advisory: does not block)"]
+    shown = list(dict.fromkeys(item.findings))[:ADVISORY_FINDINGS]
+    lines.extend(f"  {finding}" for finding in shown)
+    if item.fix_hint:
+        lines.append(f"fix: {item.fix_hint}")
     return lines
 
 
@@ -44,7 +56,10 @@ def format_text(
     """Format summary table and failing check details under 60 lines."""
     lines = _format_summary(results)
     failures = [item for item in results if item.status == FAIL]
+    advisories = [item for item in results if item.status == ADVISORY]
     if not failures:
+        for item in advisories:
+            lines.extend(_format_advisory_block(item))
         return "\n".join(lines[:max_lines])
 
     remaining = max(0, max_lines - len(lines))
@@ -60,6 +75,8 @@ def format_text(
 
     for item in failures:
         lines.extend(_format_failure_block(item, finding_cap))
+    for item in advisories:
+        lines.extend(_format_advisory_block(item))
 
     return "\n".join(lines[:max_lines])
 

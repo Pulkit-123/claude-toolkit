@@ -306,3 +306,121 @@ class BroadExceptEveryFileTest(unittest.TestCase):
                 [sys.executable, str(here), d], check=False, capture_output=True, text=True
             )
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+
+class BugfixRegressionTests(unittest.TestCase):
+    """Regression tests for false positives and missed cases."""
+
+    def test_import_cycle_inside_except_handler(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "pkg/__init__.py", "")
+            _write(
+                root,
+                "pkg/a.py",
+                "try:\n    import missing_fast_mod\nexcept ImportError:\n    from . import b\n",
+            )
+            _write(root, "pkg/b.py", "from . import a\n")
+            code, out = _run_cli([str(root), "--json"])
+            self.assertEqual(code, 1)
+            rules = [f["rule"] for f in json.loads(out)["findings"]]
+            self.assertIn("IMPORT_CYCLE", rules)
+
+    def test_match_case_counts_towards_func_complex(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cases = "\n".join(
+                f"        case {i}:\n            return {i}" for i in range(13)
+            )
+            _write(
+                root,
+                "matcher.py",
+                f"def dispatch(val):\n    match val:\n{cases}\n    return -1\n",
+            )
+            code, out = _run_cli([str(root), "--json"])
+            self.assertEqual(code, 1)
+            rules = [f["rule"] for f in json.loads(out)["findings"]]
+            self.assertIn("FUNC_COMPLEX", rules)
+
+    def test_starred_dead_private(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root,
+                "unpack.py",
+                "_head, *_unused_tail = [1, 2, 3]\nPUBLIC = _head\n",
+            )
+            code, out = _run_cli([str(root), "--json"])
+            self.assertEqual(code, 1)
+            dead = [
+                f["name"]
+                for f in json.loads(out)["findings"]
+                if f["rule"] == "DEAD_PRIVATE"
+            ]
+            self.assertEqual(dead, ["_unused_tail"])
+
+    def test_js_ts_block_comment_and_ts_signatures(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "cleancheck.toml", "func_long = 4\n")
+            pad = "\n".join("const k = 1;" for _ in range(10))
+            _write(
+                root,
+                "app.ts",
+                (
+                    "function shortWithComment(x: number) {\n"
+                    "  /* ignore { brace */\n"
+                    "  return x + 1;\n"
+                    "}\n"
+                    "export function bigGeneric<T>(x: T): T {\n"
+                    "  const a = 1;\n  const b = 2;\n  const c = 3;\n  return x;\n"
+                    "}\n"
+                    "const bigArrow = (x: number): number => {\n"
+                    "  const a = 1;\n  const b = 2;\n  const c = 3;\n  return x;\n"
+                    "};\n"
+                    f"{pad}\n"
+                ),
+            )
+            code, out = _run_cli([str(root), "--json"])
+            self.assertEqual(code, 1)
+            names = [
+                f["name"]
+                for f in json.loads(out)["findings"]
+                if f["rule"] == "FUNC_LONG"
+            ]
+            self.assertNotIn("shortWithComment", names)
+            self.assertIn("bigGeneric", names)
+            self.assertIn("bigArrow", names)
+
+    def test_js_ts_quotes_in_block_comments_and_slash_star_in_string(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "cleancheck.toml", "func_long = 4\n")
+            _write(
+                root,
+                "comments.ts",
+                (
+                    "function shortWithStringMarker() {\n"
+                    "  const s = '/*';\n"
+                    "  return s;\n"
+                    "}\n"
+                    "function shortWithQuotedComments() {\n"
+                    "  const a = 1;\n"
+                    "  return a;\n"
+                    '/* "first */ } /* second" */\n'
+                    "function bigAfter() {\n"
+                    "  const x = 1;\n"
+                    "  const y = 2;\n"
+                    "  const z = 3;\n"
+                    "  return x + y + z;\n"
+                    "}\n"
+                ),
+            )
+            code, out = _run_cli([str(root), "--json"])
+            self.assertEqual(code, 1)
+            names = [
+                f["name"]
+                for f in json.loads(out)["findings"]
+                if f["rule"] == "FUNC_LONG"
+            ]
+            self.assertEqual(names, ["bigAfter"])

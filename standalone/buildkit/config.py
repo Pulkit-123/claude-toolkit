@@ -17,6 +17,7 @@ DEFAULT_EXCLUDES: frozenset[str] = frozenset(
         "node_modules",
         "_backups",
         "third_party",
+        "third-party",  # cloned tools we read but never lint or refactor
         "build",
         "__pycache__",
         ".git",
@@ -33,6 +34,7 @@ def load_config(folder: Path) -> GateConfig:
     raw_exclude = data.get("exclude", ())
     raw_skip = data.get("skip", ())
     raw_hook_skip = data.get("hook_skip_folders", ())
+    raw_test_dirs = data.get("test_dirs", ())
     min_conf = data.get("min_confidence", 80)
     recent_minutes = data.get("hook_recent_minutes", 45)
     return GateConfig(
@@ -42,6 +44,7 @@ def load_config(folder: Path) -> GateConfig:
         skip=tuple(str(item) for item in raw_skip),
         hook_recent_minutes=int(recent_minutes),
         hook_skip_folders=tuple(str(item) for item in raw_hook_skip),
+        test_dirs=tuple(str(item) for item in raw_test_dirs),
     )
 
 

@@ -39,8 +39,14 @@ class _StubProbe:
     def resolve_tach(self) -> tuple[str, ...] | None:
         return None
 
+    def resolve_ty(self) -> tuple[str, ...] | None:
+        return None
+
     def cleancheck_exists(self, _script_path: Path) -> bool:
         return self.has_cleancheck
+
+    def probe_venv_pytest(self, _folder: Path) -> tuple[str, bool] | None:
+        return None
 
 
 def _set_age_minutes(path: Path, minutes: float, now: float) -> None:

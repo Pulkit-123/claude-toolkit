@@ -18,7 +18,7 @@ from pathlib import Path
 from models import FAIL, PASS, CheckResult, CheckSpec, RunOutcome
 
 BASELINE_NAME = ".gate-baseline.json"
-BASELINED_CHECKS = ("ruff", "vulture", "complexipy")
+BASELINED_CHECKS = ("ruff", "vulture", "complexipy", "silenced", "secrets")
 
 _RUFF = re.compile(r"^(?P<path>.+?):\d+:\d+: (?P<code>[A-Z]+\d+) (?:\[\*\] )?(?P<msg>.*)$")
 _VULTURE = re.compile(r"^(?P<path>.+?):\d+: (?P<msg>.*?)(?: \(\d+% confidence\))?$")

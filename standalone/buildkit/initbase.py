@@ -10,9 +10,10 @@ from pathlib import Path
 from baseline import BASELINE_NAME, BASELINED_CHECKS, Key, keys_to_json, parse_findings
 from checks import ToolProbe, extract_json_list, plan_checks
 from cleancheck_cfg import cleancheck_config
-from config import load_config
+from config import effective_excludes, find_python_files, load_config
 from models import CLEANCHECK_SCRIPT, GateConfig, RunOutcome
 from runner import SystemToolProbe, run_command
+from scans import findings_to_keys, scan_secrets, scan_silenced
 
 ExecFn = Callable[[tuple[str, ...], Path, float | None], RunOutcome]
 
@@ -61,6 +62,13 @@ def _collect_gate_keys(
         found = [key for _, key in parse_findings(spec.name, outcome.stdout, folder)]
         counts[spec.name] = len(found)
         keys.extend(found)
+    py_files = find_python_files(folder, effective_excludes(config))
+    for name, scan_fn in (("silenced", scan_silenced), ("secrets", scan_secrets)):
+        if name in config.skip:
+            continue
+        found_keys = findings_to_keys(scan_fn(py_files, folder))
+        counts[name] = len(found_keys)
+        keys.extend(found_keys)
     return counts, keys, None
 
 

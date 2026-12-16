@@ -28,6 +28,13 @@ def _is_type_checking_if(node: ast.If) -> bool:
     return bool(isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING")
 
 
+_COMPOUND_STMT_NODES = (
+    (ast.Try, ast.With, ast.AsyncWith, ast.For, ast.AsyncFor, ast.TryStar)
+    if hasattr(ast, "TryStar")
+    else (ast.Try, ast.With, ast.AsyncWith, ast.For, ast.AsyncFor)
+)
+
+
 def _iter_runtime_imports(tree: ast.Module) -> list[ast.Import | ast.ImportFrom]:
     """Collect import nodes outside `if TYPE_CHECKING:` blocks."""
     imports: list[ast.Import | ast.ImportFrom] = []
@@ -39,9 +46,12 @@ def _iter_runtime_imports(tree: ast.Module) -> list[ast.Import | ast.ImportFrom]
             elif isinstance(stmt, ast.If) and not _is_type_checking_if(stmt):
                 _visit(stmt.body)
                 _visit(stmt.orelse)
-            elif isinstance(stmt, (ast.Try, ast.With, ast.For)):
-                _visit(stmt.body)
+            elif isinstance(stmt, _COMPOUND_STMT_NODES):
+                _visit(getattr(stmt, "body", []))
                 _visit(getattr(stmt, "orelse", []))
+                for handler in getattr(stmt, "handlers", []):
+                    _visit(handler.body)
+                _visit(getattr(stmt, "finalbody", []))
 
     _visit(tree.body)
     return imports

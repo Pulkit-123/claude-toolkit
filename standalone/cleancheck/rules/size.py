@@ -1,6 +1,7 @@
 """Size rules for Python files: FILE_LONG and FUNC_LONG."""
 
 from models import Finding, ParsedFile, is_suppressed
+
 from rules.ast_utils import iter_functions
 
 

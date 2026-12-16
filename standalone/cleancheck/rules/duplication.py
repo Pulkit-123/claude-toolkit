@@ -5,6 +5,7 @@ import hashlib
 from collections import defaultdict
 
 from models import Finding, ParsedFile, is_suppressed
+
 from rules.ast_utils import FuncNode, iter_functions
 
 

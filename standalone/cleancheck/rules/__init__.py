@@ -1,6 +1,7 @@
 """Rule registry and runner for cleancheck."""
 
 from models import Finding, ParsedFile
+
 from rules.duplication import check_duplication
 from rules.hygiene import check_hygiene
 from rules.imports import check_imports

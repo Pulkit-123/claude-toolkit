@@ -28,6 +28,7 @@ class FakeProbe:
     importlinter_cmd: tuple[str, ...] | None = ("lint-imports",)
     tach_cmd: tuple[str, ...] | None = ("tach", "check")
     has_cleancheck: bool = True
+    ty_cmd: tuple[str, ...] | None = ("ty",)
 
     def resolve_complexipy(self):
         return ("complexipy",) if self.has_module("complexipy") else None
@@ -41,8 +42,14 @@ class FakeProbe:
     def resolve_tach(self) -> tuple[str, ...] | None:
         return self.tach_cmd
 
+    def resolve_ty(self) -> tuple[str, ...] | None:
+        return self.ty_cmd
+
     def cleancheck_exists(self, _script_path: Path) -> bool:
         return self.has_cleancheck
+
+    def probe_venv_pytest(self, _folder: Path) -> tuple[str, bool] | None:
+        return None
 
 
 class TestConfigAndDiscovery(unittest.TestCase):
@@ -112,7 +119,10 @@ class TestChecksAndFormatting(unittest.TestCase):
             names = [s.name for s in specs]
             self.assertEqual(
                 names,
-                ["tests", "ruff", "vulture", "complexipy", "import-linter", "cleancheck", "tach"],
+                [
+                    "tests", "ruff", "vulture", "complexipy",
+                    "import-linter", "cleancheck", "tach", "ty",
+                ],
             )
             self.assertIn("--fix", specs[1].cmd)
             self.assertIn("85", specs[2].cmd)
@@ -188,6 +198,34 @@ class TestGateAndHookMode(unittest.TestCase):
 
             _, code_fail, _ = gate.run_gate(root, tools=FakeProbe(), exec_fn=fail_ruff)
             self.assertEqual(code_fail, 2)
+
+    def test_ty_findings_are_advisory_and_do_not_block(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+            def ty_complains(cmd: tuple[str, ...], _d: Path, _t: float | None) -> RunOutcome:
+                if cmd[0] == "ty":
+                    return RunOutcome(1, stdout="app.py:1:5 error[invalid-assignment] bad type")
+                return RunOutcome(0)
+
+            results, code, _ = gate.run_gate(root, tools=FakeProbe(), exec_fn=ty_complains)
+            by_name = {r.name: r for r in results}
+            self.assertEqual(by_name["ty"].status, "ADVISORY")
+            self.assertEqual(by_name["ty"].count, 1)
+            self.assertEqual(code, 0)
+            text = format_text(results)
+            self.assertIn("advisory: does not block", text)
+            self.assertIn("invalid-assignment", text)
+
+    def test_ty_missing_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            specs = plan_checks(
+                Path(tmp), GateConfig(), has_tests=False, fix=False,
+                hook_mode=False, tools=FakeProbe(ty_cmd=None),
+            )
+            ty_spec = next(s for s in specs if s.name == "ty")
+            self.assertIn("uv tool install ty", ty_spec.skip_reason)
 
     def test_hook_stop_hook_active_and_no_py_files(self) -> None:
         called = False
@@ -427,3 +465,28 @@ class InitBaselineEndToEndTest(unittest.TestCase):
             )
             self.assertEqual(gate.init_baseline(folder), 0)
             self.assertTrue((folder / ".cleancheck-baseline.json").is_file())
+
+
+class TestThirdPartyExcluded(unittest.TestCase):
+    """Cloned third-party tools are never linted: every check gets the exclusion."""
+
+    def test_third_party_folder_reaches_every_tool(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            specs = plan_checks(
+                Path(tmp), GateConfig(), has_tests=False, fix=False,
+                hook_mode=False, tools=FakeProbe(),
+            )
+            by_name = {s.name: " ".join(s.cmd) for s in specs}
+            self.assertIn("--extend-exclude third-party", by_name["ruff"])
+            self.assertIn("*/third-party/*", by_name["vulture"])
+            self.assertIn("--exclude **/third-party/**", by_name["complexipy"])
+            self.assertIn("--exclude **/third-party/", by_name["ty"])
+
+    def test_third_party_python_files_not_discovered(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "third-party" / "clone").mkdir(parents=True)
+            (root / "third-party" / "clone" / "x.py").write_text("x=1\n", encoding="utf-8")
+            (root / "mine.py").write_text("x = 1\n", encoding="utf-8")
+            found = find_python_files(root, effective_excludes(GateConfig()))
+            self.assertEqual([p.name for p in found], ["mine.py"])

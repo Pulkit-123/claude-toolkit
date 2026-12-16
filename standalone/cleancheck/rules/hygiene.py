@@ -18,6 +18,8 @@ def _extract_target_names(target: ast.AST) -> list[tuple[str, int]]:
     """Extract (name, lineno) pairs from an assignment target."""
     if isinstance(target, ast.Name):
         return [(target.id, target.lineno)]
+    if isinstance(target, ast.Starred):
+        return _extract_target_names(target.value)
     if isinstance(target, (ast.Tuple, ast.List)):
         names: list[tuple[str, int]] = []
         for elt in target.elts:
@@ -131,6 +133,7 @@ def _broad_except_findings(pf: ParsedFile) -> list[Finding]:
             visit(child, _child_scope(scope, child))
             found.extend(_handler_findings(pf, child, scope, counts))
 
+    assert pf.tree is not None
     visit(pf.tree, "<module>")
     return found
 

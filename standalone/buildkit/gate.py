@@ -33,6 +33,13 @@ from models import (
     RunOutcome,
 )
 from runner import SystemToolProbe, git_changed_paths, run_command
+from scans import (
+    SECRETS_FIX_HINT,
+    SILENCED_FIX_HINT,
+    evaluate_scan,
+    scan_secrets,
+    scan_silenced,
+)
 
 HOOK_BUDGET_SECONDS = 20.0
 
@@ -133,6 +140,98 @@ def _judge(
     return parse_outcome(spec, outcome)
 
 
+def _merge_test_dir_results(
+    labeled: list[tuple[str, CheckResult]], fix_hint: str
+) -> CheckResult:
+    """Combine per-folder test results into a single 'tests' CheckResult."""
+    failed_dirs: list[str] = []
+    skipped_dirs: list[str] = []
+    findings: list[str] = []
+    total_count = 0
+    for label, res in labeled:
+        if res.status == FAIL:
+            failed_dirs.append(label)
+            total_count += max(1, res.count)
+            findings.extend(f"{label}: {line}" for line in res.findings)
+        elif res.status == SKIPPED:
+            skipped_dirs.append(f"{label}: {res.detail}")
+    if failed_dirs:
+        return CheckResult(
+            name="tests",
+            status=FAIL,
+            count=total_count,
+            findings=tuple(findings[:10]),
+            fix_hint=fix_hint,
+            detail=f"failed: {', '.join(failed_dirs)}",
+        )
+    if skipped_dirs:
+        return CheckResult(name="tests", status=SKIPPED, detail="; ".join(skipped_dirs))
+    return CheckResult(name="tests", status=PASS, count=0)
+
+
+def _flush_labeled_tests(
+    results: list[CheckResult],
+    labeled: list[tuple[str, CheckResult]],
+    fix_hint: str,
+) -> None:
+    """Append merged test-dir results to results and clear the buffer."""
+    if labeled:
+        results.append(_merge_test_dir_results(labeled, fix_hint))
+        labeled.clear()
+
+
+def _run_one_spec(
+    spec: CheckSpec,
+    exec_fn: ExecFn,
+    remaining: float | None,
+    *,
+    folder: Path | None,
+    recent_files: tuple[Path, ...] | None,
+    baseline: frozenset[Key] | None,
+) -> tuple[CheckResult, bool]:
+    """Execute one CheckSpec and return (CheckResult, timed_out)."""
+    if spec.label and not spec.cwd.is_dir():
+        return (
+            CheckResult(
+                name=spec.name,
+                status=FAIL,
+                count=1,
+                findings=("folder not found",),
+                fix_hint=spec.fix_hint,
+            ),
+            False,
+        )
+    outcome = exec_fn(spec.cmd, spec.cwd, remaining)
+    if spec.name == "cleancheck" and recent_files is not None and folder is not None:
+        result = _filter_cleancheck_outcome(spec, outcome, folder, recent_files)
+    else:
+        result = _judge(spec, outcome, folder, baseline)
+    return result, outcome.timed_out
+
+
+def _remaining_budget(deadline: float | None) -> tuple[float | None, bool]:
+    """Return (remaining_seconds, expired) for an optional monotonic deadline."""
+    if deadline is None:
+        return None, False
+    remaining = deadline - time.monotonic()
+    return remaining, remaining <= 0
+
+
+def _record_spec_result(
+    spec: CheckSpec,
+    result: CheckResult,
+    results: list[CheckResult],
+    labeled_tests: list[tuple[str, CheckResult]],
+    test_fix_hint: str,
+) -> str:
+    """Record a CheckResult in labeled_tests or results, returning updated fix_hint."""
+    if spec.label:
+        labeled_tests.append((spec.label, result))
+        return spec.fix_hint
+    results.append(result)
+    return test_fix_hint
+
+
 def _execute_specs(
     specs: list[CheckSpec],
     exec_fn: ExecFn,
@@ -144,25 +243,55 @@ def _execute_specs(
 ) -> tuple[list[CheckResult], bool]:
     """Run planned CheckSpecs sequentially within an optional time budget."""
     results: list[CheckResult] = []
+    labeled_tests: list[tuple[str, CheckResult]] = []
+    test_fix_hint = ""
     deadline = time.monotonic() + budget_seconds if budget_seconds is not None else None
     for spec in specs:
+        if not spec.label:
+            _flush_labeled_tests(results, labeled_tests, test_fix_hint)
         if spec.skip_reason:
             results.append(CheckResult(name=spec.name, status=SKIPPED, detail=spec.skip_reason))
             continue
-        remaining: float | None = None
-        if deadline is not None:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                return results, True
-        outcome = exec_fn(spec.cmd, spec.cwd, remaining)
-        if spec.name == "cleancheck" and recent_files is not None and folder is not None:
-            result = _filter_cleancheck_outcome(spec, outcome, folder, recent_files)
-        else:
-            result = _judge(spec, outcome, folder, baseline)
-        results.append(result)
-        if outcome.timed_out:
+        remaining, expired = _remaining_budget(deadline)
+        if expired:
+            _flush_labeled_tests(results, labeled_tests, test_fix_hint)
             return results, True
+        result, timed_out = _run_one_spec(
+            spec,
+            exec_fn,
+            remaining,
+            folder=folder,
+            recent_files=recent_files,
+            baseline=baseline,
+        )
+        test_fix_hint = _record_spec_result(
+            spec, result, results, labeled_tests, test_fix_hint
+        )
+        if timed_out:
+            _flush_labeled_tests(results, labeled_tests, test_fix_hint)
+            return results, True
+    _flush_labeled_tests(results, labeled_tests, test_fix_hint)
     return results, False
+
+
+def _run_builtin_scans(
+    files: list[Path] | tuple[Path, ...],
+    folder: Path,
+    config: GateConfig,
+    baseline: frozenset[Key] | None,
+) -> list[CheckResult]:
+    """Run in-process silenced-check and secret scans, honoring skip and baseline."""
+    scans = (
+        ("silenced", SILENCED_FIX_HINT, scan_silenced),
+        ("secrets", SECRETS_FIX_HINT, scan_secrets),
+    )
+    results: list[CheckResult] = []
+    for name, fix_hint, scan_fn in scans:
+        if name in config.skip:
+            results.append(CheckResult(name=name, status=SKIPPED, detail="skipped in gate.toml"))
+        else:
+            results.append(evaluate_scan(name, fix_hint, scan_fn(files, folder), baseline))
+    return results
 
 
 def run_gate(
@@ -179,16 +308,32 @@ def run_gate(
     resolved_config = config if config is not None else load_config(folder)
     py_files = find_python_files(folder, effective_excludes(resolved_config))
     probe = tools if tools is not None else SystemToolProbe(sys.executable)
-    with cleancheck_config(folder, resolved_config.exclude) as cc_config:
+    baseline = load_baseline(folder)
+    with cleancheck_config(folder, tuple(sorted(effective_excludes(resolved_config)))) as cc_config:
         specs = plan_checks(
             folder, replace(resolved_config, cleancheck_config=cc_config),
             has_tests=has_test_files(py_files), fix=fix, hook_mode=hook_mode, tools=probe,
         )
         results, timed_out = _execute_specs(
-            specs, exec_fn, budget_seconds, folder=folder, baseline=load_baseline(folder),
+            specs, exec_fn, budget_seconds, folder=folder, baseline=baseline,
         )
+    if not timed_out:
+        results.extend(_run_builtin_scans(py_files, folder, resolved_config, baseline))
     has_failure = any(item.status == FAIL for item in results)
     return results, (2 if has_failure else 0), timed_out
+
+
+def _select_hook_files(
+    folder: Path, config: GateConfig, budget_seconds: float
+) -> tuple[list[Path], tuple[Path, ...]]:
+    """Return (all_hook_py_files, selected_recent_or_changed_files)."""
+    py_files = find_hook_python_files(folder, config)
+    changed = git_changed_paths(folder, timeout=min(5.0, budget_seconds))
+    if changed is None:
+        recent_files = tuple(filter_recent_files(py_files, config.hook_recent_minutes))
+    else:
+        recent_files = tuple(p for p in py_files if p.resolve() in changed)
+    return py_files, recent_files
 
 
 def run_hook_mode(
@@ -207,16 +352,12 @@ def run_hook_mode(
         if not folder.is_dir():
             return 0
         config = load_config(folder)
-        py_files = find_hook_python_files(folder, config)
-        changed = git_changed_paths(folder, timeout=min(5.0, budget_seconds))
-        if changed is None:
-            recent_files = tuple(filter_recent_files(py_files, config.hook_recent_minutes))
-        else:
-            recent_files = tuple(p for p in py_files if p.resolve() in changed)
+        py_files, recent_files = _select_hook_files(folder, config, budget_seconds)
         if not recent_files:
             return 0
         probe = tools if tools is not None else SystemToolProbe(sys.executable)
-        with cleancheck_config(folder, config.exclude) as cc_config:
+        baseline = load_baseline(folder)
+        with cleancheck_config(folder, tuple(sorted(effective_excludes(config)))) as cc_config:
             specs = plan_checks(
                 folder, replace(config, cleancheck_config=cc_config),
                 has_tests=has_test_files(py_files),
@@ -224,8 +365,10 @@ def run_hook_mode(
             )
             results, timed_out = _execute_specs(
                 specs, exec_fn, budget_seconds, folder=folder,
-                recent_files=recent_files, baseline=load_baseline(folder),
+                recent_files=recent_files, baseline=baseline,
             )
+        if not timed_out:
+            results.extend(_run_builtin_scans(recent_files, folder, config, baseline))
         if timed_out or not any(item.status == FAIL for item in results):
             return 0
         sys.stderr.write(format_text(results) + "\n")

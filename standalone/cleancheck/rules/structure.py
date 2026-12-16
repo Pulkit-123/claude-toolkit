@@ -3,6 +3,7 @@
 import ast
 
 from models import Finding, ParsedFile, is_suppressed
+
 from rules.ast_utils import FuncNode, iter_functions
 
 _BRANCH_NODES = (
@@ -13,6 +14,7 @@ _BRANCH_NODES = (
     ast.ExceptHandler,
     ast.With,
     ast.AsyncWith,
+    ast.match_case,
 )
 
 _COMPREHENSION_NODES = (

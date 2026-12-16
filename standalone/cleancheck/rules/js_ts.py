@@ -5,15 +5,17 @@ import re
 from models import Finding, ParsedFile, is_suppressed
 
 _FUNC_DECL_RE = re.compile(
-    r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\("
+    r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*(?:<[^>]*>\s*)?\("
 )
 _ARROW_FUNC_RE = re.compile(
-    r"^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{"
+    r"^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::\s*[^=]+)?=>\s*\{"
 )
 _METHOD_RE = re.compile(
     r"^\s*(?:public\s+|private\s+|protected\s+|static\s+|async\s+)*([A-Za-z_$][\w$]*)\s*\([^;]*\)\s*(?::\s*[^{]+)?\s*\{"
 )
-_CONTROL_KEYWORDS = frozenset({"if", "for", "while", "switch", "catch", "else", "try"})
+_CONTROL_KEYWORDS = frozenset(
+    {"if", "for", "while", "switch", "catch", "else", "try", "function"}
+)
 
 
 def _match_func_start(line: str) -> str | None:
@@ -30,20 +32,46 @@ def _match_func_start(line: str) -> str | None:
     return None
 
 
-def _strip_comments_and_strings(line: str) -> str:
-    """Remove simple JS strings and // comments before counting braces."""
-    cleaned = re.sub(
-        r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`', "", line
-    )
-    return cleaned.split("//", 1)[0]
+_STRIP_TOKEN_RE = re.compile(
+    r"/\*.*?\*/"
+    r"|(/\*.*)"
+    r"|//.*"
+    r'|"(?:\\.|[^"\\])*"'
+    r"|'(?:\\.|[^'\\])*'"
+    r"|`(?:\\.|[^`\\])*`"
+)
+
+
+def _strip_comments_and_strings(
+    line: str, in_block_comment: bool = False
+) -> tuple[str, bool]:
+    """Remove simple JS strings, // comments, and /* */ block comments."""
+    if in_block_comment:
+        if "*/" not in line:
+            return ("", True)
+        line = line.split("*/", 1)[1]
+
+    opened_block = False
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal opened_block
+        if match.group(1) is not None:
+            opened_block = True
+        return ""
+
+    cleaned = _STRIP_TOKEN_RE.sub(_replace, line)
+    return (cleaned, opened_block)
 
 
 def _measure_brace_span(lines: list[str], start_idx: int) -> int:
     """Count lines from start_idx until matching closing brace returns depth to 0."""
     depth = 0
     seen_open = False
+    in_block_comment = False
     for idx in range(start_idx, len(lines)):
-        text = _strip_comments_and_strings(lines[idx])
+        text, in_block_comment = _strip_comments_and_strings(
+            lines[idx], in_block_comment
+        )
         for ch in text:
             if ch == "{":
                 depth += 1

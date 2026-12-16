@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from config import parse_git_status_z
-from models import RunOutcome
+from models import RunOutcome, safe_module_cmd
 
 IMPORTLINTER_FALLBACK = Path("~/Library/Python/3.14/bin/lint-imports")
 
@@ -38,7 +38,7 @@ class SystemToolProbe:
         if fallback.is_file():
             return (str(fallback),)
         if self.has_module("importlinter"):
-            return (self.python_exe, "-m", "importlinter")
+            return safe_module_cmd(self.python_exe, "importlinter")
         return None
 
     def resolve_complexipy(self) -> tuple[str, ...] | None:
@@ -55,12 +55,43 @@ class SystemToolProbe:
         if on_path:
             return (on_path, "check")
         if self.has_module("tach"):
-            return (self.python_exe, "-m", "tach", "check")
+            return safe_module_cmd(self.python_exe, "tach", "check")
         return None
+
+    def resolve_ty(self) -> tuple[str, ...] | None:
+        """Locate the ty type checker (installed with `uv tool install ty`)."""
+        on_path = shutil.which("ty")
+        if on_path:
+            return (on_path,)
+        uv_bin = Path("~/.local/bin/ty").expanduser()
+        return (str(uv_bin),) if uv_bin.is_file() else None
 
     def cleancheck_exists(self, script_path: Path) -> bool:
         """Return True if the cleancheck script exists on disk."""
         return script_path.is_file()
+
+    def probe_venv_pytest(self, folder: Path) -> tuple[str, bool, bool] | None:
+        """Return (venv_python, has_pytest, supports_safe_path) if .venv exists, else None."""
+        probe_code = (
+            "import importlib.util, os, sys; "
+            "cwd = os.path.abspath(os.getcwd()); "
+            "sys.path = [p for p in sys.path if p and os.path.abspath(p) != cwd]; "
+            "print(int(bool(importlib.util.find_spec('pytest'))), "
+            "int(sys.version_info >= (3, 11)))"
+        )
+        for candidate in (
+            folder / ".venv" / "bin" / "python",
+            folder / ".venv" / "bin" / "python3",
+        ):
+            if candidate.is_file():
+                outcome = run_command((str(candidate), "-c", probe_code), folder, timeout=5.0)
+                if outcome.missing_tool or outcome.timed_out or outcome.returncode != 0:
+                    return str(candidate), False, False
+                parts = outcome.stdout.strip().split()
+                if len(parts) >= 2:
+                    return str(candidate), parts[-2] == "1", parts[-1] == "1"
+                return str(candidate), False, False
+        return None
 
 
 def run_command(
@@ -85,6 +116,8 @@ def run_command(
         )
     except FileNotFoundError as exc:
         return RunOutcome(returncode=127, missing_tool=True, error=str(exc))
+    except PermissionError as exc:
+        return RunOutcome(returncode=126, missing_tool=True, error=str(exc))
     except subprocess.TimeoutExpired:
         return RunOutcome(returncode=124, timed_out=True, error="timed out")
     except OSError as exc:
