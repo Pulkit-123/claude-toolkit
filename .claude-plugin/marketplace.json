@@ -89,7 +89,7 @@
       "displayName": "Flowcraft",
       "description": "Skills for building things people use: shape a rough idea, break the user's journey into steps and failure states, keep names and actions consistent, and hold screens to checkable design rules.",
       "source": "./plugins/flowcraft",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },

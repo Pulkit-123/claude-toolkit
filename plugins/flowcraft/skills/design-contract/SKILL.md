@@ -5,6 +5,8 @@ description: Use whenever anything a person uses is being built, changed, restyl
 
 # Design contract
 
+**Load `user-flow` first** if it is installed and not yet loaded: it settles the journey, states and names that these rules then draw.
+
 These are the UI rules for every project. A screen that works but has no structure cannot be fixed by feedback: there is nothing to point at.
 
 **A rule needs a number, a binary check or a named token.** If you cannot fail it, it is not a rule. Apply that test to everything here, and to anything added later.
@@ -161,7 +163,7 @@ Same discipline, Material 3, dp.
 
 ## 12. The checklist
 
-Lines 6 to 11 are the floor and cannot be waived. The rest can be, with the reason written next to the result.
+In a review with no code change, lines 1 to 3 are n/a. Lines 6 to 11 are the floor and cannot be waived. The rest can be, with the reason written next to the result.
 
 A line passes only on rendered evidence taken after the last change: a screenshot, computed style or real output. Source code is not evidence, and "fixed" without a new screenshot is a fail. Force each state to see it (empty the data, slow or stop the network).
 

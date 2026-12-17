@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Use when someone wants something built and the details are not settled - "I want to build X", "can you make an app that…", "help me plan X", "I have an idea for…", "map the flow", "spec this out" - before any code. Drafts their flow as a diagram with failure and empty states, rules and a first slice, for them to correct. Not for small changes.
+description: Use when someone wants something built and the details are not settled - "I want to build X", "can you make an app that…", "help me plan X", "I have an idea for…", "map the flow", "spec this out" - before any code. Drafts their flow as a diagram with failure and empty states, rules and a first slice, for them to correct. Not for small changes or for reviewing something already built.
 ---
 
 # shape
@@ -150,6 +150,9 @@ Cover these when drafting, because they're what people forget:
 - What the system can get wrong, and what it says when it does
 - Who's allowed to do it
 
+Label every failure edge with what goes wrong ("no rows", "save fails"): the scripts read an
+unlabelled or neutral edge as the happy path.
+
 Then acceptance rules as a plain checklist, and a **first slice** — the thinnest version
 that works end to end, not the first third of the steps.
 
@@ -244,6 +247,8 @@ in a fortnight.
 Track the failure branches too. Knowing eleven people started and two finished is mildly
 interesting; knowing nine of them hit the empty state is the thing that tells you what to
 fix.
+
+Skip tracking for a tool only its builder uses.
 
 Don't exceed the handful the script suggests, and don't build anything to view it. A long
 event list becomes a dashboard nobody opens — the same failure as no data, with more work.

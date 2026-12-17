@@ -14,8 +14,11 @@ Usage: check_journey.py journeys/<slug>.md [more.md ...]
 """
 
 import re
+import os
 import sys
 
+# -I drops the script's own folder from the path, so add it back.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mermaid import TROUBLE, edge_labels, nodes as parse_nodes
 
 MAX_NODES = 40
