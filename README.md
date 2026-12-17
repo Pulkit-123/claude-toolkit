@@ -37,6 +37,12 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 | [doccraft](plugins/doccraft) | Structured Word documents with contents, captions and cross-references | Works | Fixed, not tested | Python 3.10+; LibreOffice optional |
 | [slidecraft](plugins/slidecraft) | Designed PowerPoint decks, with a layout check | Works | Experimental | Python 3.10+, LibreOffice |
 
+### Building apps and sites
+
+| Tool | What it does | macOS | Windows | You need |
+|---|---|---|---|---|
+| [flowcraft](plugins/flowcraft) | Skills for user flow, consistency and screen design | New, lightly tested | Not tested | Claude Code; Python for one skill's scripts |
+
 ### Writing and research
 
 | Tool | What it does | macOS | Windows | You need |
@@ -76,7 +82,7 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 
 ```
 plugins/      Claude Code plugins, installed with /plugin
-              doccraft  gemini-second-opinion  researchcraft  slidecraft  writecraft
+              doccraft  flowcraft  gemini-second-opinion  researchcraft  slidecraft  writecraft
 standalone/   Plain folders of files, no install step
               addon-switcher  buildkit  chat-export  cleancheck  course-notebook
               instinct-link  lms-sync  modular-python-starter  reuse-map  token-saver

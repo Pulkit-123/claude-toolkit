@@ -35,6 +35,10 @@ Used by [Code quality gate](standalone/buildkit). Install all with `pip install 
 
 [SETUP.md](standalone/buildkit/SETUP.md) lists optional Claude Code skills that pair well with the gate (mattpocock-skills, Trail of Bits skills, superpowers, code-simplifier), with the marketplace each comes from. Install them with `/plugin marketplace add <source>` then `/plugin install <name>@<marketplace>`. The advice to keep instruction files short follows [arXiv 2602.11988](https://arxiv.org/abs/2602.11988).
 
+## Sources behind flowcraft
+
+`design-contract`'s flow and platform rules were written after reading the sources listed in its [SOURCES.md](plugins/flowcraft/skills/design-contract/references/SOURCES.md), and [REFERENCES.md](plugins/flowcraft/skills/design-contract/references/REFERENCES.md) links example projects with their licences; nothing is copied from them. It mentions `ui-ux-pro-max`, `frontend-design` and `impeccable` as optional skills you install yourself.
+
 ## Licences
 
 Each project above keeps its own licence. Check it before building one into a product or online service.
