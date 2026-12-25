@@ -115,3 +115,12 @@ def test_font_note_distinguishes_metric_twins_from_real_substitution():
     assert render.font_note(["TimesNewRomanPSMT"], "Times New Roman") is None
     assert render.font_note(["LiberationSerif-Bold"], "Times New Roman").startswith("note:")
     assert render.font_note(["DejaVuSerif"], "Times New Roman").startswith("WARNING")
+
+
+def test_windows_word_command_uses_powershell_script(monkeypatch, tmp_path):
+    monkeypatch.setattr(render.sys, "platform", "win32")
+    monkeypatch.setattr(render, "_find_powershell", lambda: "powershell.exe")
+    cmd = render._word_command(tmp_path / "a.docx", tmp_path / "a.pdf")
+    assert cmd[0] == "powershell.exe"
+    assert str(render.WORD_REFRESH_PS1) in cmd
+    assert render.WORD_REFRESH_PS1.is_file()

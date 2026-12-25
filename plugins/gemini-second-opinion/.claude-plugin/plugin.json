@@ -1,7 +1,7 @@
 {
   "name": "gemini-second-opinion",
   "description": "Independent Gemini, Mistral, Groq, Cohere, Cloudflare Workers AI, and OpenRouter second-opinion/critique MCP server, plus a compliance hook that nudges toward using it when stuck.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "Pulkit Agrawal (Pulkit-123)"
   },

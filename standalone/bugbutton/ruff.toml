@@ -1,0 +1,2 @@
+# The script adapter must run on the Python that ships with macOS.
+target-version = "py39"

@@ -1,7 +1,6 @@
 import zipfile
 
 from docx import Document
-
 from qa import validate
 
 
@@ -115,3 +114,29 @@ def test_validate_cli_handles_stringio_stdout(tmp_path, monkeypatch):
         runpy.run_module("qa.validate", run_name="__main__")
     assert exc.value.code == 0
     assert "OK" in buf.getvalue()
+
+
+def test_word_xml_validity_catches_bad_order_and_dangling_id(tmp_path):
+    doc = Document()
+    doc.add_paragraph("hello")
+    base_path = tmp_path / "base.docx"
+    doc.save(base_path)
+
+    bad_path = tmp_path / "bad_xml.docx"
+    with zipfile.ZipFile(base_path) as src, zipfile.ZipFile(bad_path, "w") as dst:
+        for item in src.infolist():
+            data = src.read(item.filename)
+            if item.filename == "word/document.xml":
+                data = data.replace(
+                    b"</w:sectPr>",
+                    b'<w:pgNumType w:fmt="decimal"/></w:sectPr>',
+                ).replace(
+                    b"</w:body>",
+                    b'<w:p><w:r><w:footnoteReference w:id="99"/></w:r></w:p></w:body>',
+                )
+            dst.writestr(item, data)
+
+    result = validate.check_word_xml_validity(str(bad_path))
+    assert not result.ok
+    assert any("pgNumType" in e for e in result.errors)
+    assert any("footnoteReference" in e for e in result.errors)

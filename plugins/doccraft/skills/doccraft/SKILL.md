@@ -75,7 +75,17 @@ doc.save("report.docx")
 
 Also available: `add_list`, `add_exhibit`, `add_cross_reference`, `add_list_of`,
 `add_memo_header`, `add_document_control_block`, `add_approval_block`,
-`add_landscape_table`, `add_references`, `start_appendix`.
+`add_landscape_table`, `add_references`, `start_appendix`, `add_equation`, `add_footnote`, `add_comment`.
+
+## Equations, footnotes, comments
+
+- Equations become native Word math: `$...$` inline and `$$...$$` on their own line. Supported:
+  fractions, sub/superscripts, roots, `\sum` / `\prod` / `\int` with limits, Greek letters, common
+  operators, `\text{...}`, `\left...\right`. An unsupported command is an error.
+- Footnotes: inline `<!-- footnote: ... -->`. Word comments: inline `<!-- comment: ... -->`
+  (optional `author="..."`).
+- Windows with Microsoft Word: `scripts/refresh_and_export.ps1` updates fields and the table of
+  contents and exports the PDF. Not tested on Windows.
 
 ## Check before calling it done
 
@@ -97,5 +107,4 @@ build/default.docx <name>` and set `theme: <name>`; pass `--font` to `build.py`.
 
 ## Not supported (say so; do not fake it)
 
-Equations, footnotes, decimal heading numbering, tracked changes, comments, editing an
-existing document.
+Decimal heading numbering, tracked changes, live citations, editing an existing document.

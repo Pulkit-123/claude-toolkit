@@ -12,6 +12,7 @@ render raises ContentIRError.
 
 from __future__ import annotations
 
+import difflib
 import html
 import re
 from dataclasses import dataclass
@@ -21,7 +22,9 @@ from urllib.parse import unquote
 import mistune
 import yaml
 
+from . import _markdown
 from .document import DocumentBuilder
+from .equations import EquationError
 from .panels import PANEL_VARIANTS
 
 ARCHETYPE_DEFAULTS = {
@@ -42,7 +45,8 @@ _TEXT_FIELDS = ("title", "subtitle", "category_label", "author", "date", "memo_t
                 "memo_subject", "running_header")
 
 _FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?\n)---\s*\n(.*)\Z", re.DOTALL)
-_DIRECTIVE_RE = re.compile(r"^<!--\s*(/)?([a-zA-Z_]+)\s*:?\s*(.*?)\s*-->\s*$")
+_DIRECTIVE_RE = re.compile(r"^<!--\s*(/)?([a-zA-Z_]+)(\s*:)?\s*((?:(?!-->).)*?)\s*-->\s*$", re.DOTALL)
+_DIRECTIVE_NAMES = frozenset({"body", "appendix", "panel", "landscape", "caption", "ref", "footnote", "comment"})
 _APPENDIX_ARGS_RE = re.compile(r'^([A-Za-z])\s+"([^"]*)"$')
 _KV_RE = re.compile(r"(\w+)=(\S+)")
 
@@ -98,13 +102,19 @@ def _parse_directive(raw_html: str) -> _Directive | None:
     m = _DIRECTIVE_RE.match(raw_html.strip())
     if not m:
         return None
-    closing, name, args = m.groups()
+    closing, name, colon, args = m.groups()
+    lowered = name.lower()
+    is_known = lowered in _DIRECTIVE_NAMES or bool(
+        difflib.get_close_matches(lowered, _DIRECTIVE_NAMES, n=1, cutoff=0.75)
+    )
+    if not (closing or colon or is_known):
+        return None
     return _Directive(closing=bool(closing), name=name, args=args)
 
 
 def _inline_parts(children: list[dict], *, bold=False, italic=False, link=None) -> list[dict]:
     """Walk inline tokens into DocumentBuilder.write_parts()'s run-spec shape. Every
-    text-bearing token is kept; an inline <!-- ref: ID --> becomes {"ref": ID}."""
+    text-bearing token is kept; inline directives become {"ref"}, {"footnote"}, {"comment"}."""
     parts: list[dict] = []
 
     def text(value: str, **extra) -> None:
@@ -116,7 +126,7 @@ def _inline_parts(children: list[dict], *, bold=False, italic=False, link=None) 
     for child in children:
         t = child["type"]
         if t == "text":
-            text(html.unescape(child["raw"]))
+            parts.extend(_markdown.split_inline_math(html.unescape(child["raw"]), bold=bold, italic=italic, link=link))
         elif t == "softbreak":
             text(" ")  # a hard-wrapped source line is still one paragraph
         elif t == "linebreak":
@@ -132,8 +142,12 @@ def _inline_parts(children: list[dict], *, bold=False, italic=False, link=None) 
         elif t == "inline_html":
             raw = child["raw"].strip()
             directive = _parse_directive(child["raw"])
-            if directive and directive.name == "ref" and not directive.closing:
-                parts.append({"ref": directive.args})
+            if directive and directive.name in ("ref", "footnote") and not directive.closing:
+                parts.append({directive.name: directive.args})
+            elif directive and directive.name == "comment" and not directive.closing:
+                parts.append(_markdown.parse_comment_args(directive.args))
+            elif directive:
+                raise ContentIRError(f"unrecognized or out-of-place inline directive: {raw[:60]!r}")
             elif re.match(r"^<br\s*/?>$", raw, re.IGNORECASE):
                 parts.append({"br": True})
             elif not raw.startswith("<!--"):
@@ -151,21 +165,19 @@ def _plain_text(children: list[dict]) -> str:
     """Text only, for places that cannot hold formatting (headings, alt text)."""
     out = []
     for part in _inline_parts(children):
-        if "ref" in part:
-            raise ContentIRError(f"a <!-- ref: {part['ref']} --> cannot go in a heading or alt text")
+        for key in ("ref", "equation", "footnote", "comment"):
+            if key in part:
+                raise ContentIRError(f"{key} cannot go in a heading or alt text")
         out.append(" " if part.get("br") else part["text"])
     return "".join(out)
 
 
 def _table_rows(table_token: dict) -> list[list[list[dict]]]:
-    rows = []
-    for section in table_token["children"]:
-        if section["type"] == "table_head":
-            rows.append([_inline_parts(cell["children"]) for cell in section["children"]])
-        elif section["type"] == "table_body":
-            for row in section["children"]:
-                rows.append([_inline_parts(cell["children"]) for cell in row["children"]])
-    return rows
+    return _markdown.table_rows(table_token, _inline_parts)
+
+
+def _list_items(list_token: dict) -> list[dict]:
+    return _markdown.list_items(list_token, _inline_parts, ContentIRError)
 
 
 def _list_items(list_token: dict, level: int = 0) -> list[dict]:
@@ -273,7 +285,11 @@ class _Walker:
                 if len(token["children"]) == 1 and token["children"][0]["type"] == "image":
                     i = self._consume_image(tokens, i)
                     continue
-                self.builder.add_rich_paragraph(_inline_parts(token["children"]))
+                display_latex = _markdown.extract_display_equation(token["children"])
+                if display_latex is not None:
+                    self.builder.add_equation(display_latex, display=True)
+                else:
+                    self.builder.add_rich_paragraph(_inline_parts(token["children"]))
                 i += 1
                 continue
 
@@ -487,6 +503,9 @@ def build_document_from_ir(text: str, *, base_dir: str | Path | None = None) -> 
     tokens = md(body)
 
     walker = _Walker(builder, metadata, base_dir=Path(base_dir) if base_dir else None)
-    walker.run(tokens)
+    try:
+        walker.run(tokens)
+    except EquationError as exc:
+        raise ContentIRError(str(exc)) from exc
 
     return builder

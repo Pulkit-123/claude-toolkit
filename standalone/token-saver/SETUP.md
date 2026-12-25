@@ -51,6 +51,19 @@ hook that runs on every message they type. Requirements: Claude Code 2.1.334 or 
 If a test fails or the version is too old, do not install. This folder must stay where it
 is afterwards. Tell them to restart the app.
 
-## 8. Finish
+## 8. Idle guard (optional)
+A hook that stops your first message once when a session of about 200k tokens or more has been idle for
+over an hour, so you can start a new session instead. Sending the same message again goes through. It runs
+locally on every message you send, uses no tokens, and writes only `~/.claude/usage-idle-guard.json`.
+Copy `tools/idle_guard.py` to `~/.claude/`, then add to `~/.claude/settings.json` (keep any existing hooks;
+use the full path, and `python` on Windows):
+
+    "hooks": { "UserPromptSubmit": [ { "hooks": [
+      { "type": "command", "command": "python3 \"/full/path/.claude/idle_guard.py\"", "timeout": 10 }
+    ] } ] }
+
+Tell them a `SessionStart` or other existing hook stays as it is. To undo, remove that entry and the file.
+
+## 9. Finish
 List what changed, where the backups are, and how to undo each item. Suggest running
 `python3 tools/usage_report.py --split <today>` after a week or two.

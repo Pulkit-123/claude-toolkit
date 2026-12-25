@@ -135,13 +135,19 @@ def _error_of(response: httpx.Response) -> tuple[int | None, str]:
         error = payload.get("error")
         if not error and payload.get("choices"):
             error = payload["choices"][0].get("error")
-    except (ValueError, AttributeError, IndexError):
+    except (ValueError, AttributeError, IndexError, TypeError, KeyError):
         error = None
     if response.status_code >= 400:
-        message = (error or {}).get("message") or response.text
-        return response.status_code, str(message)[:200]
+        message = error.get("message") if isinstance(error, dict) else error
+        return response.status_code, str(message or response.text)[:200]
     if error:
-        return error.get("code") or 502, str(error.get("message"))[:200]
+        if isinstance(error, dict):
+            raw_code = error.get("code")
+            code = int(raw_code) if str(raw_code).isdigit() else 502
+            message = error.get("message") or error
+        else:
+            code, message = 502, error
+        return code, str(message)[:200]
     return None, ""
 
 
@@ -163,6 +169,13 @@ def _check_account_wide(response: httpx.Response, code: int, message: str) -> No
         )
     if code == 403:
         raise RuntimeError(f"OpenRouter blocked the request (HTTP 403): {message}")
+
+
+def _extract_content(response: httpx.Response) -> str | None:
+    try:
+        return response.json()["choices"][0]["message"].get("content")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
 
 
 def generate(
@@ -212,7 +225,7 @@ def generate(
                 last_error = f"HTTP {code}: {message}"
                 continue
 
-            content = resp.json()["choices"][0]["message"].get("content")
+            content = _extract_content(resp)
             if not content:
                 last_error = f"{model_name} returned an empty answer"
                 continue

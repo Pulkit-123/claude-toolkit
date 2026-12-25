@@ -15,6 +15,23 @@ from dataclasses import dataclass, field
 from lxml import etree
 
 REQUIRED_PARTS = ("[Content_Types].xml", "_rels/.rels", "word/document.xml")
+_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+
+_SECT_ORDER = (
+    "headerReference", "footerReference", "footnotePr", "endnotePr", "type",
+    "pgSz", "pgMar", "paperSrc", "pgBorders", "lnNumType", "pgNumType",
+    "cols", "formProt", "vAlign", "noEndnote", "titlePg",
+    "textDirection", "bidi", "rtlGutter", "docGrid", "printerSettings", "sectPrChange",
+)
+_SECT_RANK = {name: i for i, name in enumerate(_SECT_ORDER)}
+_TRPR_ORDER = (
+    "cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore", "wAfter",
+    "cantSplit", "trHeight", "tblHeader", "tblCellSpacing", "jc", "hidden",
+    "ins", "del", "trPrChange",
+)
+_TRPR_RANK = {name: i for i, name in enumerate(_TRPR_ORDER)}
 
 
 @dataclass
@@ -47,7 +64,7 @@ def check_package_integrity(path: str) -> ValidationResult:
                 result.errors.append(f"missing required part: {required}")
 
         if "[Content_Types].xml" in names:
-            declared = _declared_content_type_paths(zf.read("[Content_Types].xml"), names)
+            declared = _declared_content_type_paths(zf.read("[Content_Types].xml"))
             for name in names:
                 if name.endswith("/"):
                     continue
@@ -78,7 +95,7 @@ def _ext_of(name: str) -> str:
     return name.rsplit(".", 1)[-1].lower() if "." in name else ""
 
 
-def _declared_content_type_paths(content_types_xml: bytes, all_names: set[str]) -> dict:
+def _declared_content_type_paths(content_types_xml: bytes) -> dict:
     try:
         ct = etree.fromstring(content_types_xml)
     except etree.XMLSyntaxError:
@@ -116,14 +133,114 @@ def check_roundtrip_open(path: str) -> ValidationResult:
     return result
 
 
+def _check_order(el: etree._Element, rank: dict[str, int], label: str, errors: list[str]) -> None:
+    prev = -1
+    for child in el:
+        name = etree.QName(child).localname
+        pos = rank.get(name)
+        if pos is None:
+            continue
+        if pos < prev:
+            errors.append(f"{label}: element '{name}' is out of OOXML schema order")
+            return
+        prev = pos
+
+
+def _check_omml(root: etree._Element, errors: list[str]) -> None:
+    for box in root.iter(f"{{{_M_NS}}}box"):
+        if box.find(f"{{{_M_NS}}}e") is None:
+            errors.append("m:box is missing required m:e child")
+    for frac in root.iter(f"{{{_M_NS}}}f"):
+        tags = [etree.QName(c).localname for c in frac if etree.QName(c).localname != "fPr"]
+        if tags != ["num", "den"]:
+            errors.append(f"m:f children out of schema order: {tags}")
+    for rad in root.iter(f"{{{_M_NS}}}rad"):
+        tags = [etree.QName(c).localname for c in rad if etree.QName(c).localname != "radPr"]
+        if tags != ["deg", "e"]:
+            errors.append(f"m:rad children out of schema order: {tags}")
+    for nary in root.iter(f"{{{_M_NS}}}nary"):
+        tags = [etree.QName(c).localname for c in nary if etree.QName(c).localname != "naryPr"]
+        if tags != ["sub", "sup", "e"]:
+            errors.append(f"m:nary children out of schema order: {tags}")
+
+
+def _check_part_rels(zf: zipfile.ZipFile, names: set[str], part: str, errors: list[str]) -> None:
+    rels_path = f"word/_rels/{posixpath.basename(part)}.rels"
+    valid_ids: set[str] = set()
+    if rels_path in names:
+        valid_ids = {r.get("Id") for r in etree.fromstring(zf.read(rels_path)) if r.get("Id")}
+    root = etree.fromstring(zf.read(part))
+    for el in root.iter():
+        for attr in ("id", "embed", "link"):
+            rid = el.get(f"{{{_R_NS}}}{attr}")
+            if rid is not None and rid not in valid_ids:
+                errors.append(f"{part}: dangling relationship reference {attr}={rid!r}")
+
+
+def _check_part_rels_and_ids(zf: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    for rels_name in (n for n in names if n.endswith(".rels")):
+        rels_xml = etree.fromstring(zf.read(rels_name))
+        ids = [rel.get("Id") for rel in rels_xml if rel.get("Id")]
+        if len(ids) != len(set(ids)):
+            errors.append(f"{rels_name}: duplicate relationship Id")
+    for part in (n for n in names if n.startswith("word/") and n.endswith(".xml")):
+        _check_part_rels(zf, names, part, errors)
+
+
+def _collect_part_ids(zf: zipfile.ZipFile, names: set[str], part: str, tag: str, errors: list[str]) -> set[str]:
+    if part not in names:
+        return set()
+    root = etree.fromstring(zf.read(part))
+    ids = [el.get(f"{{{_W_NS}}}id") for el in root.findall(f"{{{_W_NS}}}{tag}")]
+    if len(ids) != len(set(ids)):
+        errors.append(f"{part}: duplicate {tag} w:id")
+    return {i for i in ids if i is not None}
+
+
+def _check_doc_ids(zf: zipfile.ZipFile, names: set[str], doc_root: etree._Element, errors: list[str]) -> None:
+    fn_ids = _collect_part_ids(zf, names, "word/footnotes.xml", "footnote", errors)
+    for ref in doc_root.iter(f"{{{_W_NS}}}footnoteReference"):
+        if ref.get(f"{{{_W_NS}}}id") not in fn_ids:
+            errors.append(f"dangling footnoteReference id={ref.get(f'{{{_W_NS}}}id')!r}")
+    cm_ids = _collect_part_ids(zf, names, "word/comments.xml", "comment", errors)
+    for tag in ("commentReference", "commentRangeStart", "commentRangeEnd"):
+        for el in doc_root.iter(f"{{{_W_NS}}}{tag}"):
+            if el.get(f"{{{_W_NS}}}id") not in cm_ids:
+                errors.append(f"dangling {tag} id={el.get(f'{{{_W_NS}}}id')!r}")
+    starts = [el.get(f"{{{_W_NS}}}id") for el in doc_root.iter(f"{{{_W_NS}}}bookmarkStart")]
+    ends = {el.get(f"{{{_W_NS}}}id") for el in doc_root.iter(f"{{{_W_NS}}}bookmarkEnd")}
+    if len(starts) != len(set(starts)):
+        errors.append("word/document.xml: duplicate bookmarkStart w:id")
+    for bm_id in starts:
+        if bm_id not in ends:
+            errors.append(f"word/document.xml: bookmarkStart id={bm_id!r} missing bookmarkEnd")
+
+
+def check_word_xml_validity(path: str) -> ValidationResult:
+    result = ValidationResult()
+    with zipfile.ZipFile(path) as zf:
+        names = set(zf.namelist())
+        if "word/document.xml" not in names:
+            return result
+        _check_part_rels_and_ids(zf, names, result.errors)
+        doc_root = etree.fromstring(zf.read("word/document.xml"))
+        for sect_pr in doc_root.iter(f"{{{_W_NS}}}sectPr"):
+            _check_order(sect_pr, _SECT_RANK, "w:sectPr", result.errors)
+        for tr_pr in doc_root.iter(f"{{{_W_NS}}}trPr"):
+            _check_order(tr_pr, _TRPR_RANK, "w:trPr", result.errors)
+        _check_omml(doc_root, result.errors)
+        _check_doc_ids(zf, names, doc_root, result.errors)
+    return result
+
+
 def validate_docx(path: str) -> ValidationResult:
     combined = ValidationResult()
-    for check in (check_package_integrity, check_xml_wellformed, check_roundtrip_open):
+    for check in (check_package_integrity, check_xml_wellformed, check_roundtrip_open, check_word_xml_validity):
         r = check(path)
         combined.errors.extend(r.errors)
         combined.warnings.extend(r.warnings)
-        if check is check_package_integrity and not r.ok:
-            # a broken package makes the remaining checks meaningless/unsafe to run
+        if check in (check_package_integrity, check_xml_wellformed) and not r.ok:
+            # a broken package or malformed XML makes the remaining checks meaningless/unsafe to run
             break
     return combined
 

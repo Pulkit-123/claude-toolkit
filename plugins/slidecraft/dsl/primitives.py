@@ -25,6 +25,8 @@ computed height in the same visual row) — but auto is the default, not the exc
 
 from __future__ import annotations
 
+import inspect
+
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
@@ -32,6 +34,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
+from . import core
 from .core import (
     DEFAULT_DENSITY, GRID_COLS, HEADING_LINE_HEIGHT_FACTOR, SPACE_1_IN, SPACE_2_IN, SPACE_3_IN,
     SPACE_4_IN, SPACE_6_IN, SlideBuilder, _strip_style, col_x, density_factors,
@@ -329,6 +332,7 @@ def add_footer_banner(sb: SlideBuilder, top_in: float, height_in: float, label: 
     sb.add_rect(1, GRID_COLS, top_in, height_in, fill=sb.theme.heading_navy, line=None, tag="footer_banner")
     sb.add_textbox(1, GRID_COLS, top_in, height_in, f"{label.upper()}:  {text}", size_pt=11,
                    color=sb.theme.background, bold=False, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.LEFT, tag="footer_banner_text")
+    return height_in
 
 
 def _matrix_2x2_geometry(sb: SlideBuilder, quadrants: list[dict], density: str, height_in: float | None):
@@ -389,50 +393,125 @@ def add_matrix_2x2(sb: SlideBuilder, top_in: float, quadrants: list[dict], heigh
     return row1_h + row_gap + row2_h
 
 
-def estimate_table_height(rows: list[list[str]], density: str = DEFAULT_DENSITY) -> float:
+def _table_col_widths_in(total_w: float, n_cols: int, col_widths: list[float] | None) -> list[float]:
+    if col_widths is None:
+        return [total_w / max(1, n_cols)] * max(1, n_cols)
+    if len(col_widths) != n_cols:
+        raise ValueError(f"col_widths length ({len(col_widths)}) must match column count ({n_cols})")
+    if any(w <= 0 for w in col_widths):
+        raise ValueError("col_widths must all be positive")
+    total = sum(col_widths)
+    return [total_w * (w / total) for w in col_widths]
+
+
+def _table_row_heights_in(headers: list[str] | None, rows: list[list[str]], col_w_in: list[float],
+                          header_pt: float, body_pt: float) -> list[float]:
+    min_row_h = 0.34 * (body_pt / 10.0)
+    heights: list[float] = []
+    all_rows = ([(headers, header_pt)] if headers is not None else []) + [(r, body_pt) for r in rows]
+    for row, pt in all_rows:
+        cell_est = [
+            estimate_text_block_height_in(str(val), pt, max(0.01, cw - 0.15)) + 0.10
+            for val, cw in zip(row, col_w_in)
+        ]
+        heights.append(max([min_row_h, *cell_est]))
+    if headers is None:
+        heights.insert(0, min_row_h)
+    return heights
+
+
+def _distribute_emu(items, attr: str, total_in: float, weights: list[float]) -> None:
+    total_emu = Inches(total_in)
+    total_w = sum(weights)
+    assigned = 0
+    last = len(weights) - 1
+    for i, w in enumerate(weights):
+        emu = (total_emu - assigned) if i == last else round(total_emu * (w / total_w))
+        setattr(items[i], attr, emu)
+        assigned += emu
+
+
+def _table_font_sizes(f: dict, font_size_pt: float | None) -> tuple[float, float]:
+    if font_size_pt is not None and font_size_pt <= 0:
+        raise ValueError("font_size_pt must be positive")
+    body_pt = (font_size_pt if font_size_pt is not None else 10.0) * f["font"]
+    header_pt = (font_size_pt * 1.05 if font_size_pt is not None else 10.5) * f["font"]
+    return header_pt, body_pt
+
+
+def _style_table_cell(cell, text: str, fill_rgb, font_pt: float, text_rgb, font_name: str, bold: bool = False) -> None:
+    cell.text = text
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = fill_rgb
+    for p in cell.text_frame.paragraphs:
+        for r in p.runs:
+            r.font.bold = bold
+            r.font.size = Pt(font_pt)
+            r.font.color.rgb = text_rgb
+            r.font.name = font_name
+
+
+def _populate_table_cells(table, sb: SlideBuilder, headers: list[str], rows: list[list[str]],
+                          header_pt: float, body_pt: float) -> None:
+    alt_bg = sb.theme.neutral[3] if len(sb.theme.neutral) > 3 else sb.theme.background
+    for j, h in enumerate(headers):
+        _style_table_cell(table.cell(0, j), h, sb.theme.heading_navy, header_pt, sb.theme.background, sb.theme.font_body, bold=True)
+    for i, row in enumerate(rows, start=1):
+        fill = sb.theme.background if i % 2 else alt_bg
+        for j, val in enumerate(row):
+            _style_table_cell(table.cell(i, j), str(val), fill, body_pt, sb.theme.text_primary, sb.theme.font_body)
+
+
+def estimate_table_height(
+    rows: list[list[str]],
+    density: str = DEFAULT_DENSITY,
+    *,
+    headers: list[str] | None = None,
+    col_start: int = 1,
+    col_span: int = GRID_COLS,
+    col_widths: list[float] | None = None,
+    font_size_pt: float | None = None,
+) -> float:
     f = density_factors(density)
-    n_rows = len(rows) + 1
-    return n_rows * 0.34 * f["font"]
+    header_pt, body_pt = _table_font_sizes(f, font_size_pt)
+    if col_widths is None and font_size_pt is None:
+        return (len(rows) + 1) * 0.34 * f["font"]
+    _, total_w = col_x(col_start, col_span)
+    n_cols = len(headers) if headers is not None else (len(col_widths) if col_widths is not None else (len(rows[0]) if rows else 1))
+    col_w_in = _table_col_widths_in(total_w, n_cols, col_widths)
+    return sum(_table_row_heights_in(headers, rows, col_w_in, header_pt, body_pt))
 
 
 def add_table(sb: SlideBuilder, top_in: float, headers: list[str], rows: list[list[str]], height_in: float | None = None,
-              col_start: int = 1, col_span: int = GRID_COLS, density: str = DEFAULT_DENSITY):
+              col_start: int = 1, col_span: int = GRID_COLS, density: str = DEFAULT_DENSITY,
+              col_widths: list[float] | None = None, font_size_pt: float | None = None):
     """Row height defaults to a fixed, content-appropriate slot for single-line cells
     (~0.34in at the table's 10-10.5pt font) rather than an arbitrary total height divided
     evenly — a caller-guessed total was the same "stamped, not adapted" bug as the card
     primitives had. Pass `height_in` to override when cells are known to need more than one
     line. `col_start`/`col_span` let this sit in a partial-width column (e.g. paired
-    underneath one card in a two-column layout) instead of always spanning the full row —
-    added 2026-09-04 after a full-width table (and a full-width stat callout) were used to
-    fill vertical space the checker flagged, when the actual fix was a narrower element
-    scoped to the specific claim it supports, not a wider one filling the row regardless of
-    what it's evidence for. See references/design-principles.md on structure."""
+    underneath one card in a two-column layout) instead of always spanning the full row.
+    Optional `col_widths` gives relative column weights (always normalized to sum exactly
+    to the table's width); optional `font_size_pt` overrides the body font size (header
+    scales by 1.05x). Both feed into the auto height estimate when provided.
+    See references/design-principles.md on structure."""
     f = density_factors(density)
+    header_pt, body_pt = _table_font_sizes(f, font_size_pt)
     left, width = col_x(col_start, col_span)
-    n_rows = len(rows) + 1
-    if height_in is None:
-        height_in = estimate_table_height(rows, density)
-    header_pt = 10.5 * f["font"]
-    body_pt = 10 * f["font"]
-    gfx = sb.slide.shapes.add_table(n_rows, len(headers), Inches(left), Inches(top_in), Inches(width), Inches(height_in))
-    table = gfx.table
-    for j, h in enumerate(headers):
-        cell = table.cell(0, j)
-        cell.text = h
-        cell.fill.solid(); cell.fill.fore_color.rgb = sb.theme.heading_navy
-        for p in cell.text_frame.paragraphs:
-            for r in p.runs:
-                r.font.bold = True; r.font.size = Pt(header_pt); r.font.color.rgb = sb.theme.background
-                r.font.name = sb.theme.font_body
-    for i, row in enumerate(rows, start=1):
-        for j, val in enumerate(row):
-            cell = table.cell(i, j)
-            cell.text = str(val)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = sb.theme.background if i % 2 else (sb.theme.neutral[3] if len(sb.theme.neutral) > 3 else sb.theme.background)
-            for p in cell.text_frame.paragraphs:
-                for r in p.runs:
-                    r.font.size = Pt(body_pt); r.font.color.rgb = sb.theme.text_primary; r.font.name = sb.theme.font_body
+    row_heights: list[float] | None = None
+    if col_widths is not None or font_size_pt is not None:
+        col_w_in = _table_col_widths_in(width, len(headers), col_widths)
+        row_heights = _table_row_heights_in(headers, rows, col_w_in, header_pt, body_pt)
+        if height_in is None:
+            height_in = sum(row_heights)
+    elif height_in is None:
+        height_in = (len(rows) + 1) * 0.34 * f["font"]
+    gfx = sb.slide.shapes.add_table(len(rows) + 1, len(headers), Inches(left), Inches(top_in), Inches(width), Inches(height_in))
+    if col_widths is not None:
+        _distribute_emu(gfx.table.columns, "width", width, col_widths)
+    if row_heights is not None:
+        _distribute_emu(gfx.table.rows, "height", height_in, row_heights)
+    _populate_table_cells(gfx.table, sb, headers, rows, header_pt, body_pt)
     gfx.name = f"table::{len(sb._elements)}"
     sb._elements.append({"tag": "table", "left": left, "top": top_in, "width": width, "height": height_in})
     return height_in
@@ -844,3 +923,62 @@ def add_phase_plan(sb: SlideBuilder, top_in: float, phases: list[dict], height_i
         body_height = height_in - (body_top - top_in) - pad
         _render_body(sb, phase.get("body"), inset_left, inner_w, body_top, body_height, body_pt, sb.theme.text_primary, "phase_body")
     return height_in
+
+
+class VStack:
+    """Vertical stack cursor: places each child at previous bottom + gap, starting at
+    core.BODY_TOP_IN and raising ValueError if a child passes core.BODY_BOTTOM_IN.
+    Reads core.BODY_TOP_IN / core.BODY_BOTTOM_IN at init time so template geometry
+    (set_geometry) is respected. Works with any primitive that takes top_in and returns
+    height_in, either via stack.add(fn, *args, **kwargs) or stack.place(height_in)."""
+
+    def __init__(
+        self,
+        sb: SlideBuilder,
+        gap_in: float = SPACE_4_IN,
+        top_in: float | None = None,
+        bottom_in: float | None = None,
+    ):
+        self.sb = sb
+        self.gap_in = gap_in
+        self.top = core.BODY_TOP_IN if top_in is None else top_in
+        self.bottom = core.BODY_BOTTOM_IN if bottom_in is None else bottom_in
+
+    @property
+    def remaining(self) -> float:
+        return self.bottom - self.top
+
+    def place(self, height_in: float, gap_in: float | None = None) -> float:
+        """Record a placed element of `height_in`, checking body-bottom overflow and advancing `top`."""
+        new_bottom = self.top + height_in
+        if new_bottom > self.bottom + 1e-6:
+            raise ValueError(
+                f"Vertical stack overflow: element bottom {new_bottom:.2f}in "
+                f"exceeds body bottom {self.bottom:.2f}in"
+            )
+        self.top = new_bottom + (self.gap_in if gap_in is None else gap_in)
+        return height_in
+
+    def add(self, fn, *args, gap_in: float | None = None, **kwargs) -> float:
+        """Call primitive `fn` at current `top` (injecting `top_in`) and advance the stack."""
+        sig_params = inspect.signature(fn).parameters
+        top_param = sig_params.get("top_in")
+        n_shapes = len(self.sb.slide.shapes)
+        n_elements = len(self.sb._elements)
+        try:
+            if (
+                top_param is not None
+                and top_param.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                and args
+            ):
+                idx = list(sig_params).index("top_in") - 1
+                if 0 <= idx <= len(args) and "top_in" not in kwargs:
+                    args = args[:idx] + (self.top,) + args[idx:]
+                    return self.place(fn(self.sb, *args, **kwargs), gap_in=gap_in)
+            return self.place(fn(self.sb, *args, top_in=self.top, **kwargs), gap_in=gap_in)
+        except Exception:
+            sp_tree = self.sb.slide.shapes._spTree
+            for shape in list(self.sb.slide.shapes)[n_shapes:]:
+                sp_tree.remove(shape._element)
+            del self.sb._elements[n_elements:]
+            raise

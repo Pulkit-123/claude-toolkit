@@ -28,10 +28,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import yaml  # noqa: E402
+import yaml  # noqa: E402 - import follows the sys.path setup
 
-from dsl.theme import MY_THEMES_PATH, Theme, list_themes, validate_theme_spec  # noqa: E402
-from dsl.theme_derive import (  # noqa: E402
+from dsl.theme import MY_THEMES_PATH, Theme, list_themes, validate_theme_spec  # noqa: E402 - import follows the sys.path setup
+from dsl.theme_derive import (  # noqa: E402 - import follows the sys.path setup
     colors_from_image, contrast, spec_to_yaml, theme_from_colors, theme_from_pptx,
 )
 
@@ -73,7 +73,7 @@ def preview(name: str, spec: dict) -> int:
     """Build a sample deck with the new theme and run the geometry check. Returns its exit code."""
     sys.path.insert(0, str(ROOT / "demo"))
     sys.path.insert(0, str(ROOT / "qa"))
-    import build_demo  # noqa: WPS433
+    import build_demo  # noqa: WPS433 - deliberate here
     import subprocess
     theme = Theme(id=name, display_name=spec["display_name"], source=spec["source"],
                   colors=spec["colors"], fonts=spec["fonts"], logo=None, notes="")
@@ -125,7 +125,7 @@ def main() -> None:
         sys.exit("generated theme is invalid: " + "; ".join(problems))
     # Prove it loads through the real loader path, not just the validator
     Theme(id=args.name, display_name=spec["display_name"], source=spec["source"], colors=spec["colors"],
-          fonts=spec["fonts"]).categorical  # noqa: B018
+          fonts=spec["fonts"]).categorical  # noqa: B018 - deliberate here
 
     entry = spec_to_yaml(args.name, spec)
     # Round-trip: the text we print/write must parse back to the same colours

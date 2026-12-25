@@ -2,7 +2,6 @@ from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.oxml.ns import qn
 from docx.shared import Inches
-
 from dsl import sections
 
 

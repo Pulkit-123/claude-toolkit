@@ -14,7 +14,9 @@ Or download or clone the repo, open the folder in Claude Code and say: "Read CLA
 
 ## What is in it
 
-![The 15 tools in five groups](docs/assets/repo/repo-tool-map.png)
+![An earlier map of the toolkit; newer tools are only in the tables below](docs/assets/repo/repo-tool-map.png)
+
+The map is from before flowcraft and the newest tools; the tables below are the full list.
 
 ![How the toolkit fits together](docs/assets/repo/repo-how-it-fits-together.png)
 
@@ -41,7 +43,11 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 
 | Tool | What it does | macOS | Windows | You need |
 |---|---|---|---|---|
-| [flowcraft](plugins/flowcraft) | Skills for user flow, consistency and screen design | New, lightly tested | Not tested | Claude Code; Python for one skill's scripts |
+| [flowcraft](plugins/flowcraft) | Skills for user flow, consistency and screen design (shape, user-flow, design-contract) | New, lightly tested | Not tested | Claude Code; Python for one skill's scripts |
+| [planviz](standalone/planviz) | One view-only page that shows a big project's plan, progress and open decisions | Works | Fixed, not tested | Python 3.10+ |
+| [stresskit](standalone/stresskit) | Tries to break your web app and prints a short report | Works on its example | Not tested | Node.js 20+, Playwright |
+| [Bug Button](standalone/bugbutton) | A report-a-bug button for web, Android and Python apps | Unit tests pass | Not tested | Python or Node; Cloudflare and GitHub only for upload |
+| [gamefeel](standalone/gamefeel) | Sound, haptics and music module for Android games | Not heard on a phone | Not tested | Android SDK, Gradle |
 
 ### Writing and research
 
@@ -66,8 +72,9 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 
 | Tool | What it does | macOS | Windows | You need |
 |---|---|---|---|---|
-| [Token saver](standalone/token-saver) | Cuts Claude Code token use without lowering quality | Works | Fixed, not tested | Python |
+| [Token saver](standalone/token-saver) | Cuts Claude Code token use without lowering quality; includes a usage report and an idle guard | Works | Fixed, not tested | Python |
 | [Add-on switcher](standalone/addon-switcher) | Switches plugins on and off per project | Works | Fixed, not tested | Python, `claude` command |
+| [agy-link](standalone/agy-link) | Hands coding tasks to Google Antigravity, tests and reviews the result | Works | Not tested | Python 3.11+, `agy`, a Google account |
 
 ### Integrations
 
@@ -78,14 +85,24 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 
 **Built on other people's tools:** ruff, vulture, complexipy, import-linter, Copier, python-docx, python-pptx and more. [THIRD-PARTY.md](THIRD-PARTY.md) lists each one with why it is wired in, how, and how to install it.
 
+## Worth installing alongside (other people's tools)
+
+Not copied here: install them from their authors.
+
+| Tool | What it does | Licence | You need |
+|---|---|---|---|
+| [agent-librarian](https://github.com/gesposito/agent-librarian) | Keeps an agent's memory notes and tool list tidy, with undo | MIT | Bun |
+| [OpenDataLoader PDF](https://github.com/opendataloader-project/opendataloader-pdf) | Turns PDFs into Markdown, JSON or HTML on your computer | Apache-2.0 | Java 11+, Python |
+
 ## What is in this repository
 
 ```
 plugins/      Claude Code plugins, installed with /plugin
               doccraft  flowcraft  gemini-second-opinion  researchcraft  slidecraft  writecraft
 standalone/   Plain folders of files, no install step
-              addon-switcher  buildkit  chat-export  cleancheck  course-notebook
-              instinct-link  lms-sync  modular-python-starter  reuse-map  token-saver
+              addon-switcher  agy-link  bugbutton  buildkit  chat-export  cleancheck
+              course-notebook  gamefeel  instinct-link  lms-sync  modular-python-starter
+              planviz  reuse-map  stresskit  token-saver
 docs/         The project web page and the images used in the READMEs (docs/assets)
 zips/         One zip per tool, for download without git
 scripts/      Maintainer checks (check_repo.py) and zip builder (make_zips.py)

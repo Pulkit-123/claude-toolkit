@@ -21,11 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from dsl.core import SPACE_4_IN, SlideCraftDeck, SlideMeta  # noqa: E402
-from dsl.primitives import (  # noqa: E402
+from dsl.core import SPACE_4_IN, SlideCraftDeck, SlideMeta  # noqa: E402 - import follows the sys.path setup
+from dsl.primitives import (  # noqa: E402 - import follows the sys.path setup
     add_callout_box, add_chart, add_comparison_cards, add_stat_callout, add_table,
 )
-from dsl.theme import list_themes, load_theme  # noqa: E402
+from dsl.theme import list_themes, load_theme  # noqa: E402 - import follows the sys.path setup
 
 
 def add_sample_slide(deck: SlideCraftDeck, theme_id: str) -> None:

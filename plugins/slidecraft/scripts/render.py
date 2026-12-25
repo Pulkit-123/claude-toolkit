@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _render_common import convert_to_pdf, font_report, pdf_to_pngs, require_tools  # noqa: E402
+from _render_common import convert_to_pdf, font_report, pdf_to_pngs, require_tools  # noqa: E402 - import follows the sys.path setup
 
 
 def main() -> None:

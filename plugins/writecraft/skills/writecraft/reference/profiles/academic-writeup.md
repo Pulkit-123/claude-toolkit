@@ -15,6 +15,13 @@ Graded coursework: case analyses, valuation writeups, strategy assignments. Narr
 - **Link course concepts without naming the class** (no "as discussed in class", lecture numbers or class examples).
 - **Plain language.** Case detail, exhibits and models go in a rich appendix; the body carries the argument, the viewpoint comes at the end.
 
+## Group paper that goes with a presentation (2026-12-08)
+- **Paper and slides have different tones.** The playful framing that suits slides was rejected for the paper: formal title and headings.
+- **Follow the assignment's suggested structure** for the sections; course terms can be sub-headings.
+- **Link course concepts without naming the class** (no "as discussed in class", lecture numbers or class examples).
+- **Plain language**, explaining concepts the way the professor's slides do. Case detail, exhibits and models go in a rich appendix; the body carries the argument, the viewpoint comes at the end.
+- Maths and homework answers: short, step by step with equations, as a student would write them by hand.
+
 ## The standing honor-code meta-rule (belongs here, applies everywhere)
 
 Before helping with any graded assignment, get the *live* rule for that specific piece of work — don't decide from a printed syllabus table what kind of help is allowed.

@@ -1,6 +1,5 @@
 import pytest
 from docx import Document
-
 from dsl import panels
 
 

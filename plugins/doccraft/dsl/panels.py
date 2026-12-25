@@ -7,7 +7,6 @@ No shading or color: hierarchy comes from the bold header label only.
 
 from __future__ import annotations
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.table import Table
 
 from . import tables as _tables

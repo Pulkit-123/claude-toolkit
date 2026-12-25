@@ -2,7 +2,6 @@ import pytest
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Inches
-
 from dsl import tables
 
 

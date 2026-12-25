@@ -12,14 +12,28 @@ from docx.oxml.ns import qn
 from docx.shared import Emu
 from docx.table import Table, _Row
 
+_AFTER_CANT_SPLIT = frozenset({
+    qn("w:trHeight"), qn("w:tblHeader"), qn("w:tblCellSpacing"),
+    qn("w:jc"), qn("w:hidden"), qn("w:ins"), qn("w:del"), qn("w:trPrChange"),
+})
+_AFTER_TBL_HEADER = frozenset({
+    qn("w:tblCellSpacing"), qn("w:jc"), qn("w:hidden"), qn("w:ins"), qn("w:del"), qn("w:trPrChange"),
+})
+
+
+def _get_or_insert_tr_flag(tr, tag: str, after_tags: frozenset[str]) -> OxmlElement:
+    tr_pr = tr.get_or_add_trPr()
+    existing = tr_pr.find(qn(tag))
+    if existing is None:
+        existing = OxmlElement(tag)
+        idx = next((i for i, c in enumerate(tr_pr) if c.tag in after_tags), len(tr_pr))
+        tr_pr.insert(idx, existing)
+    existing.set(qn("w:val"), "true")
+    return existing
+
 
 def repeat_header_row(row: _Row) -> None:
-    tr_pr = row._tr.get_or_add_trPr()
-    existing = tr_pr.find(qn("w:tblHeader"))
-    if existing is None:
-        existing = OxmlElement("w:tblHeader")
-        tr_pr.append(existing)
-    existing.set(qn("w:val"), "true")
+    _get_or_insert_tr_flag(row._tr, "w:tblHeader", _AFTER_TBL_HEADER)
 
 
 def set_column_widths(table: Table, widths_emu: list[int]) -> None:
@@ -41,14 +55,13 @@ def enable_repeat_header(table: Table, header_rows: int = 1) -> None:
         repeat_header_row(row)
 
 
+def prevent_tr_split(tr) -> None:
+    _get_or_insert_tr_flag(tr, "w:cantSplit", _AFTER_CANT_SPLIT)
+
+
 def prevent_row_split(row: _Row) -> None:
     """Set w:cantSplit so this row is never broken across a page boundary mid-row --
     used for panels.py's callout boxes (built as small 2-row tables), where a row
     splitting awkwardly across a page would look broken in a way a real data table's
     row-per-page-split usually doesn't."""
-    tr_pr = row._tr.get_or_add_trPr()
-    existing = tr_pr.find(qn("w:cantSplit"))
-    if existing is None:
-        existing = OxmlElement("w:cantSplit")
-        tr_pr.append(existing)
-    existing.set(qn("w:val"), "true")
+    prevent_tr_split(row._tr)

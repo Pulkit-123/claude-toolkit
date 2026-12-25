@@ -2,11 +2,11 @@
 what the PDF actually contains (page count, embedded fonts, unbuilt fields).
 
 Two PDF paths:
-  1. macOS only: drive Microsoft Word itself via osascript. Most accurate (Word IS the
-     target consumer) but best-effort. Skipped on Windows/Linux, when Word is already
-     open (so a failed run can never close your work), when the files sit in a temp
-     folder (Word's sandbox asks "Grant File Access" there and hangs), or when
-     DOCCRAFT_NO_WORD=1.
+  1. macOS (osascript) & Windows (PowerShell Word COM, untested on macOS): drive
+     Microsoft Word itself. Most accurate (Word IS the target consumer) but best-effort.
+     Skipped on Linux, when Word is not installed, when Word is already open (so a
+     failed run can never close your work), when the files sit in a temp folder (Word's
+     sandbox asks "Grant File Access" there and hangs), or when DOCCRAFT_NO_WORD=1.
   2. Everywhere: headless LibreOffice with a throwaway profile, timeout-wrapped. It does
      NOT build a table of contents -- use its PDF to check layout, not the TOC.
 
@@ -28,6 +28,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent.parent / "scripts"
 WORD_REFRESH_SCRIPT = SCRIPT_DIR / "refresh_and_export.applescript"
+WORD_REFRESH_PS1 = SCRIPT_DIR / "refresh_and_export.ps1"
 WORD_APP = Path("/Applications/Microsoft Word.app")
 
 WORD_TIMEOUT_SECONDS = 45
@@ -94,14 +95,47 @@ def _pymupdf():
     return None
 
 
-# -- Microsoft Word (macOS only) -----------------------------------------------------
+# -- Microsoft Word (macOS osascript / Windows COM) ---------------------------------
+
+def _find_windows_word() -> str | None:
+    if os.name == "nt":
+        found = shutil.which("winword")
+        if found:
+            return found
+    for var, default in (("ProgramFiles", r"C:\Program Files"), ("ProgramFiles(x86)", r"C:\Program Files (x86)")):
+        root = Path(os.environ.get(var) or default)
+        for sub in ("Microsoft Office/root/Office16/WINWORD.EXE", "Microsoft Office/Office16/WINWORD.EXE"):
+            candidate = root / sub
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
+def _find_powershell() -> str | None:
+    if os.name == "nt":
+        found = shutil.which("powershell")
+        if found:
+            return found
+    sys_root = Path(os.environ.get("SystemRoot") or r"C:\Windows")
+    candidate = sys_root / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    return str(candidate) if candidate.is_file() else None
+
 
 def _word_is_running() -> bool:
+    if sys.platform == "win32":
+        res = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq WINWORD.EXE"],
+            capture_output=True, text=True, errors="replace", check=False,
+        )
+        return "WINWORD.EXE" in res.stdout.upper()
     return subprocess.run(["pgrep", "-x", "Microsoft Word"], capture_output=True).returncode == 0
 
 
 def _kill_word() -> None:
     """Only ever called for a Word instance this module itself started."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/IM", "WINWORD.EXE"], capture_output=True, check=False)
+        return
     subprocess.run(["pkill", "-9", "-x", "Microsoft Word"], capture_output=True)
 
 
@@ -110,9 +144,17 @@ def _in_temp_folder(path: Path) -> bool:
     return any(str(path).startswith(root.rstrip("/") + "/") for root in roots)
 
 
+def _word_available() -> bool:
+    if sys.platform == "darwin":
+        return WORD_APP.exists()
+    if sys.platform == "win32":
+        return bool(_find_powershell() and _find_windows_word())
+    return False
+
+
 def _word_skip_reason(docx_path: Path, pdf_path: Path) -> tuple[bool, str | None]:
     """(skip?, note for the user). Silent where Word automation simply does not apply."""
-    if sys.platform != "darwin" or not WORD_APP.exists() or os.environ.get("DOCCRAFT_NO_WORD"):
+    if os.environ.get("DOCCRAFT_NO_WORD") or not _word_available():
         return True, None
     if _in_temp_folder(docx_path) or _in_temp_folder(pdf_path):
         return True, "Word skipped: files are in a temporary folder, where Word asks for file access and hangs."
@@ -121,10 +163,18 @@ def _word_skip_reason(docx_path: Path, pdf_path: Path) -> tuple[bool, str | None
     return False, None
 
 
+def _word_command(docx_path: Path, pdf_path: Path) -> list[str]:
+    if sys.platform == "win32":
+        ps = _find_powershell() or "powershell"
+        return [ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WORD_REFRESH_PS1),
+                str(docx_path), str(pdf_path)]
+    return ["osascript", str(WORD_REFRESH_SCRIPT), str(docx_path), str(pdf_path)]
+
+
 def _try_word_render(docx_path: Path, pdf_path: Path) -> RenderResult:
     try:
         subprocess.run(
-            ["osascript", str(WORD_REFRESH_SCRIPT), str(docx_path), str(pdf_path)],
+            _word_command(docx_path, pdf_path),
             timeout=WORD_TIMEOUT_SECONDS,
             capture_output=True,
             text=True,

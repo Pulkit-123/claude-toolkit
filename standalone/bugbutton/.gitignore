@@ -1,0 +1,11 @@
+.complexipy_cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+.gradle/
+build/
+android/.gradle/
+android/build/
+android/bugbutton/build/
+local.properties
+.DS_Store

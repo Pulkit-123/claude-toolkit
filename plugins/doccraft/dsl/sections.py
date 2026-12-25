@@ -14,6 +14,12 @@ from docx.oxml.ns import qn
 from docx.section import Section
 from docx.shared import Length
 
+_AFTER_PG_NUM_TYPE = frozenset({
+    qn("w:cols"), qn("w:formProt"), qn("w:vAlign"), qn("w:noEndnote"),
+    qn("w:titlePg"), qn("w:textDirection"), qn("w:bidi"), qn("w:rtlGutter"),
+    qn("w:docGrid"), qn("w:printerSettings"), qn("w:sectPrChange"),
+})
+
 
 def set_page_number_format(section: Section, fmt: str = "decimal", start: int | None = None) -> None:
     """fmt: 'decimal' | 'lowerRoman' | 'upperRoman' | 'lowerLetter' | 'upperLetter'.
@@ -25,7 +31,8 @@ def set_page_number_format(section: Section, fmt: str = "decimal", start: int | 
     pg_num_type = sect_pr.find(qn("w:pgNumType"))
     if pg_num_type is None:
         pg_num_type = OxmlElement("w:pgNumType")
-        sect_pr.append(pg_num_type)
+        idx = next((i for i, c in enumerate(sect_pr) if c.tag in _AFTER_PG_NUM_TYPE), len(sect_pr))
+        sect_pr.insert(idx, pg_num_type)
     pg_num_type.set(qn("w:fmt"), fmt)
     if start is not None:
         pg_num_type.set(qn("w:start"), str(start))

@@ -4,6 +4,7 @@
   link.py setup <handle>      save Instinct's number or Apple ID
   link.py watch [--after ID]  print new messages from that chat, one JSON line each
   link.py send "text"         send to that chat, labelled as from Claude
+  link.py sendfile PATH       send one file, any type, to that chat
 
 The watcher is off unless a session starts it. Only one can run at a time, it
 starts from "now" (no history), and it stops itself after 30 minutes.
@@ -12,6 +13,7 @@ starts from "now" (no history), and it stops itself after 30 minutes.
 import fcntl
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -127,19 +129,56 @@ def watch(after=None, once=False):
         print("watcher off, last id %d" % after, flush=True)
 
 
-def send(message, dry_run=False):
+FILE_SCRIPT = """
+on run argv
+  tell application "Messages"
+    set svc to 1st account whose service type = iMessage
+    send (POSIX file (item 2 of argv) as alias) to participant (item 1 of argv) of svc
+  end tell
+end run
+"""
+
+
+def recent_sends():
+    """The saved handle and this hour's send times; stops when the limit is reached."""
     state = load()
     handle = state.get("handle") or sys.exit("ERROR: run setup first")
     now = time.time()
     recent = [t for t in state.get("sent", []) if now - t < 3600]
     if len(recent) >= MAX_SENDS_PER_HOUR:
         sys.exit("ERROR: hourly send limit reached (%d)" % MAX_SENDS_PER_HOUR)
-    if not dry_run:
-        subprocess.run(["osascript", "-e", SEND_SCRIPT, handle, LABEL + message], check=True, timeout=60)
+    return handle, recent, now
+
+
+def count_send(recent, now):
     state = load()
     state["sent"] = recent + [now]
     save(state)
+
+
+def send(message, dry_run=False):
+    handle, recent, now = recent_sends()
+    if not dry_run:
+        subprocess.run(["osascript", "-e", SEND_SCRIPT, handle, LABEL + message], check=True, timeout=60)
+    count_send(recent, now)
     print("dry run" if dry_run else "sent")
+
+
+def send_file(path, dry_run=False):
+    """One file to the saved chat only; counts towards the same hourly limit as text."""
+    path = os.path.abspath(path)
+    if not os.path.isfile(path):
+        sys.exit("ERROR: give an existing file")
+    handle, recent, now = recent_sends()
+    if not dry_run:
+        # Messages cannot read hidden folders such as ~/.claude, so send a copy from Pictures.
+        outbox = os.path.expanduser("~/Pictures/instinct-link-outbox")
+        os.makedirs(outbox, exist_ok=True)
+        staged = os.path.join(outbox, "%d_%s" % (now, os.path.basename(path)))
+        shutil.copyfile(path, staged)
+        subprocess.run(["osascript", "-e", FILE_SCRIPT, handle, staged], check=True, timeout=60)
+    count_send(recent, now)
+    print("dry run" if dry_run else "sent file")
 
 
 def main(argv):
@@ -155,6 +194,8 @@ def main(argv):
         watch(after=int(argv[2]))
     elif len(argv) == 2 and argv[0] == "send":
         send(argv[1])
+    elif len(argv) == 2 and argv[0] == "sendfile":
+        send_file(argv[1])
     else:
         sys.exit(__doc__)
 

@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.table import _Cell
 from docx.text.paragraph import Paragraph
 
 

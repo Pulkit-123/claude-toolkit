@@ -15,9 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from PIL import Image  # noqa: E402
+from PIL import Image  # noqa: E402 - import follows the sys.path setup
 
-from _render_common import convert_to_pdf, pdf_to_pngs, require_tools  # noqa: E402
+from _render_common import convert_to_pdf, pdf_to_pngs, require_tools  # noqa: E402 - import follows the sys.path setup
 
 
 def main():

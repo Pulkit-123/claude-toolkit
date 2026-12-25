@@ -1,0 +1,526 @@
+{
+ "project": "Corner Shop web app",
+ "goal": "Online ordering site for a small shop: browse, cart, pay, track orders",
+ "owner": "Claude (assistant)",
+ "updated": "2026-12-10T08:15:19+05:30",
+ "phases": [
+  {
+   "id": "P1",
+   "title": "Setup",
+   "steps": [
+    {
+     "id": "S1",
+     "title": "Scaffold repo and CI",
+     "status": "done",
+     "did": "Repo, lint and test pipeline set up",
+     "result": "Pipeline runs on every change",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [],
+     "decisions": [],
+     "checks": [
+      {
+       "what": "python3 -c \"print(\\\"4 tests passed\\\")\"",
+       "ok": true,
+       "line": "4 tests passed"
+      },
+      {
+       "what": "exists files/auth.py",
+       "ok": true,
+       "line": "found"
+      }
+     ],
+     "updated": "2026-12-10T08:15:18+05:30",
+     "added_at": "2026-12-10T08:15:17+05:30"
+    },
+    {
+     "id": "S2",
+     "title": "Design database schema",
+     "status": "done",
+     "did": "Tables for users, products, orders",
+     "result": "Schema written",
+     "evidence": [
+      "files/schema.sql"
+     ],
+     "touched": [
+      "files/schema.sql"
+     ],
+     "stamp": {
+      "files/schema.sql": "de0be253b817791924e449d4211e590788b888729e0007213270654b59d38b85"
+     },
+     "depends": [
+      "S1"
+     ],
+     "decisions": [
+      "D1"
+     ],
+     "checks": [],
+     "updated": "2026-12-10T08:15:18+05:30",
+     "added_at": "2026-12-10T08:15:17+05:30"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Accounts",
+   "steps": [
+    {
+     "id": "S3",
+     "title": "Email login",
+     "status": "done",
+     "did": "Signup and login with hashed passwords",
+     "result": "Login works end to end",
+     "evidence": [
+      "pytest: 11 passed (reported)"
+     ],
+     "touched": [
+      "files/auth.py"
+     ],
+     "stamp": {
+      "files/auth.py": "299878b39a8df3ad2e983b0cb8433da2067e38d843be3c644afbfcfab10d7f22"
+     },
+     "depends": [
+      "S2"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:18+05:30",
+     "added_at": "2026-12-10T08:15:17+05:30"
+    },
+    {
+     "id": "S4",
+     "title": "Social login",
+     "status": "skipped",
+     "did": "",
+     "result": "Dropped for launch; revisit later",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S3"
+     ],
+     "decisions": [
+      "D2",
+      "D3"
+     ],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Catalogue and cart",
+   "steps": [
+    {
+     "id": "S5",
+     "title": "Product list page",
+     "status": "done",
+     "did": "Product grid with search",
+     "result": "Shows all products",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S2"
+     ],
+     "decisions": [],
+     "checks": [
+      {
+       "what": "python3 -c \"print(\\\"6 tests passed\\\")\"",
+       "ok": true,
+       "line": "6 tests passed"
+      }
+     ],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30"
+    },
+    {
+     "id": "S6",
+     "title": "Shopping cart",
+     "status": "doing",
+     "did": "",
+     "result": "",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S5"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30"
+    },
+    {
+     "id": "S7",
+     "title": "Order history page",
+     "status": "superseded",
+     "did": "",
+     "result": "Shop wants receipts, not a history page",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S3",
+      "S6"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30",
+     "superseded_by": "S11"
+    },
+    {
+     "id": "S10",
+     "title": "Add delivery address form",
+     "status": "todo",
+     "did": "",
+     "result": "",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S6"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:19+05:30"
+    },
+    {
+     "id": "S11",
+     "title": "Order list with receipts",
+     "status": "todo",
+     "did": "",
+     "result": "",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S3"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:19+05:30"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Payments and launch",
+   "steps": [
+    {
+     "id": "S8",
+     "title": "Payment integration",
+     "status": "blocked",
+     "did": "",
+     "result": "Waiting for payment provider approval",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S6"
+     ],
+     "decisions": [
+      "D5"
+     ],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30"
+    },
+    {
+     "id": "S9",
+     "title": "Load test and deploy checklist",
+     "status": "todo",
+     "did": "",
+     "result": "",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [
+      "S8"
+     ],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:18+05:30",
+     "added_at": "2026-12-10T08:15:18+05:30"
+    },
+    {
+     "id": "S12",
+     "title": "Publish contact page (hello@cornershop.example)",
+     "status": "todo",
+     "did": "",
+     "result": "",
+     "evidence": [],
+     "touched": [],
+     "stamp": {},
+     "depends": [],
+     "decisions": [],
+     "checks": [],
+     "updated": "2026-12-10T08:15:19+05:30",
+     "added_at": "2026-12-10T08:15:19+05:30"
+    }
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "what": "Which database: SQLite or Postgres?",
+   "why": "Shop is small; Postgres needs hosting",
+   "consequences": "SQLite is simple but limits growth",
+   "status": "answered",
+   "risk": "irreversible",
+   "recommended": "SQLite",
+   "default_at": null,
+   "answer": "go with SQLite",
+   "step": "S2",
+   "superseded_by": null,
+   "created": "2026-12-10T08:15:18+05:30",
+   "answered_at": "2026-12-10T08:15:18+05:30",
+   "source": "user"
+  },
+  {
+   "id": "D2",
+   "what": "Offer social login with Google?",
+   "why": "Fewer passwords for shoppers",
+   "consequences": "Needs a Google developer account",
+   "status": "superseded",
+   "risk": "reversible",
+   "recommended": "Yes",
+   "default_at": null,
+   "answer": "",
+   "step": "S4",
+   "superseded_by": "D3",
+   "created": "2026-12-10T08:15:18+05:30",
+   "answered_at": null
+  },
+  {
+   "id": "D3",
+   "what": "Social login: Google and Apple, or Google only?",
+   "why": "Apple needs a paid account",
+   "consequences": "Google only covers most users",
+   "status": "open",
+   "risk": "reversible",
+   "recommended": "Google only",
+   "default_at": null,
+   "answer": "",
+   "step": "S4",
+   "superseded_by": null,
+   "created": "2026-12-10T08:15:18+05:30",
+   "answered_at": null,
+   "supersedes": "D2"
+  },
+  {
+   "id": "D4",
+   "what": "Show prices with or without tax?",
+   "why": "Shoppers compare totals",
+   "consequences": "Can be switched in settings later",
+   "status": "answered",
+   "risk": "reversible",
+   "recommended": "With tax",
+   "default_at": "2026-12-08T18:00:00+05:30",
+   "answer": "With tax",
+   "step": null,
+   "superseded_by": null,
+   "created": "2026-12-10T08:15:19+05:30",
+   "answered_at": "2026-12-10T08:15:19+05:30",
+   "source": "default"
+  },
+  {
+   "id": "D5",
+   "what": "Payment provider: Razorpay or Stripe?",
+   "why": "Both support cards and UPI; fees differ slightly",
+   "consequences": "Switching later means redoing checkout",
+   "status": "open",
+   "risk": "irreversible",
+   "recommended": "Razorpay",
+   "default_at": null,
+   "answer": "",
+   "step": "S8",
+   "superseded_by": null,
+   "created": "2026-12-10T08:15:19+05:30",
+   "answered_at": null
+  },
+  {
+   "id": "D6",
+   "what": "Launch with order tracking by email only?",
+   "why": "Live map tracking is a big extra",
+   "consequences": "Email updates ship sooner",
+   "status": "open",
+   "risk": "reversible",
+   "recommended": "Email only",
+   "default_at": "2026-12-14T18:00:00+05:30",
+   "answer": "",
+   "step": null,
+   "superseded_by": null,
+   "created": "2026-12-10T08:15:19+05:30",
+   "answered_at": null
+  }
+ ],
+ "log": [
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New stage: Setup"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New stage: Accounts"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New stage: Catalogue and cart"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New stage: Payments and launch"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New step: Scaffold repo and CI"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New step: Design database schema"
+  },
+  {
+   "t": "2026-12-10T08:15:17+05:30",
+   "text": "New step: Email login"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Social login"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Product list page"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Shopping cart"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Order history page"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Payment integration"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New step: Load test and deploy checklist"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New question: D1 Which database: SQLite or Postgres?"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "You answered D1: go with SQLite"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Started: Scaffold repo and CI"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Check passed: python3 -c \"print(\\\"4 tests passed\\\")\""
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Check passed: exists files/auth.py"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Finished: Scaffold repo and CI"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Finished: Design database schema"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "Finished: Email login"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New question: D2 Offer social login with Google?"
+  },
+  {
+   "t": "2026-12-10T08:15:18+05:30",
+   "text": "New question: D3 Social login: Google and Apple, or Google only?"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Changed: D2 replaced by D3"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Skipped: Social login (Dropped for launch; revisit later)"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Check passed: python3 -c \"print(\\\"6 tests passed\\\")\""
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Finished: Product list page"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New question: D4 Show prices with or without tax?"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Went with my suggestion on D4: With tax"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Started: Shopping cart"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New step: Add delivery address form"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New step: Order list with receipts"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Replaced: Order history page (Shop wants receipts, not a history page)"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New step: Publish contact page (hello@cornershop.example)"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Sensitive-text check was skipped on purpose"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "Stuck: Payment integration (Waiting for payment provider approval)"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New question: D5 Payment provider: Razorpay or Stripe?"
+  },
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "text": "New question: D6 Launch with order tracking by email only?"
+  }
+ ],
+ "started_at": "2026-12-10T08:15:18+05:30",
+ "overrides": [
+  {
+   "t": "2026-12-10T08:15:19+05:30",
+   "reason": "public shop contact, not private data"
+  }
+ ]
+}

@@ -65,6 +65,15 @@ class LinkTest(unittest.TestCase):
                 self.run_once(after=0)
         self.assertEqual(self.run_once(), [])  # free again once released
 
+    def test_send_file_needs_a_real_file_and_counts_towards_the_limit(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                link.send_file("/no/such/file", dry_run=True)
+            for _ in range(link.MAX_SENDS_PER_HOUR):
+                link.send_file(__file__, dry_run=True)
+        with self.assertRaises(SystemExit):
+            link.send("one too many", dry_run=True)
+
     def test_send_limit(self):
         with contextlib.redirect_stdout(io.StringIO()):
             for _ in range(link.MAX_SENDS_PER_HOUR):

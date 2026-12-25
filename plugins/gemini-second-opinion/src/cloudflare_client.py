@@ -164,6 +164,13 @@ def _model_candidates(client: httpx.Client) -> list[str]:
     return chain
 
 
+def _extract_content(response: httpx.Response) -> str | None:
+    try:
+        return response.json()["choices"][0]["message"].get("content")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
+
+
 def generate(
     prompt: str,
     system_instruction: str | None = None,
@@ -220,7 +227,7 @@ def generate(
                         if status not in _RETRYABLE_STATUS:
                             break  # e.g. prompt too long for this model
                     else:
-                        content = resp.json()["choices"][0]["message"].get("content")
+                        content = _extract_content(resp)
                         if not content:
                             last_error = f"{model_name} returned an empty answer"
                             break

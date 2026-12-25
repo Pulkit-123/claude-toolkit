@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Example list</title>
+</head>
+<body>
+  <main>
+    <h1>Example list</h1>
+    <label for="new">New item</label>
+    <input id="new">
+    <button id="add">Add</button>
+    <p id="count">0 items</p>
+    <ul id="items"></ul>
+  </main>
+  <script>
+    const items = document.getElementById('items');
+    document.getElementById('add').addEventListener('click', () => {
+      const input = document.getElementById('new');
+      if (!input.value.trim()) return;
+      const li = document.createElement('li');
+      li.textContent = input.value;
+      li.style.overflowWrap = 'anywhere';
+      items.append(li);
+      input.value = '';
+      document.getElementById('count').textContent = `${items.children.length} items`;
+    });
+  </script>
+</body>
+</html>

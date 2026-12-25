@@ -17,6 +17,7 @@
 - Adds a light helper agent (`lean-worker`) so long jobs run in a side agent.
 - Adds rules for `CLAUDE.md` so Claude batches calls, reads less and delegates long work.
 - Guides you to set auto-compact and to switch off unused connectors and plugins.
+- Offers an optional idle guard: a hook that warns once before you wake a large session after an hour away.
 - Offers an optional add-on (compact-on-return) that compacts a big session when you return after a break.
 
 Full details, habits and undo steps are in [GUIDE.md](GUIDE.md).
@@ -80,6 +81,8 @@ Self-test: `python3 tools/test_usage_report.py` ends with `OK`.
 |---|---|
 | `tools/usage_report.py` | Usage report; options `--days N` and `--split YYYY-MM-DD` |
 | `tools/test_usage_report.py` | Self-test |
+| `tools/idle_guard.py` | Optional hook: warns before waking a large idle session (SETUP.md step 8) |
+| `tools/test_idle_guard.py` | Self-test for the guard and the report |
 | `agents/lean-worker.md` | Light helper agent |
 | `agents/quick-worker.md` | Cheap Haiku helper for simple, checkable jobs |
 | [MODEL-ROUTING.md](MODEL-ROUTING.md) | Which model gets which job, and when to move up |

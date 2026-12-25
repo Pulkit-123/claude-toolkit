@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bug button demo</title>
+</head>
+<body>
+  <h1>Bug button demo</h1>
+  <p id="s">running</p>
+  <script src="bugbutton.js"></script>
+  <script>
+    const s = document.getElementById('s');
+    BugButton.start({
+      app: 'demo', version: '1.0', getState: () => ({ hand: ['AS'], token: 'abc' }),
+      pause: () => { s.textContent = 'paused'; }, resume: () => { s.textContent = 'running'; }
+    });
+  </script>
+</body>
+</html>

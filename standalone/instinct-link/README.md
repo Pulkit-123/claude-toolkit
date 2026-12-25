@@ -14,6 +14,7 @@
 
 ## What it does
 - Sends messages to **one** saved iMessage contact (such as your own assistant), labelled as from Claude.
+- Sends a file to that contact (`sendfile`). It keeps a copy in `~/Pictures/instinct-link-outbox`, which you can empty.
 - Watches that one chat for new messages and prints each as a JSON line.
 - Stops at 20 sends an hour.
 - Turns the watcher off by itself after 30 minutes.
@@ -61,6 +62,7 @@ Paste this into your Claude Code:
 | `link.py setup <handle>` | Save the contact's number or Apple ID |
 | `link.py watch [--after ID]` | Print new messages from that chat, one JSON line each |
 | `link.py send "text"` | Send to that chat, labelled as from Claude |
+| `link.py sendfile PATH` | Send one file to that chat (counts towards the 20 an hour) |
 | `test_link.py` | Tests that do not touch your messages |
 
 ## If something breaks

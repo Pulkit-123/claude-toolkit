@@ -30,6 +30,29 @@ These are the UI rules for every project. A screen that works but has no structu
 
 The platform's own conventions beat the web numbers below.
 
+## 0a. Start from a finished template
+
+A new project, or a new app inside one, never starts from a blank page. Before any UI code:
+
+1. **You choose it; do not ask the user to pick.** Match the app type (dashboard, portal, landing page, mobile app) and the stack. A new web app with no stack yet: React, Tailwind, shadcn/ui and its blocks. An existing project keeps its stack and look.
+2. It is finished (real screens, not a bare scaffold), from the official or a widely used source, under a licence that allows this use. Open it and look at it before choosing.
+3. Say its name, link and licence in one line. Get a yes before downloading, then pin the version and keep a local copy.
+4. **The template's look wins.** Its spacing, type, colour, radius and effects are the system; sections 2 and 4 to 7 fill only what it does not cover, and checklist lines 3, 4, 5 and 12 are n/a for what it ships. States, accessibility and small screens (lines 7 to 11) still apply.
+
+If nothing suitable exists, say so in one line and build from section 14 or the stack's component library.
+
+## 0b. How a screen gets built or redesigned
+
+Each of these was missing from a first pass on a real app and had to be asked for. Do them unasked.
+
+1. **Existing app: work on a copy**, screenshot it first, and apply to the real one only on a yes. Before applying, check the real files have not changed since the copy.
+2. **Every route gets the look**, not only the main one. A route left out is named in the report.
+3. **Light and dark**, following the system, with an Auto / Light / Dark control.
+4. **Short top:** at most a header and one search or action row before the first item. Counts, run times and warnings sit behind one control that says when there is a warning.
+5. **What the person scans by leads the item** (a company, a sender, a name), in bold ink, never one grey fact among others. Titles wrap; they are not cut.
+6. **Stress test before done:** very long and empty values, offline, server error, missing data, 320px, and the largest real list. Time drawing and first load before and after; a slowdown is a fail.
+7. **Visual review:** every route at phone and desktop width in both themes, plus its panels and dialogs. Report what was not looked at.
+
 ## 1. The tells you are rejecting
 
 Generated pages converge on the same few looks. These read as machine-made:
@@ -37,7 +60,6 @@ Generated pages converge on the same few looks. These read as machine-made:
 - Cream background, a high-contrast serif headline and a terracotta accent.
 - Near-black background with one acid accent.
 - Purple or indigo as the safe default colour.
-- Gradients, coloured glows, glassmorphism, blurred blobs.
 - The same radius on every card with a `rgba(0,0,0,.1)` shadow.
 - Tracked all-caps eyebrows, `A · B · C` meta strings, monospace micro-labels.
 - An arrow on every link, emoji as icons, a tagline under every heading.

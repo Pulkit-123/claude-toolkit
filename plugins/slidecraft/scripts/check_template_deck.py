@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "qa"))
 
-from pptx import Presentation  # noqa: E402
+from pptx import Presentation  # noqa: E402 - import follows the sys.path setup
 
-import geometry_check  # noqa: E402
+import geometry_check  # noqa: E402 - import follows the sys.path setup
 
 PREFIX = "slidecraft-geometry "
 

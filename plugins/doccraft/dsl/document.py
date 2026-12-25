@@ -23,7 +23,9 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt
 from docx.text.run import Run
 
+from . import equations as _equations
 from . import fields as _fields
+from . import footnotes as _footnotes
 from . import panels as _panels
 from . import sections as _sections
 from . import tables as _tables
@@ -246,28 +248,84 @@ class DocumentBuilder:
 
     def add_rich_paragraph(self, parts: list[dict], *, style: str | None = None):
         """parts: run specs -- {"text", "bold", "italic", "code", "link"}, {"br": True},
-        or {"ref": bookmark_name} for a live cross-reference at that exact position."""
+        {"ref": bookmark_name}, {"equation": latex}, {"footnote": text}, or {"comment": text}."""
         p = self.document.add_paragraph(style=style)
         self.write_parts(p, parts)
         return p
 
+    def add_equation(self, latex: str, *, display: bool = True):
+        """Add an equation paragraph (display OMML by default, or inline if display=False)."""
+        p = self.document.add_paragraph()
+        if display:
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _equations.add_equation(p, latex, display=display)
+        return p
+
+    def add_footnote(self, paragraph, text: str) -> int:
+        """Attach a real Word footnote to `paragraph`."""
+        return _footnotes.add_footnote(self.document, paragraph, text)
+
+    def add_comment(self, runs, text: str, *, author: str = "", initials: str | None = None):
+        """Attach a Word comment to `runs` using python-docx's native comment support."""
+        if not text or not text.strip():
+            raise ValueError("comment text cannot be empty")
+        if isinstance(runs, Run) and runs._r.tag != qn("w:r"):
+            target_el = runs._r
+            anchor = OxmlElement("w:r")
+            target_el.addnext(anchor)
+            comment = self.document.add_comment(
+                Run(anchor, runs._parent), text=text.strip(), author=author, initials=initials
+            )
+            target_el.addprevious(anchor.getprevious())
+            target_el.getparent().remove(anchor)
+            return comment
+        return self.document.add_comment(runs, text=text.strip(), author=author, initials=initials)
+
     def write_parts(self, paragraph, parts: list[dict], *, bold: bool = False) -> None:
         for part in parts:
-            if "ref" in part:
-                self.add_cross_reference(paragraph, part["ref"])
-            elif part.get("br"):
-                paragraph.add_run().add_break()
-            elif part.get("text"):
-                if part.get("link"):
-                    run = self._add_hyperlink_run(paragraph, part["link"], part["text"])
-                else:
-                    run = paragraph.add_run(part["text"])
-                if bold or part.get("bold"):
-                    run.bold = True
-                if part.get("italic"):
-                    run.italic = True
-                if part.get("code"):
-                    run.font.name = "Courier New"
+            self._write_part(paragraph, part, bold=bold)
+
+    def _write_part(self, paragraph, part: dict, *, bold: bool = False) -> None:
+        if "ref" in part:
+            self.add_cross_reference(paragraph, part["ref"])
+        elif "equation" in part:
+            _equations.add_equation(paragraph, part["equation"], display=False)
+        elif "footnote" in part:
+            self.add_footnote(paragraph, part["footnote"])
+        elif "comment" in part:
+            target = self._comment_target(paragraph, part, bold=bold)
+            self.add_comment(target, part["comment"], author=part.get("author", ""))
+        elif part.get("br"):
+            paragraph.add_run().add_break()
+        elif part.get("text"):
+            self._styled_run(paragraph, part, bold=bold)
+
+    def _comment_target(self, paragraph, part: dict, *, bold: bool = False) -> Run:
+        if part.get("text"):
+            return self._styled_run(paragraph, part, bold=bold)
+        omath_tag = f"{{{_equations.MATH_NS}}}oMath"
+        r_tag, link_tag = qn("w:r"), qn("w:hyperlink")
+        fn_tag, cm_tag = qn("w:footnoteReference"), qn("w:commentReference")
+        for child in reversed(list(paragraph._p)):
+            if child.tag == r_tag:
+                if child.find(fn_tag) is None and child.find(cm_tag) is None:
+                    return Run(child, paragraph)
+            elif child.tag in (omath_tag, link_tag):
+                return Run(child, paragraph)
+        return paragraph.add_run("")
+
+    def _styled_run(self, paragraph, part: dict, *, bold: bool = False) -> Run:
+        if part.get("link"):
+            run = self._add_hyperlink_run(paragraph, part["link"], part["text"])
+        else:
+            run = paragraph.add_run(part["text"])
+        if bold or part.get("bold"):
+            run.bold = True
+        if part.get("italic"):
+            run.italic = True
+        if part.get("code"):
+            run.font.name = "Courier New"
+        return run
 
     def _add_hyperlink_run(self, paragraph, url: str, text: str) -> Run:
         """A real clickable link (underlined, no colour) so the address is not lost."""
@@ -435,9 +493,7 @@ class DocumentBuilder:
                 for r, row in enumerate(rows):
                     last_row = r == len(rows) - 1
                     if small:
-                        tr_pr = row.get_or_add_trPr()
-                        if tr_pr.find(qn("w:cantSplit")) is None:
-                            tr_pr.append(OxmlElement("w:cantSplit"))
+                        _tables.prevent_tr_split(row)
                     keep = (with_following or not (last_element and last_row)) if (small or last_row) else False
                     if keep:
                         for p in row.iter(qn("w:p")):
@@ -517,9 +573,29 @@ class DocumentBuilder:
         return any((el.text or "").strip().startswith("TOC")
                    for el in self.document.element.body.iter(qn("w:instrText")))
 
+    def _drop_empty_trailing_section(self) -> None:
+        """If the document ends with a bare section-break paragraph (e.g. after
+        add_landscape_table with no trailing content), collapse the empty trailing
+        section so no blank portrait page is emitted."""
+        content = self._body_content()
+        if not content or content[-1].tag != qn("w:p"):
+            return
+        last_p = content[-1]
+        if [c.tag for c in last_p] != [qn("w:pPr")]:
+            return
+        sect_pr = last_p.find(f"{qn('w:pPr')}/{qn('w:sectPr')}")
+        if sect_pr is None:
+            return
+        body = self.document.element.body
+        trailing_sect_pr = body.find(qn("w:sectPr"))
+        if trailing_sect_pr is not None:
+            body.replace(trailing_sect_pr, sect_pr)
+        body.remove(last_p)
+
     def save(self, path: str) -> Path:
         out_path = Path(path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
+        self._drop_empty_trailing_section()
         self._fill_cross_references()
         # Only a table of contents needs Word's layout engine. Everything else already
         # carries a correct cached value, so don't make Word prompt the reader for it.

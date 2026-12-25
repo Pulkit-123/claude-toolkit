@@ -59,6 +59,10 @@ them: `my_notes/`, `my_themes.yaml`, `icons/`, `icon_library.json`. Call it `HOM
 | Dense layouts (`dsl.dense_primitives`) | `add_panel_columns`, `add_positioning_matrix` |
 | "Will this fit?" before placing (`dsl.archetypes`) | `suggest_layout`, `best_layout` |
 
+`add_table` also takes `col_widths` (relative weights) and `font_size_pt`. To stack several items without
+overlap use `VStack` (`dsl.primitives`): `stack.add(add_callout_box, 1, 12, label, text)`; it raises
+`ValueError` if a child would pass the bottom of the body zone.
+
 Primitives take a 12-column grid (`col_start`, `col_span`) and return their height, so place the next
 element below it. Build content only in the body zone (`BODY_TOP_IN` to `BODY_BOTTOM_IN`). Copy a
 script from `ROOT/demo/` as a starting point (`build_demo.py`, `infographic_kit_demo.py`).

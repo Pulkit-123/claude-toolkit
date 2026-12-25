@@ -1,0 +1,5 @@
+gf_select.ogg, gf_reject.ogg, gf_turn.ogg, gf_win.ogg, gf_deal.ogg, gf_play.ogg, gf_shuffle.ogg, gf_music.ogg (the background loop)
+
+Original sounds, synthesised from sine waves and noise by tools/make_sounds.py.
+No samples, recordings or third-party material.
+Dedicated to the public domain under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

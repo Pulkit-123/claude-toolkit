@@ -499,7 +499,7 @@ def finish(leaves):
         # white icon on a dark slide: nothing to subtract, so every leaf is ink
         for lf in leaves:
             lf.color = "FFFFFE"
-        light = lambda c: False  # noqa: E731
+        light = lambda c: False  # noqa: E731 - deliberate here
     else:
         light = is_light
     weights = {}

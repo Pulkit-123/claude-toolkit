@@ -31,6 +31,18 @@ Used by [Code quality gate](standalone/buildkit). Install all with `pip install 
 | [uv](https://github.com/astral-sh/uv) | gemini-second-opinion | Fetches Python and the packages the plugin's server needs | `brew install uv`; Windows `winget install --id=astral-sh.uv -e` |
 | Gemini, Mistral, Groq, Cohere, Cloudflare, OpenRouter (outside services) | gemini-second-opinion | Independent second opinions. Prompts leave your computer: read the privacy table in its README | Your own keys; see its README |
 
+| [Playwright](https://github.com/microsoft/playwright) (Apache-2.0), [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) | stresskit | Drive the browser and check accessibility | `npm install` in the tool folder, then `npx playwright install chromium` |
+| [Google Antigravity](https://antigravity.google) command line `agy` | agy-link | The second coding agent. Your project files go to Google | Install and sign in yourself |
+| [Cloudflare Workers](https://workers.cloudflare.com/) and GitHub (outside services) | bugbutton (upload only) | Receive reports and file them as issues | Your own accounts; see its SETUP.md |
+| [FFmpeg](https://ffmpeg.org/) (optional program) | gamefeel | Only to regenerate the sounds | `brew install ffmpeg`; Windows `winget install Gyan.FFmpeg` |
+
+## Recommended alongside, not included
+
+| Tool | What it does | Licence | Install |
+|---|---|---|---|
+| [agent-librarian](https://github.com/gesposito/agent-librarian) | Memory hygiene for coding agents: where each note came from, contradictions, stale items, unused tools. Changes are logged and can be undone | MIT (its LICENSE file) | Needs Bun. In its folder: `bun install`, `bun bin/install.ts --dry-run`, then `bun bin/install.ts` |
+| [OpenDataLoader PDF](https://github.com/opendataloader-project/opendataloader-pdf) | Parses PDFs into Markdown, JSON with positions, or HTML, locally | Apache-2.0 | Needs Java 11+. `pip install -U opendataloader-pdf` |
+
 ## Ideas and skills the approach draws on
 
 [SETUP.md](standalone/buildkit/SETUP.md) lists optional Claude Code skills that pair well with the gate (mattpocock-skills, Trail of Bits skills, superpowers, code-simplifier), with the marketplace each comes from. Install them with `/plugin marketplace add <source>` then `/plugin install <name>@<marketplace>`. The advice to keep instruction files short follows [arXiv 2602.11988](https://arxiv.org/abs/2602.11988).

@@ -47,6 +47,8 @@ deck = SlideCraftDeck(theme="bain-red", template="company.potx", layout="Title O
 top, bottom = deck.body_top_in, deck.body_bottom_in                  # use these, not BODY_TOP_IN
 s = deck.add_slide(SlideMeta(action_title="...", source="..."))
 add_callout_box(s, 1, 12, top, "The problem", "...")                 # primitives work as before
+# Or use VStack(s) from dsl.primitives: stack.add(add_callout_box, 1, 12, "The problem", "...")
+# respects set_geometry() and raises ValueError if a child passes body_bottom_in.
 deck.save("out.pptx")
 python3 scripts/check_template_deck.py out.pptx                      # the geometry check with the template's own zone
 ```

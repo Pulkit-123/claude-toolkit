@@ -47,7 +47,13 @@ nothing is dropped silently.
 | `<!-- caption: figure id=ID track=Figure -->` text `<!-- /caption -->` | Directly after an image. Required, as is the image's alt text. |
 | `<!-- ref: ID -->` | Inline live cross-reference ("Table 2"). Never type the number by hand. |
 | `<!-- panel: VARIANT -->` ... `<!-- /panel -->` | Callout box: `rule`, `worked_example`, `watch_out` or `info`. Paragraphs and lists only. |
-| `<!-- landscape -->` ... `<!-- /landscape -->` | One wide table (and optional caption) on a landscape page. Do not end the document with it. |
+| `<!-- landscape -->` ... `<!-- /landscape -->` | One wide table (and optional caption) on a landscape page. |
+| `<!-- footnote: text -->` | Inline Word footnote. |
+| `<!-- comment: text -->` | Inline Word comment; optional `author="name"` before the text. |
+
+Equations: `$...$` inline, `$$...$$` as its own paragraph (native Word math; unsupported commands are errors). A dollar amount such as `$10 to $20` stays plain text.
+
+A comment that is not a directive (for example `<!-- TODO -->`) is ignored; a mistyped directive is an error.
 
 Ids start with a letter, use letters, digits and underscore, 40 characters at most. A
 duplicate id or a reference to a missing id is an error.
@@ -59,7 +65,7 @@ Image paths are relative to the `.md` file. Quote paths containing spaces like t
 
 ## Not supported
 
-Equations, footnotes, live citations, decimal heading numbering, tables inside panels,
+Live citations, decimal heading numbering, tables inside panels,
 nested directives.
 
 A full example: `demo/example_report.md` in the plugin folder.

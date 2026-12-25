@@ -1,7 +1,6 @@
 import pytest
 from docx.enum.section import WD_ORIENT
 from docx.oxml.ns import qn
-
 from dsl.document import DocumentBuilder
 from qa.validate import validate_docx
 
@@ -54,10 +53,10 @@ def test_summary_block_abstract_vs_executive_summary_headings():
 
 def test_memo_header_fields_present():
     doc = DocumentBuilder()
-    doc.add_memo_header(to="Team", from_="Pulkit", date="2026-09-15", subject="Status")
+    doc.add_memo_header(to="Team", from_="Sender", date="2026-09-15", subject="Status")
     all_text = "\n".join(p.text for p in doc.document.paragraphs)
     assert "To: Team" in all_text
-    assert "From: Pulkit" in all_text
+    assert "From: Sender" in all_text
     assert "Date: 2026-09-15" in all_text
     assert "Subject: Status" in all_text
 
@@ -308,8 +307,8 @@ def test_document_control_block_builds_table_from_entries():
 
 def test_approval_block_leaves_signature_blank_by_default():
     doc = DocumentBuilder()
-    table = doc.add_approval_block([{"Name": "Pulkit Agrawal", "Role": "Engagement Lead"}])
-    assert table.cell(1, 0).paragraphs[0].runs[0].text == "Pulkit Agrawal"
+    table = doc.add_approval_block([{"Name": "A. Author", "Role": "Engagement Lead"}])
+    assert table.cell(1, 0).paragraphs[0].runs[0].text == "A. Author"
     assert table.cell(1, 2).paragraphs[0].runs == []  # Signature cell left blank
 
 
@@ -343,3 +342,63 @@ def test_caption_size_default_and_override():
     assert custom.document.styles["Caption"].font.size == Pt(9)
     with pytest.raises(ValueError):
         DocumentBuilder(caption_size_pt=2)
+
+
+def test_ending_with_landscape_table_drops_empty_portrait_section(tmp_path):
+    doc_end = DocumentBuilder()
+    doc_end.add_landscape_table([["a", "b"], ["c", "d"]])
+    out = doc_end.save(tmp_path / "end_land.docx")
+    assert validate_docx(str(out)).ok
+    assert doc_end.document.sections[-1].orientation == WD_ORIENT.LANDSCAPE
+
+    doc_more = DocumentBuilder()
+    doc_more.add_landscape_table([["a", "b"], ["c", "d"]])
+    doc_more.add_paragraph("back in portrait")
+    doc_more.save(tmp_path / "more_port.docx")
+    assert doc_more.document.sections[-1].orientation == WD_ORIENT.PORTRAIT
+
+
+def _comment_anchored_elements(paragraph) -> list:
+    children = list(paragraph._p)
+    start_idx = next(i for i, c in enumerate(children) if c.tag == qn("w:commentRangeStart"))
+    end_idx = next(i for i, c in enumerate(children) if c.tag == qn("w:commentRangeEnd"))
+    return children[start_idx + 1 : end_idx]
+
+
+def test_comment_after_equation_anchors_to_omath(tmp_path):
+    from dsl.equations import MATH_NS
+
+    doc = DocumentBuilder()
+    p = doc.add_rich_paragraph([{"text": "Before "}, {"equation": "x^2"}, {"comment": "check eq"}])
+    anchored = _comment_anchored_elements(p)
+    assert len(anchored) == 1
+    assert anchored[0].tag == f"{{{MATH_NS}}}oMath"
+    assert validate_docx(str(doc.save(tmp_path / "eq_comment.docx"))).ok
+
+
+def test_comment_after_hyperlink_anchors_to_hyperlink(tmp_path):
+    doc = DocumentBuilder()
+    p = doc.add_rich_paragraph([
+        {"text": "See "},
+        {"text": "site", "link": "https://example.com"},
+        {"comment": "check link"},
+    ])
+    anchored = _comment_anchored_elements(p)
+    assert len(anchored) == 1
+    assert anchored[0].tag == qn("w:hyperlink")
+    assert validate_docx(str(doc.save(tmp_path / "link_comment.docx"))).ok
+
+
+def test_comment_after_footnote_anchors_to_preceding_run_not_footnote_ref(tmp_path):
+    doc = DocumentBuilder()
+    p = doc.add_rich_paragraph([
+        {"text": "Claim"},
+        {"footnote": "Source A."},
+        {"comment": "check claim"},
+    ])
+    anchored = _comment_anchored_elements(p)
+    assert len(anchored) == 1
+    assert anchored[0].tag == qn("w:r")
+    assert anchored[0].find(qn("w:footnoteReference")) is None
+    assert "".join(t.text or "" for t in anchored[0].iter(qn("w:t"))) == "Claim"
+    assert validate_docx(str(doc.save(tmp_path / "fn_comment.docx"))).ok

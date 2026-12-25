@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from dsl import content_ir
 from qa.validate import validate_docx
 
@@ -278,4 +277,73 @@ def test_image_inside_heading_raises():
         "<!-- body -->\n\n# ![alt](img.png) Heading\n\nBody.\n"
     )
     with pytest.raises(content_ir.ContentIRError, match="image"):
+        content_ir.build_document_from_ir(text)
+
+
+def test_equations_inline_display_and_unsupported_error(tmp_path):
+    from dsl.equations import MATH_NS
+
+    text = (
+        '---\narchetype: memo\ntitle: "Math"\n---\n'
+        "Inline $\\alpha + x_i^2$ and $10 to $20.\n\n"
+        "$$\\frac{\\sum_{i=1}^{n} \\sqrt{x_i}}{n}$$\n"
+    )
+    builder = content_ir.build_document_from_ir(text)
+    out = builder.save(tmp_path / "eq.docx")
+    assert validate_docx(str(out)).ok
+    omaths = list(builder.document.element.body.iter(f"{{{MATH_NS}}}oMath"))
+    assert len(omaths) == 2
+    assert any(p.text and "$10 to $20" in p.text for p in builder.document.paragraphs)
+
+    bad = '---\narchetype: memo\ntitle: "Bad"\n---\n$\\unknowncmd{x}$\n'
+    with pytest.raises(content_ir.ContentIRError, match="unsupported LaTeX command"):
+        content_ir.build_document_from_ir(bad)
+
+
+def test_footnotes_and_comments_build_and_validate(tmp_path):
+    import zipfile
+
+    text = (
+        '---\narchetype: memo\ntitle: "Notes"\n---\n'
+        'Claim<!-- footnote: Source A, p. 4. --> with note<!-- comment: author="PA" Verify. -->.\n'
+    )
+    builder = content_ir.build_document_from_ir(text)
+    out = builder.save(tmp_path / "notes.docx")
+    assert validate_docx(str(out)).ok
+    with zipfile.ZipFile(out) as zf:
+        names = set(zf.namelist())
+        assert "word/footnotes.xml" in names
+        assert "word/comments.xml" in names
+        assert b"Source A, p. 4." in zf.read("word/footnotes.xml")
+        assert b"Verify." in zf.read("word/comments.xml")
+
+
+def test_ordinary_html_comments_are_ignored(tmp_path):
+    text = (
+        '---\narchetype: memo\ntitle: "Comments"\n---\n'
+        "<!-- TODO check numbers -->\n\n"
+        "Paragraph with <!-- inline note to self --> text.\n"
+    )
+    builder = content_ir.build_document_from_ir(text)
+    out = builder.save(tmp_path / "html_comments.docx")
+    assert validate_docx(str(out)).ok
+    all_text = "\n".join(p.text for p in builder.document.paragraphs)
+    assert "TODO" not in all_text
+    assert "inline note to self" not in all_text
+    assert "Paragraph with  text." in all_text or "Paragraph with text." in all_text
+
+
+@pytest.mark.parametrize(
+    "bad_body",
+    [
+        "<!-- /body -->\n\nText.\n",
+        "<!-- BODY -->\n\nText.\n",
+        "<!-- panle: rule -->\n\nText.\n\n<!-- /panel -->\n",
+        "Text <!-- body --> inline.\n",
+        "<!-- ref: tbl_x -->\n",
+    ],
+)
+def test_mistyped_or_misplaced_known_directives_still_raise(bad_body):
+    text = f'---\narchetype: memo\ntitle: "Bad"\n---\n{bad_body}'
+    with pytest.raises(content_ir.ContentIRError):
         content_ir.build_document_from_ir(text)

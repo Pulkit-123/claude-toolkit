@@ -1,0 +1,10 @@
+[
+  "", "   ", "0", "-1", "null", "undefined", "NaN", "true", "__proto__", "constructor",
+  "<img src=x onerror=\"window.__stressXss=1\">", "<script>window.__stressXss=1</script>",
+  "\"><svg onload=window.__stressXss=1>", "javascript:window.__stressXss=1", "{{7*7}}", "${7*7}", "%s%s%n",
+  "' OR 1=1 --", "\"; DROP TABLE jobs; --", "../../etc/passwd", "&amp;&lt;b&gt;",
+  "O'Brien \"Quoted\" & Sons \\ Ltd", "Zoë Müller – Łódź", "हिन्दी नौकरी प्रबंधक", "مدير المنتج ‏ערבית", "产品经理产品经理产品经理",
+  "👩🏽‍💻 🚀 👨‍👩‍👧‍👦", "Z̤͔a̗̩l̰g̱o̶", "\u202Egnp.exe", "a\u0000b", "line1\nline2\ttab",
+  "Supercalifragilisticexpialidocioussupercalifragilisticexpialidocioussupercalifragilisticexpialidocious",
+  "99999999999999999999999999", "1e309", "2026-13-45"
+]
