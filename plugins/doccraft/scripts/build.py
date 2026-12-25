@@ -16,10 +16,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dsl.content_ir import build_document_from_ir
+from dsl.document import DEFAULT_BODY_FONT
 from qa.render import PNG_HINT, font_note, inspect_pdf, pdf_to_pngs, render_qa_pdf
 from qa.validate import validate_docx
 
-BODY_FONT = "Times New Roman"  # the default theme's font
+BODY_FONT = DEFAULT_BODY_FONT  # the default theme's font, unless the document sets body_font
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-word", action="store_true", help="macOS: do not drive Microsoft Word")
     parser.add_argument("--max-pages", type=int, help="fail (exit 2) when the PDF is longer than this")
     parser.add_argument("--cover-pages", type=int, default=0, help="leading pages not counted by --max-pages")
-    parser.add_argument("--font", default=BODY_FONT, help="font the PDF is expected to use")
+    parser.add_argument("--font", help="font the PDF is expected to use (default: the document's body_font)")
     args = parser.parse_args(argv)
 
     for stream in (sys.stdout, sys.stderr):
@@ -40,11 +41,13 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="replace")  # Windows consoles are not always UTF-8
 
     source = Path(args.input).resolve()
+    expected_font = BODY_FONT  # --check has no builder: it checks Times New Roman unless --font is given
     try:
         if args.check:
             docx_path = source
         else:
             builder = build_document_from_ir(source.read_text(encoding="utf-8-sig"), base_dir=source.parent)
+            expected_font = builder.body_font
             docx_path = builder.save(Path(args.output).resolve() if args.output else source.with_suffix(".docx"))
             print(f"built: {docx_path}")
     except (ValueError, OSError) as exc:
@@ -85,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         print("page count and fonts NOT checked. " + PNG_HINT)
         return 1 if args.max_pages else 0
     print(f"pages: {info['pages']}")
-    note = font_note(info["fonts"], args.font)
+    note = font_note(info["fonts"], args.font or expected_font)
     if note:
         print(note)
     if args.max_pages is not None:

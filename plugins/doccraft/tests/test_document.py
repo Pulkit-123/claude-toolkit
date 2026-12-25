@@ -402,3 +402,41 @@ def test_comment_after_footnote_anchors_to_preceding_run_not_footnote_ref(tmp_pa
     assert anchored[0].find(qn("w:footnoteReference")) is None
     assert "".join(t.text or "" for t in anchored[0].iter(qn("w:t"))) == "Claim"
     assert validate_docx(str(doc.save(tmp_path / "fn_comment.docx"))).ok
+
+
+def test_body_settings_default_leaves_house_style_unchanged():
+    from docx.shared import Pt
+
+    default = DocumentBuilder()
+    normal = default.document.styles["Normal"]
+    assert default.body_font == "Times New Roman"
+    assert normal.font.name == "Times New Roman"
+    assert normal.font.size == Pt(11)
+    assert normal.paragraph_format.line_spacing == 1.15
+
+
+def test_body_settings_apply_to_styles_and_drop_theme_font_refs():
+    from docx.shared import Pt
+
+    doc = DocumentBuilder(body_font="Arial", body_size_pt=12, line_spacing=2.0)
+    assert doc.body_font == "Arial"
+    normal = doc.document.styles["Normal"]
+    assert normal.font.name == "Arial"
+    assert normal.font.size == Pt(12)
+    assert normal.paragraph_format.line_spacing == 2.0
+    for name in ("Heading 1", "Title", "Caption"):
+        rfonts = doc.document.styles[name].element.rPr.rFonts
+        assert rfonts.get(qn("w:ascii")) == "Arial"
+        assert rfonts.get(qn("w:asciiTheme")) is None
+    # caption keeps its own default unless caption_size is set
+    assert doc.document.styles["Caption"].font.size == Pt(11)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"body_size_pt": 5}, {"body_size_pt": 25},
+    {"line_spacing": 0.9}, {"line_spacing": 3.5},
+    {"body_font": ""}, {"body_font": 11},
+])
+def test_body_settings_reject_out_of_range(kwargs):
+    with pytest.raises(ValueError):
+        DocumentBuilder(**kwargs)

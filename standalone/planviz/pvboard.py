@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from pvflow import replaced_note, step_details
-from pvmodel import all_steps
-from pvtext import esc, time_tag
+from pvmodel import SHORT_CAP, TEXT_CAP, all_steps
+from pvtext import esc, shown, time_tag
 
 COLUMNS = (("To do", "todo"), ("Doing", "doing"), ("Blocked", "blocked"), ("Done", "done"))
 
@@ -16,10 +16,10 @@ def render_views() -> str:
 
 def _card(plan: dict, step: dict, stale: dict[str, list[str]], stage: str) -> str:
     flag, content = step_details(plan, step, stale)
-    why = f"<span class='r3 why'>{esc(step['result'])}</span>" if step["status"] == "blocked" and step["result"] else ""
+    why = f"<span class='r3 why'>{shown(step['result'], TEXT_CAP)}</span>" if step["status"] == "blocked" and step["result"] else ""
     return (
         f"<details class='card' data-k='b-{esc(step['id'])}'><summary>"
-        f"<span class='r1'><span class='title'>{esc(step['title'])}</span>{flag}</span>"
+        f"<span class='r1'><span class='title'>{shown(step['title'], SHORT_CAP)}</span>{flag}</span>"
         f"<span class='r2'><span class='ptag'>{esc(stage)}</span><span class='when'>updated {time_tag(step['updated'])}</span>"
         f"{replaced_note(step)}<small class='id'>{esc(step['id'])}</small></span>{why}</summary>"
         f"<div class='body'>{content}</div></details>"

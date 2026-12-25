@@ -50,7 +50,7 @@ shape, not a quota: skip any that would have nothing real to say.
 ## The case notes
 
 Write `<case>_casecraft/CASE_NOTES.md` (if that file already exists, add today's date to the new name; never overwrite). Use exactly these
-`##` headings. Plain words, short lines.
+`##` headings in this order, leaving out any that would have nothing real to say. Plain words, short lines.
 
 ```markdown
 # <Case>: case notes
@@ -122,7 +122,7 @@ Say which figures are solid (from research or records) and which are only someon
 - Write big numbers short: US$800k, US$1.2 million, Rs 9.5 crore.
 - No list of likely class questions unless the student asks for one.
 - Clarity comes before length: if a reader could not follow what happens, the notes have failed however short.
-- Length: aim for one third of the case's words, never above one half (coverage and class sheet excluded).
+- Length, a default the student or the assignment can change: aim for one third of the case's words and stay under one half (coverage and class sheet excluded); go over when the analysis needs it, and say so.
   Cut repetition first, never the explanation. A case under 2,000 words
   may run longer; keep it to what a reader could not get as fast from the case.
 - Every figure comes from the case, on the page you cite. A figure you derive is shown

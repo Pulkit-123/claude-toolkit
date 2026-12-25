@@ -24,4 +24,26 @@ def time_tag(iso: str) -> str:
     return f"<time title='{esc(iso)}'>{esc(friendly_time(iso))}</time>"
 
 
-__all__ = ["WORDS", "esc", "friendly_time", "time_tag"]
+def clipped(text: str, cap: int) -> str:
+    """Escaped preview: the text itself if it fits, else cut to cap chars ending in an ellipsis."""
+    full = str(text)
+    if len(full) <= cap:
+        return esc(full)
+    return esc(full[: cap - 1] + "\u2026")
+
+
+def full_details(text: str, cap: int, label: str = "Full text") -> str:
+    """Keyboard-accessible <details> with the full text; empty when the text is not clipped."""
+    full = str(text)
+    if len(full) <= cap:
+        return ""
+    return f"<details class='full'><summary>{esc(label)}</summary>{esc(full)}</details>"
+
+
+def shown(text: str, cap: int) -> str:
+    """Preview of long text plus the full text behind a <details>; short text is plain."""
+    details = full_details(text, cap)
+    return f"{clipped(text, cap)} {details}" if details else clipped(text, cap)
+
+
+__all__ = ["WORDS", "clipped", "esc", "friendly_time", "full_details", "shown", "time_tag"]

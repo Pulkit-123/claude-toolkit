@@ -100,8 +100,10 @@ Also available: `add_list`, `add_exhibit`, `add_cross_reference`, `add_list_of`,
 ## Default look
 
 Times New Roman 11 pt, 1.15 spacing, no colour, bordered tables, captions 11 pt, the same as
-body text (set `caption_size: <pt>`, 6 to 24, in the front matter if the document's instructions ask for another size), US Letter unless `page_size: a4`. Prefer headings, short paragraphs, lists and
-tables over blocks of text. To change fonts or sizes, edit
+body text, US Letter. This is the default, not a fixed rule: the front matter or the user's request can
+change it. Front-matter keys: `body_font: <font name>`, `body_size: <pt>` (6 to 24),
+`line_spacing: <1.0 to 3.0>`, `caption_size: <pt>` (6 to 24) and `page_size: a4`. Prefer headings, short paragraphs, lists and
+tables over blocks of text. To change the theme itself, edit
 `scripts/build_default_theme.py`, run it, then run `scripts/normalize_theme.py
 build/default.docx <name>` and set `theme: <name>`; pass `--font` to `build.py`.
 

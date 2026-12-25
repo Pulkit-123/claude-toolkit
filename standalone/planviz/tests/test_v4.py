@@ -199,8 +199,8 @@ class ReplacedStepTests(Base):
         self.assertEqual(pvlogic.next_up(plan)["id"], "S3")
         self.assertTrue(pvlogic.phase_done(plan["phases"][0]))
         self.assertEqual(pvmodel.validate(plan), [])
-        with self.assertRaises(PlanError):
-            pvmodel.supersede_step(plan, "S1", "x" * 130, None, NOW)
+        pvmodel.supersede_step(plan, "S1", "x" * 130, None, NOW)
+        self.assertEqual(pvmodel.find_step(plan, "S1")["result"], "x" * 130)
 
 
 class OwnerAndAgoTests(Base):

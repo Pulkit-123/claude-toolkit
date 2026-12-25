@@ -36,7 +36,6 @@ def check_iso(text: str | None) -> None:
 
 def new_plan(project: str, goal: str, now: str, owner: str | None = None) -> dict:
     """Create an empty plan."""
-    check_cap("goal", goal)
     return {
         "project": project,
         "goal": goal,
@@ -88,7 +87,6 @@ def _begin_work(plan: dict, now: str) -> None:
 
 def add_phase(plan: dict, title: str, now: str) -> str:
     """Add a phase and return its id."""
-    check_cap("phase title", title)
     phase_id = _next_id("P", plan["phases"])
     plan["phases"].append({"id": phase_id, "title": title, "steps": []})
     log_line(plan, f"New stage: {title}", now)
@@ -97,8 +95,6 @@ def add_phase(plan: dict, title: str, now: str) -> str:
 
 def add_step(plan: dict, phase_id: str, title: str, depends: list[str], now: str, why: str = "") -> str:
     """Add a todo step to a phase and return its id."""
-    check_cap("step title", title)
-    check_cap("why", why, TEXT_CAP)
     phase = next((p for p in plan["phases"] if p["id"] == phase_id), None)
     if phase is None:
         raise PlanError(f"no phase {phase_id}")
@@ -143,9 +139,8 @@ def finish_step(
     failed = [c for c in fields.get("checks", []) if not c["ok"]]
     if failed:
         raise PlanError(f"{step_id} not done: check failed ({failed[0]['what']}): {failed[0]['line']}")
-    did = check_cap("did", fields.get("did", ""), TEXT_CAP)
-    result = check_cap("result", fields.get("result", ""), TEXT_CAP)
-    why = check_cap("why", fields.get("why") or step.get("why", ""), TEXT_CAP)
+    did, result = fields.get("did", ""), fields.get("result", "")
+    why = fields.get("why") or step.get("why", "")
     evidence = [check_cap("evidence", e, EVIDENCE_CAP) for e in fields.get("evidence", [])]
     step["did"], step["result"], step["why"], step["evidence"] = did, result, why, evidence
     step["touched"] = list(fields.get("touched", []))
@@ -161,7 +156,7 @@ def finish_step(
 def set_reason(plan: dict, step_id: str, status: str, why: str, now: str) -> None:
     """Mark a step blocked or skipped with a short reason kept in `result`."""
     step = find_step(plan, step_id)
-    step["result"] = check_cap("reason", why)
+    step["result"] = why
     step["status"], step["updated"] = status, now
     _begin_work(plan, now)
     log_line(plan, f"{'Blocked' if status == 'blocked' else 'Skipped'}: {step['title']} ({why})", now)
@@ -172,7 +167,7 @@ def supersede_step(plan: dict, step_id: str, why: str, by: str | None, now: str)
     step = find_step(plan, step_id)
     if by:
         find_step(plan, by)
-    step["result"] = check_cap("reason", why)
+    step["result"] = why
     step["superseded_by"] = by
     step["status"], step["updated"] = "superseded", now
     log_line(plan, f"Replaced: {step['title']} ({why})", now)
@@ -189,7 +184,7 @@ def set_files(plan: dict, phase_id: str, files: list[str], now: str) -> None:
 
 def add_weak_spot(plan: dict, text: str, now: str) -> None:
     """Add one weak spot to the plan-level list."""
-    plan.setdefault("weak_spots", []).append(check_cap("weak spot", text, TEXT_CAP))
+    plan.setdefault("weak_spots", []).append(text)
     plan["updated"] = now
 
 
@@ -201,7 +196,7 @@ def set_owner(plan: dict, owner: str, now: str) -> None:
 
 def add_decision(plan: dict, fields: dict, now: str) -> str:
     """Create an OPEN decision and return its id."""
-    what = check_cap("what", fields["what"])
+    what = fields["what"]
     why, cons = fields.get("why", ""), fields.get("consequences", "")
     lines = len((why + "\n" + cons).strip().splitlines())
     if lines > REASON_LINES_CAP:
@@ -242,7 +237,7 @@ def add_decision(plan: dict, fields: dict, now: str) -> str:
 def answer_decision(plan: dict, decision_id: str, answer: str, now: str) -> None:
     """Record the user's answer."""
     decision = find_decision(plan, decision_id)
-    decision["answer"] = check_cap("answer", answer)
+    decision["answer"] = answer
     decision["status"] = "answered"
     decision["source"] = "user"
     decision["answered_at"] = now
@@ -266,7 +261,7 @@ def went_default(plan: dict, decision_id: str, now: str) -> str:
 
 def record_override(plan: dict, reason: str, now: str) -> None:
     """Remember that the sensitive-text check was skipped, and why (shown on the page)."""
-    plan.setdefault("overrides", []).append({"t": now, "reason": check_cap("reason", reason)})
+    plan.setdefault("overrides", []).append({"t": now, "reason": reason})
     log_line(plan, "Sensitive-text check was skipped on purpose", now)
 
 
@@ -296,9 +291,6 @@ def _validate_step(step: dict, known: set[str], decision_ids: set[str]) -> list[
     errors = []
     if step.get("status") not in STEP_STATUSES:
         errors.append(f"{sid}: bad status {step.get('status')!r}")
-    for key, cap in (("title", SHORT_CAP), ("did", TEXT_CAP), ("result", TEXT_CAP), ("why", TEXT_CAP)):
-        if len(str(step.get(key, ""))) > cap:
-            errors.append(f"{sid}: {key} over {cap} chars")
     if step.get("superseded_by") and step["superseded_by"] not in known:
         errors.append(f"{sid}: unknown superseded_by {step['superseded_by']}")
     errors += [f"{sid}: unknown dependency {d}" for d in step.get("depends", []) if d not in known]
@@ -311,8 +303,6 @@ def _validate_decision(dec: dict, step_ids: set[str], dec_ids: set[str]) -> list
     errors = []
     if dec.get("status") not in DECISION_STATUSES:
         errors.append(f"{did}: bad status {dec.get('status')!r}")
-    if len(str(dec.get("what", ""))) > SHORT_CAP:
-        errors.append(f"{did}: what over {SHORT_CAP} chars")
     text = f"{dec.get('why', '')}\n{dec.get('consequences', '')}".strip()
     if len(text.splitlines()) > REASON_LINES_CAP:
         errors.append(f"{did}: why + consequences over {REASON_LINES_CAP} lines")
@@ -341,8 +331,6 @@ def _validate_plan(plan: dict) -> list[str]:
     errors = [f"missing key {k}" for k in ("project", "goal", "phases", "decisions", "log") if k not in plan]
     if errors:
         return errors
-    if len(str(plan["goal"])) > SHORT_CAP:
-        errors.append(f"goal over {SHORT_CAP} chars")
     steps = all_steps(plan)
     step_ids = {s["id"] for s in steps}
     dec_ids = {d["id"] for d in plan["decisions"]}

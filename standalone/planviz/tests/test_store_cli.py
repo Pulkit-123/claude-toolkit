@@ -102,13 +102,11 @@ class CliTests(unittest.TestCase):
         run_pv(self.dir, "decide", "Q?", "--recommended", "A", "--risk", "reversible", "--default-at", "2020-01-01T00:00:00")
         self.assertIn("OVERDUE D1", run_pv(self.dir, "check")[1])
 
-    def test_cap_error_reports_and_does_not_change_file(self):
+    def test_long_step_title_is_accepted_and_stored_in_full(self):
         run_pv(self.dir, "phase", "add", "Setup")
-        before = (self.dir / "plan.json").read_text()
         code, _, err = run_pv(self.dir, "step", "add", "P1", "x" * 130)
-        self.assertEqual(code, 1)
-        self.assertIn("limit 120", err)
-        self.assertEqual((self.dir / "plan.json").read_text(), before)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("x" * 130, (self.dir / "plan.json").read_text())
 
     def test_supersede_and_brief(self):
         run_pv(self.dir, "decide", "A?", "--recommended", "A")

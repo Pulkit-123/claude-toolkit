@@ -347,3 +347,15 @@ def test_mistyped_or_misplaced_known_directives_still_raise(bad_body):
     text = f'---\narchetype: memo\ntitle: "Bad"\n---\n{bad_body}'
     with pytest.raises(content_ir.ContentIRError):
         content_ir.build_document_from_ir(text)
+
+
+def test_frontmatter_body_settings_reach_the_document(tmp_path):
+    from docx.shared import Pt
+
+    text = FIXTURE.replace("\n", "\nbody_font: Arial\nbody_size: 10\nline_spacing: 1.5\n", 1)  # after the opening ---
+    builder = content_ir.build_document_from_ir(text)
+    assert builder.body_font == "Arial"
+    assert builder.document.styles["Normal"].font.size == Pt(10)
+    assert builder.document.styles["Normal"].paragraph_format.line_spacing == 1.5
+    out = builder.save(tmp_path / "arial.docx")
+    assert validate_docx(str(out)).ok

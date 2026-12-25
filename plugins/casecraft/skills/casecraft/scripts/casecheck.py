@@ -244,7 +244,7 @@ def check(notes, info, pages):
     message = f"length: {words} words, {share:.0%} of the case's {info['words']}"
     warns = []
     if share > CEILING and info["words"] >= SHORT_CASE:
-        fails.append(f"{message} (ceiling {CEILING:.0%})")
+        warns.append(f"{message} (over the {CEILING:.0%} default ceiling: cut repetition, or say why it is needed)")
     elif share > TARGET:  # includes a short case above the ceiling
         warns.append(f"{message} (target {TARGET:.0%})")
     else:

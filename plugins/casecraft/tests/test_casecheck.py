@@ -63,7 +63,9 @@ class CheckTest(unittest.TestCase):
 
     def test_too_long(self):
         long_case = {**INFO, "words": 4000}
-        self.assertIn("ceiling", " ".join(check(GOOD + "## Summary\n" + "word " * 2100, long_case, PAGES)[0]))
+        bad, warns = check(GOOD + "## Summary\n" + "word " * 2100, long_case, PAGES)
+        self.assertNotIn("ceiling", " ".join(bad))
+        self.assertIn("ceiling", " ".join(warns))
         self.assertEqual(fails(GOOD + "## Summary\n" + "word " * 300), [])
 
 

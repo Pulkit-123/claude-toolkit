@@ -75,7 +75,7 @@ every slide in a deck (design-system convention — footer/closer position doesn
 simply flow immediately after content. But bottom-anchoring it means the gap above it now
 varies with how much content the slide actually has — and that gap needs a ceiling of its
 own, distinct from both the normal internal-gap tolerance (~1.0in) and a generic "trailing
-space is fine" allowance. In practice: 0.65-0.7in before the banner reads as intentional
+space is fine" allowance. As a starting value, not a pass mark: 0.65-0.7in before the banner reads as intentional
 breathing room; approaching double that reads as "this slide is thin," not restrained. If a
 slide's content genuinely runs shorter than its neighbors, that's a real content decision
 (add a genuinely scoped third piece of evidence, or accept the slide is lighter) — not

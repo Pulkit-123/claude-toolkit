@@ -32,7 +32,7 @@ Each change prints one short line. The page `plan.html` is view-only; the user r
    decisions past their default time; when a default time passes, proceed with the default and answer it.
 
 ## Keep it light
-- Text caps are enforced: titles and decision text at most 120 chars; did, result, why 240; why + consequences at most 5 lines.
+- Text is kept in full: nothing is refused for length. The page shows a preview (titles and decision text 120 chars; did, result, why 240) with the full text one click away in a `<details>`; why + consequences are still at most 5 lines.
 - NEVER put secrets or private data (keys, passwords, emails, phone numbers) in any field. pv refuses such writes;
   `--allow-sensitive "reason"` is only for the user's explicit say-so; the reason is kept for the trail and shown at the top of the page. Write plain words a non-technical reader follows.
 - `pv pulse` can run from a PostToolUse hook (the user must add it; never edit settings yourself) so the page

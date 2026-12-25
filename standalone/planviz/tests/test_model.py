@@ -16,18 +16,23 @@ class ModelTests(unittest.TestCase):
     def test_valid_plan_passes(self):
         self.assertEqual(validate(support.small_plan()), [])
 
-    def test_caps_enforced_with_clear_error(self):
+    def test_long_text_is_stored_in_full(self):
         plan = support.small_plan()
-        with self.assertRaises(PlanError) as ctx:
-            pvmodel.add_step(plan, "P1", "x" * 121, [], NOW)
-        self.assertIn("limit 120", str(ctx.exception))
-        with self.assertRaises(PlanError):
-            pvmodel.new_plan("p", "g" * 121, NOW)
+        pvmodel.add_step(plan, "P1", "x" * 121, [], NOW)
+        self.assertEqual(pvmodel.find_step(plan, "S4")["title"], "x" * 121)
+        self.assertEqual(pvmodel.new_plan("p", "g" * 121, NOW)["goal"], "g" * 121)
+        self.assertEqual(validate(plan), [])
 
-    def test_finish_step_caps(self):
+    def test_owner_cap_still_enforced_with_clear_error(self):
+        with self.assertRaises(PlanError) as ctx:
+            pvmodel.new_plan("p", "g", NOW, owner="o" * 61)
+        self.assertIn("limit 60", str(ctx.exception))
+
+    def test_finish_step_keeps_full_did(self):
         plan = support.small_plan()
-        with self.assertRaises(PlanError):
-            pvmodel.finish_step(plan, "S1", {"did": "d" * 241}, {}, NOW)
+        pvmodel.finish_step(plan, "S1", {"did": "d" * 241, "checks": []}, {}, NOW)
+        self.assertEqual(pvmodel.find_step(plan, "S1")["did"], "d" * 241)
+        self.assertEqual(validate(plan), [])
 
     def test_decision_why_consequences_line_cap(self):
         plan = support.small_plan()

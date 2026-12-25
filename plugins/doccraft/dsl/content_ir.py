@@ -454,6 +454,9 @@ def build_document_from_ir(text: str, *, base_dir: str | Path | None = None) -> 
         theme_name=metadata.get("theme", "default"),
         page_size=metadata.get("page_size"),
         caption_size_pt=metadata.get("caption_size"),
+        body_font=metadata.get("body_font"),
+        body_size_pt=metadata.get("body_size"),
+        line_spacing=metadata.get("line_spacing"),
     )
     is_memo = metadata["archetype"] in ("memo", "decision_memo")
 

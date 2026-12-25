@@ -63,7 +63,7 @@ ALIGNMENT_TOLERANCE_IN = 0.03
 OVERLAP_TOLERANCE_IN = 0.02
 # How much of a contiguous body-zone band can go unused before it's a real finding, vs. normal
 # breathing room between rows.
-MAX_DEAD_BAND_IN = 1.0
+MAX_DEAD_BAND_IN = 1.0  # spacing limits are starting values from a few slides: they warn, never fail
 # Trailing space (after the last content, before the body zone's bottom edge) gets a much more
 # generous, WARN-only threshold than an internal gap — see check_dead_space's docstring.
 MAX_TAIL_GAP_IN = 2.0
@@ -600,7 +600,7 @@ def check_dead_space(boxes: list[Box]) -> list[dict]:
         cursor = max(cursor, e)
     if biggest_internal_gap > MAX_DEAD_BAND_IN:
         findings.append({
-            "level": "FAIL", "check": "dead_space", "tag": "-",
+            "level": "WARN", "check": "dead_space", "tag": "-",
             "detail": f"a {biggest_internal_gap:.2f}in unused vertical band starting at {biggest_internal_gap_at:.2f}in ({biggest_internal_gap / BODY_H_IN:.0%} of the body zone), BETWEEN two content elements — likely a positioning bug, not intentional spacing",
         })
 
@@ -652,7 +652,7 @@ def check_pre_banner_gap(boxes: list[Box]) -> list[dict]:
     gap = banner.top - content_bottom
     if gap > MAX_PRE_BANNER_GAP_IN:
         return [{
-            "level": "FAIL", "check": "pre_banner_gap", "tag": "footer_banner",
+            "level": "WARN", "check": "pre_banner_gap", "tag": "footer_banner",
             "detail": f"{gap:.2f}in of empty space between the last content ({content_bottom:.2f}in) and the closing banner ({banner.top:.2f}in) — likely means this slide has less supporting content than its neighbors, not that the spacing is wrong; add scoped content or reconsider what belongs on this slide",
         }]
     return []

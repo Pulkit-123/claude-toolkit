@@ -23,7 +23,7 @@ General lessons from a long real deck that came out well on the first full build
 4. **A very small palette where colour means a role**; phase colours repeat across the deck.
 5. **A thin set of helpers placed by explicit coordinates and data-to-inches scales.** Native charts
    where the audience may edit the data or an axis matters.
-6. **Standing writing rules on every slide**: one or two points, a conclusion headline of at most two
+6. **Starting values for writing on each slide** (change them to suit the audience and the brief; judge legibility on the rendered slide): one or two points, a conclusion headline of at most two
    lines, small source footnote, body 11-13 pt, key numbers 26-30 pt, method shown as clear steps.
 7. **A short render loop**: build, render, view a contact sheet, fix.
 8. **A PowerPoint safety pass last, presenter material kept apart**: speaker notes hold the talk track;

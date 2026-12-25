@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from pvtext import esc
+from pvmodel import SHORT_CAP, TEXT_CAP
+from pvtext import esc, shown
 
 HEADS = ("#", "Step", "Reasoning", "Finding / output")
 FINISHED = ("done", "skipped")
 
 
 def _row(number: int, step: dict) -> str:
-    what = f"<b>{esc(step['title'])}</b>" + (f"<div>{esc(step['did'])}</div>" if step["did"] else "")
-    cells = (str(number), what, esc(step.get("why", "")) or "<span class='muted'>not recorded</span>",
-             esc(step["result"]) or "<span class='muted'>not yet</span>")
+    what = f"<b>{shown(step['title'], SHORT_CAP)}</b>" + (f"<div>{shown(step['did'], TEXT_CAP)}</div>" if step["did"] else "")
+    cells = (str(number), what, shown(step.get("why", ""), TEXT_CAP) if step.get("why") else "<span class='muted'>not recorded</span>",
+             shown(step["result"], TEXT_CAP) if step["result"] else "<span class='muted'>not yet</span>")
     return "<tr>" + "".join(f"<td data-l='{label}'>{cell}</td>" for label, cell in zip(HEADS, cells, strict=True)) + "</tr>"
 
 
@@ -35,5 +36,5 @@ def render_weak_spots(plan: dict) -> str:
     spots = plan.get("weak_spots", [])
     if not spots:
         return ""
-    items = "".join(f"<li>{esc(s)}</li>" for s in spots)
+    items = "".join(f"<li>{shown(s, TEXT_CAP)}</li>" for s in spots)
     return f"<details class='weak' data-k='weak'><summary>Weak spots ({len(spots)})</summary><ul>{items}</ul></details>"

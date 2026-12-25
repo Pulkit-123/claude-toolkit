@@ -19,8 +19,8 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(step["why"], "because")
         pvmodel.finish_step(plan, "S4", {"did": "d", "result": "r", "checks": []}, {}, NOW)
         self.assertEqual(step["why"], "because")
-        with self.assertRaises(PlanError):
-            pvmodel.add_step(plan, "P1", "Long", [], NOW, why="x" * (pvmodel.TEXT_CAP + 1))
+        pvmodel.add_step(plan, "P1", "Long", [], NOW, why="x" * (pvmodel.TEXT_CAP + 1))
+        self.assertEqual(pvmodel.find_step(plan, "S5")["why"], "x" * (pvmodel.TEXT_CAP + 1))
         self.assertEqual(pvmodel.validate(plan), [])
 
     def test_files_and_weak_spots(self):

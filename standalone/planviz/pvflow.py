@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from pvlogic import added_later, headline, phase_done
-from pvmodel import find_decision
+from pvmodel import SHORT_CAP, TEXT_CAP, find_decision
 from pvtable import render_step_table
-from pvtext import WORDS, esc, time_tag
+from pvtext import WORDS, clipped, esc, full_details, shown, time_tag
 
 STALE_TEXT = "Changed since finished, worth re-checking"
 
@@ -27,7 +27,7 @@ def need_item(dec: dict) -> str:
     text = _note(dec)
     note = f"<div class='muted'>{text}</div>" if text else ""
     return (
-        f"<li>{esc(dec['what'])} <small class='id'>{esc(dec['id'])}</small>"
+        f"<li>{shown(dec['what'], SHORT_CAP)} <small class='id'>{esc(dec['id'])}</small>"
         f"<div>My suggestion: <b>{rec}</b></div>{note}</li>"
     )
 
@@ -49,13 +49,13 @@ def _checks_html(step: dict) -> str:
 def _step_body(plan: dict, step: dict) -> str:
     parts = [f"<p><b>Status</b> {WORDS[step['status']]}</p>"]
     if step["did"]:
-        parts.append(f"<p><b>Did</b> {esc(step['did'])}</p>")
+        parts.append(f"<div><b>Did</b> {shown(step['did'], TEXT_CAP)}</div>")
     if step["result"] and step["status"] not in ("blocked", "superseded"):
-        parts.append(f"<p><b>Result</b> {esc(step['result'])}</p>")
+        parts.append(f"<div><b>Result</b> {shown(step['result'], TEXT_CAP)}</div>")
     parts.append(_checks_html(step))
     for dec_id in step["decisions"]:
         dec = find_decision(plan, dec_id)
-        parts.append(f"<p><b>Question</b> {esc(dec['what'])} <small class='id'>{esc(dec_id)}</small> ({esc(dec['status'])})</p>")
+        parts.append(f"<div><b>Question</b> {shown(dec['what'], SHORT_CAP)} <small class='id'>{esc(dec_id)}</small> ({esc(dec['status'])})</div>")
     return "".join(parts) or "<p class='muted'>Nothing recorded yet.</p>"
 
 
@@ -73,20 +73,20 @@ def replaced_note(step: dict) -> str:
     if step["status"] != "superseded":
         return ""
     by = f" by {esc(step['superseded_by'])}" if step.get("superseded_by") else ""
-    why = f": {esc(step['result'])}" if step["result"] else ""
+    why = f": {shown(step['result'], TEXT_CAP)}" if step["result"] else ""
     return f"<span class='replaced'>Replaced{by}{why}</span>"
 
 
 def _rows(plan: dict, step: dict, flag: str) -> str:
     word = headline(plan, step)
     word_html = f"<span class='word'>{word}</span>" if word else ""
-    row1 = f"<span class='r1'><span class='title'>{esc(step['title'])}</span>{word_html}{flag}</span>"
+    row1 = f"<span class='r1'><span class='title'>{shown(step['title'], SHORT_CAP)}</span>{word_html}{flag}</span>"
     when = f"<span class='when'>updated {time_tag(step['updated'])}</span>" if step.get("updated") else ""
     after = f"<span class='after'>after {esc(', '.join(step['depends']))}</span>" if step["depends"] else ""
     row2 = f"<span class='r2'>{when}{after}{replaced_note(step)}<small class='id'>{esc(step['id'])}</small></span>"
     why = ""
     if step["status"] == "blocked" and step["result"]:
-        why = f"<span class='r3 why'>{esc(step['result'])}</span>"
+        why = f"<span class='r3 why'>{shown(step['result'], TEXT_CAP)}</span>"
     return row1 + row2 + why
 
 
@@ -129,7 +129,7 @@ def render_stage(plan: dict, phase: dict, number: int, is_current: bool, stale: 
     steps = "".join(render_step(plan, s, stale) for s in phase["steps"])
     return (
         f"<details class='phase'{is_open} data-k='{esc(phase['id'])}'><summary>"
-        f"<span class='sh'>Stage {number}: {esc(phase['title'])}"
+        f"<span class='sh'>Stage {number}: {clipped(phase['title'], SHORT_CAP)}"
         f"<span class='count'>{done} of {len(live)} done</span></span>{_stage_marks(phase, stale)}</summary>"
-        f"{render_step_table(phase)}<ol class='flow'>{steps}</ol></details>"
+        f"{full_details(phase['title'], SHORT_CAP, 'Full stage title')}{render_step_table(phase)}<ol class='flow'>{steps}</ol></details>"
     )

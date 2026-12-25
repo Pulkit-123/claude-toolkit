@@ -21,7 +21,7 @@ This skill adds real overhead (extra file reads, extra constraints in context) f
 
 **The moment this skill triggers, read these three files in ONE batched/parallel tool call (not three sequential ones) — they're small and they always apply:**
 
-1. `reference/constitution.md` — universal voice/style rules (banned words and phrases, sentence rhythm, em-dash policy, precision-over-polish), plus the fidelity axis, the conviction/stance dial, and the precedence order for when rules collide.
+1. `reference/constitution.md` — universal voice/style rules (watched words and phrases, sentence rhythm, em-dash policy, precision-over-polish), plus the fidelity axis, the conviction/stance dial, and the precedence order for when rules collide.
 2. `reference/modes.md` — which of the five interaction modes applies (direct/quick, draft-then-discuss, edit-in-place, critique/review, ingest-external) and what that mode changes about process.
 3. `reference/register-and-depth.md` — which of the six tone registers applies, and how deep/technical/jargon-dense the piece should be, independent of register.
 

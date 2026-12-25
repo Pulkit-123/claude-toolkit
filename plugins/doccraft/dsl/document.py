@@ -42,9 +42,32 @@ _BOOKMARK_RE = re.compile(r"^[A-Za-z]\w{0,39}$")
 _KEEP_TOGETHER_MAX_ROWS = 20
 
 
+DEFAULT_BODY_FONT = "Times New Roman"  # the default theme's font
+BODY_STYLES = ("Normal", "Quote", "Intense Quote", "List Bullet", "List Number")
+FONT_STYLES = BODY_STYLES + ("Title", "Subtitle", "TOC Heading", "Caption") + tuple(f"Heading {n}" for n in range(1, 10))
+THEME_FONT_ATTRS = ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme")
+
+
+def _set_literal_font(style, font_name: str) -> None:
+    """Literal name on the style, with any theme font reference removed (a theme ref wins
+    in Word, so the name alone would be ignored). Same reason as scripts/build_default_theme.py."""
+    style.font.name = font_name
+    rfonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+    for attr in THEME_FONT_ATTRS:
+        rfonts.attrib.pop(qn(attr), None)
+
+
+def _in_range(key, value, low, high, unit="") -> float:
+    number = float(value)
+    if not low <= number <= high:
+        raise ValueError(f"{key} must be between {low} and {high}{unit}, got {value}")
+    return number
+
+
 class DocumentBuilder:
     def __init__(self, theme_name: str = "default", *, page_size: str | None = None,
-                 caption_size_pt: float | None = None):
+                 caption_size_pt: float | None = None, body_font: str | None = None,
+                 body_size_pt: float | None = None, line_spacing: float | None = None):
         self.theme: Theme = load_theme(theme_name)
         # python-docx loads the whole package into memory, so the temp copy can go at once
         with tempfile.TemporaryDirectory(prefix="doccraft_") as tmp:
@@ -61,12 +84,39 @@ class DocumentBuilder:
                 raise ValueError(f"caption_size must be between 6 and 24 pt, got {caption_size_pt}")
             if "Caption" in [s.name for s in self.document.styles]:
                 self.document.styles["Caption"].font.size = Pt(size)
+        self.body_font = DEFAULT_BODY_FONT
+        self._apply_body_settings(body_font, body_size_pt, line_spacing)
         if page_size:
             key = str(page_size).lower()
             if key not in PAGE_SIZES:
                 raise ValueError(f"unknown page_size '{page_size}'. Available: {', '.join(PAGE_SIZES)}")
             section = self.document.sections[0]
             section.page_width, section.page_height = PAGE_SIZES[key]
+
+    def _apply_body_settings(self, body_font, body_size_pt, line_spacing) -> None:
+        """Only settings that were given change anything, so the house style stays the default."""
+        if body_font is not None:
+            self._set_body_font(body_font)
+        if body_size_pt is not None:
+            size = _in_range("body_size", body_size_pt, 6, 24, " pt")
+            for style in self._styles(BODY_STYLES):
+                style.font.size = Pt(size)
+        if line_spacing is not None:
+            spacing = _in_range("line_spacing", line_spacing, 1.0, 3.0)
+            for style in self._styles(BODY_STYLES):
+                style.paragraph_format.line_spacing = spacing
+
+    def _set_body_font(self, body_font) -> None:
+        if not isinstance(body_font, str) or not body_font.strip():
+            raise ValueError(f"body_font must be a font name, got {body_font!r}")
+        self.body_font = body_font.strip()
+        for style in self._styles(FONT_STYLES):
+            _set_literal_font(style, self.body_font)
+
+    def _styles(self, names):
+        """The named styles that this theme actually has."""
+        present = {s.name for s in self.document.styles}
+        return [self.document.styles[name] for name in names if name in present]
 
     # -- cover / front matter -------------------------------------------------
 

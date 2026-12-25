@@ -16,9 +16,9 @@ from pvlogic import (
     pending_questions,
     story,
 )
-from pvmodel import DEFAULT_OWNER
+from pvmodel import DEFAULT_OWNER, SHORT_CAP
 from pvtable import render_weak_spots
-from pvtext import esc, friendly_time, time_tag
+from pvtext import esc, friendly_time, shown, time_tag
 
 HINT = 'Reply in chat, e.g. "{id}: yes" or "go with your suggestion on all"'
 SUGGESTION_WORDS = {"my suggestion", "your suggestion", "the suggestion", "suggestion"}
@@ -44,7 +44,7 @@ def _chose(dec: dict) -> str:
     change = " Change it?" if dec.get("risk") == "reversible" else ""
     if dec.get("source") == "default":
         return f"Went with my suggestion on {time_tag(dec['answered_at'])}.{change}"
-    return f"You chose {esc(answer_text(dec))}, {time_tag(dec['answered_at'])}.{change}"
+    return f"You chose {shown(answer_text(dec), SHORT_CAP)}, {time_tag(dec['answered_at'])}.{change}"
 
 
 def render_decided(plan: dict) -> str:
@@ -53,7 +53,7 @@ def render_decided(plan: dict) -> str:
     if not answered:
         return ""
     rows = "".join(
-        f"<li>{esc(d['what'])} <small class='id'>{esc(d['id'])}</small> &mdash; {_chose(d)}</li>"
+        f"<li>{shown(d['what'], SHORT_CAP)} <small class='id'>{esc(d['id'])}</small> &mdash; {_chose(d)}</li>"
         for d in reversed(answered[-3:])
     )
     return f"<section class='decided'><h2>Decided</h2><ul>{rows}</ul></section>"
@@ -62,10 +62,10 @@ def render_decided(plan: dict) -> str:
 def _decision_row(dec: dict) -> str:
     ident = f"<small class='id'>{esc(dec['id'])}</small>"
     if dec["status"] == "superseded":
-        return f"<li><span class='old'>{esc(dec['what'])}</span> {ident} <span class='muted'>Replaced by {esc(dec['superseded_by'])}</span></li>"
+        return f"<li><span class='old'>{shown(dec['what'], SHORT_CAP)}</span> {ident} <span class='muted'>Replaced by {esc(dec['superseded_by'])}</span></li>"
     if dec["status"] == "answered":
-        return f"<li>{esc(dec['what'])} {ident} <span class='muted'>{_chose(dec)}</span></li>"
-    return f"<li>{esc(dec['what'])} {ident} <span class='muted'>waiting for you. My suggestion: {esc(dec['recommended'] or 'none')}</span></li>"
+        return f"<li>{shown(dec['what'], SHORT_CAP)} {ident} <span class='muted'>{_chose(dec)}</span></li>"
+    return f"<li>{shown(dec['what'], SHORT_CAP)} {ident} <span class='muted'>waiting for you. My suggestion: {esc(dec['recommended'] or 'none')}</span></li>"
 
 
 def render_decisions(plan: dict) -> str:
@@ -122,10 +122,10 @@ def _render_progress(plan: dict) -> str:
     c = counts(plan)
     index, phase = current_phase(plan)
     pct = round(100 * c["done"] / c["total"]) if c["total"] else 0
-    where = f"Stage {index} of {len(plan['phases'])}: {esc(phase['title'])}" if phase else "No stages yet"
+    where = f"Stage {index} of {len(plan['phases'])}: {shown(phase['title'], SHORT_CAP)}" if phase else "No stages yet"
     skipped = f", {c['skipped']} skipped" if c["skipped"] else ""
     return (
-        f"<section class='prog'><p class='goal'>{esc(plan['goal'])}</p>"
+        f"<section class='prog'><div class='goal'>{shown(plan['goal'], SHORT_CAP)}</div>"
         f"<div>{where} &middot; {c['done']} done, {c['planned']} planned{skipped}</div>"
         f"<div class='bar'><i style='width:{pct}%'></i></div>"
         "</section>"
