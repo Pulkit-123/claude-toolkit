@@ -10,9 +10,9 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: works (the author uses it) · Windows: should work (text files only), not tested |
 | Needs | Claude Code with web search and web fetch. No keys or extra packages |
-| Version | 0.2.0 |
+| Version | 0.2.1 |
 
-This is the author's current version with personal examples removed; an update is pending.
+This is the author's current version with personal examples removed.
 
 ## What it does
 

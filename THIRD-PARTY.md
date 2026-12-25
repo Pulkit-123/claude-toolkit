@@ -1,6 +1,6 @@
 # Built on other people's tools
 
-Nothing below is copied into this repo (apart from the two items in [NOTICE.md](NOTICE.md)). Each tool is installed from its own source, keeps its own licence, and is used by calling it, never by modifying it. This page says what each one is, why it is wired in, how, and how to install it.
+Nothing below is copied into this repo (apart from the items listed in [NOTICE.md](NOTICE.md)). Each tool is installed from its own source, keeps its own licence, and is used by calling it, never by modifying it. This page says what each one is, why it is wired in, how, and how to install it.
 
 ## Checkers used by the code quality tools
 
@@ -26,11 +26,11 @@ Used by [Code quality gate](standalone/buildkit). Install all with `pip install 
 | [PyMuPDF](https://github.com/pymupdf/PyMuPDF) | doccraft, slidecraft | Page previews and checks when poppler is absent. **AGPL or commercial licence**: see [NOTICE.md](NOTICE.md) | same |
 | [LibreOffice](https://www.libreoffice.org/) (optional program) | doccraft, slidecraft | Turns Word and PowerPoint files into pages so layout can be checked | macOS `brew install --cask libreoffice`; Windows `winget install TheDocumentFoundation.LibreOffice` |
 | [Python-Markdown](https://github.com/Python-Markdown/markdown) | chat-export | Render chat text | Bundled in `standalone/chat-export/app/vendor/` with its notice |
+| [poppler](https://poppler.freedesktop.org/) (GPL program) | casecraft (needed); doccraft, slidecraft (optional) | Reads PDF text and draws page images | macOS `brew install poppler`; Windows: see the casecraft README |
 | [notebooklm-py](https://github.com/teng-lin/notebooklm-py) | course-notebook | The unofficial `notebooklm` command that creates notebooks and uploads files. It uses undocumented Google interfaces and can break | `uv tool install "notebooklm-py[browser]"` |
 | [Copier](https://github.com/copier-org/copier) | modular-python-starter | Generates a project from the template | `pipx install copier` or `pip install copier` |
 | [uv](https://github.com/astral-sh/uv) | gemini-second-opinion | Fetches Python and the packages the plugin's server needs | `brew install uv`; Windows `winget install --id=astral-sh.uv -e` |
 | Gemini, Mistral, Groq, Cohere, Cloudflare, OpenRouter (outside services) | gemini-second-opinion | Independent second opinions. Prompts leave your computer: read the privacy table in its README | Your own keys; see its README |
-
 | [Playwright](https://github.com/microsoft/playwright) (Apache-2.0), [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) | stresskit | Drive the browser and check accessibility | `npm install` in the tool folder, then `npx playwright install chromium` |
 | [Google Antigravity](https://antigravity.google) command line `agy` | agy-link | The second coding agent. Your project files go to Google | Install and sign in yourself |
 | [Cloudflare Workers](https://workers.cloudflare.com/) and GitHub (outside services) | bugbutton (upload only) | Receive reports and file them as issues | Your own accounts; see its SETUP.md |

@@ -60,6 +60,7 @@ hook_recent_minutes = 45
 hook_skip_folders = ["legacy"]
 min_confidence = 80
 skip = ["vulture"]
+test_dirs = ["app", "tools"]   # optional: run the tests in each of these folders
 ```
 
 ## Credit

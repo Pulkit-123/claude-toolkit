@@ -12,6 +12,7 @@ LMS Sync has its own home, because installed copies update themselves from there
 - Signs in to Moodle with your own school account.
 - Lets you choose what to sync.
 - Syncs daily into local folders.
+- Keeps the folders on a Moodle course page, including sub-folders (from release 1.0.5, for new downloads).
 - Shows deadlines and announcements.
 
 It is an unofficial helper for students using Moodle. It runs on macOS and Windows, and its automated checks run on both. Follow the install steps on the page above.

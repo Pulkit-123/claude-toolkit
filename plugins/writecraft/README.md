@@ -10,9 +10,9 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: works (the author uses it) · Windows: should work (text files only), not tested |
 | Needs | Claude Code only. No keys, accounts or packages |
-| Version | 0.2.1 |
+| Version | 0.3.0 |
 
-This is the author's current version with personal examples removed; an update is pending.
+This is the author's current version with personal examples removed.
 
 ## What it does
 

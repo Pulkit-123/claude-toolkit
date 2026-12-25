@@ -10,12 +10,13 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: tested · Windows: fixed for Windows, not tested on Windows |
 | Needs | Python 3.10+ and a few Python packages; LibreOffice optional for previews |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 
 ## What it does
 
 - Builds styles, a table of contents, page numbers, numbered captions and cross-references.
 - Adds lists, tables, callout boxes, landscape pages and appendices.
+- Writes footnotes and native Word equations (`$...$`, `$$...$$`).
 - Validates the file, renders page previews, and checks the page count and font.
 - Lets you set the caption size in the front matter: `caption_size`, 6 to 24 pt, default 11 (same as body text).
 - Does not write the content for you and does not edit existing Word files.

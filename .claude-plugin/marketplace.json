@@ -4,12 +4,27 @@
     "name": "Pulkit Agrawal (Pulkit-123)",
     "url": "https://github.com/Pulkit-123"
   },
-  "description": "Claude Code tools for writing, research, Word documents, slide decks and second opinions.",
-  "version": "1.4.0",
+  "description": "Claude Code tools for writing, research, Word documents, slide decks, case preparation, app building and second opinions.",
+  "version": "1.5.0",
   "metadata": {
     "pluginRoot": "./plugins"
   },
   "plugins": [
+    {
+      "name": "casecraft",
+      "displayName": "Casecraft",
+      "description": "Prepares a business school case into notes with page references, workings and both sides, and checks the figures.",
+      "source": "./plugins/casecraft",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pulkit Agrawal (Pulkit-123)"
+      },
+      "keywords": [
+        "skill",
+        "case-study",
+        "mba"
+      ]
+    },
     {
       "name": "doccraft",
       "displayName": "Doccraft",

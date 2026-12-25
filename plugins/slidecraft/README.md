@@ -10,9 +10,9 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: works (tested) · Windows: experimental, should work, not tested |
 | Needs | Python 3.10+, four Python packages, LibreOffice for slide images |
-| Version | 0.2.2 |
+| Version | 0.2.4 |
 
-An update of this tool is still pending. On Windows, ask your Claude to check it on your computer before relying on it.
+On Windows, ask your Claude to check it on your computer before relying on it.
 
 ## What it does
 

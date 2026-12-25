@@ -2,7 +2,7 @@
 
 # claude-toolkit
 
-**Free, open-source plugins, skills and Python tools that make Claude Code better: Word and PowerPoint files, writing and research rules, a code quality gate for AI-written code, and less token waste.** MIT licensed. Built on a Mac; take only the tools you want.
+**Free, open-source plugins, skills and Python tools that make Claude Code better: Word and PowerPoint files, case preparation, app building, writing and research rules, a code quality gate for AI-written code, and less token waste.** MIT licensed. Built on a Mac; take only the tools you want.
 
 ## Start in one minute
 
@@ -14,9 +14,7 @@ Or download or clone the repo, open the folder in Claude Code and say: "Read CLA
 
 ## What is in it
 
-![An earlier map of the toolkit; newer tools are only in the tables below](docs/assets/repo/repo-tool-map.png)
-
-The map is from before flowcraft and the newest tools; the tables below are the full list.
+![Map of the 22 tools in six groups; the tables below list the same tools](docs/assets/repo/repo-tool-map.png)
 
 ![How the toolkit fits together](docs/assets/repo/repo-how-it-fits-together.png)
 
@@ -38,6 +36,7 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 |---|---|---|---|---|
 | [doccraft](plugins/doccraft) | Structured Word documents with contents, captions and cross-references | Works | Fixed, not tested | Python 3.10+; LibreOffice optional |
 | [slidecraft](plugins/slidecraft) | Designed PowerPoint decks, with a layout check | Works | Experimental | Python 3.10+, LibreOffice |
+| [casecraft](plugins/casecraft) | Notes on a business school case, with page references and checked figures; check your course's AI rules first | New; used on two cases | Not tested | Python 3, poppler |
 
 ### Building apps and sites
 
@@ -98,7 +97,8 @@ Not copied here: install them from their authors.
 
 ```
 plugins/      Claude Code plugins, installed with /plugin
-              doccraft  flowcraft  gemini-second-opinion  researchcraft  slidecraft  writecraft
+              casecraft  doccraft  flowcraft  gemini-second-opinion  researchcraft
+              slidecraft  writecraft
 standalone/   Plain folders of files, no install step
               addon-switcher  agy-link  bugbutton  buildkit  chat-export  cleancheck
               course-notebook  gamefeel  instinct-link  lms-sync  modular-python-starter
@@ -113,7 +113,7 @@ THIRD-PARTY.md   Outside tools used, with sources and install steps
 
 ## Install
 
-**Plugins** (the five in the plugins folder), inside Claude Code:
+**Plugins** (the seven in the plugins folder; swap `doccraft` for the one you want), inside Claude Code:
 
 ```
 /plugin marketplace add Pulkit-123/claude-toolkit

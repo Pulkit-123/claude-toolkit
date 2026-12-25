@@ -8,7 +8,7 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: written there · Windows: not tested |
 | Needs | Claude Code. Python 3 for `shape`'s scripts. Web search for references |
-| Version | 0.1.1 |
+| Version | 0.1.2 |
 
 **New and lightly tested:** the scripts have tests; the skills have had one trial on a copy of a small web portal, not yet a full build from scratch.
 

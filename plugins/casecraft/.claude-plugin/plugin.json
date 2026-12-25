@@ -1,0 +1,11 @@
+{
+  "name": "casecraft",
+  "displayName": "Casecraft",
+  "description": "Prepares a business school case: section-by-section walkthrough, the deciding facts with page references, exhibits explained, workings and both sides of the argument, with a check that pages and figures exist.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Pulkit Agrawal (Pulkit-123)"
+  },
+  "license": "MIT",
+  "keywords": ["skill", "case-study", "mba"]
+}

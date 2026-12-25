@@ -10,7 +10,7 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: tested (see below) · Windows: fixed for Windows, not tested on Windows |
 | Needs | Claude Code (recent), uv, and a free Gemini API key |
-| Version | 0.5.0 |
+| Version | 0.5.1 |
 
 **Warning: this plugin sends prompts to outside services.** See "What leaves your computer" below before using it.
 
