@@ -21,6 +21,10 @@
 | Real app: job tracker (React) | grep-jobs (natelee3) | https://github.com/natelee3/grep-jobs | Saved-jobs dashboard with card and detail views and "applied" marking; needs FindWork API key | No licence file, so reuse of code is not permitted; last push 2021 | Yes (repo page 200 and API) |
 | Real app: job board (Next.js) | mploy-app (monashcoding) | https://github.com/monashcoding/mploy-app (now redirects to https://github.com/monashcoding/jobs-board) | URL-driven search and filters on a Next.js App Router job board | MIT per search snippet only | No: API lookup returned nothing; not read |
 
+## Writing down a design system
+
+[awesome-design-md](https://github.com/VoltAgent/awesome-design-md): examples that explain design intent, specify components and name what not to do. Read for the method; do not import their palettes or token tables, and check each entry's terms: the repository root is MIT, but some entries (Pro files, community examples) have their own. Samples do not replace the state checks.
+
 ## Top 5 picks
 
 1. **shadcn/ui blocks** for the app shell, sidebar and dashboard (MIT, copy-friendly).

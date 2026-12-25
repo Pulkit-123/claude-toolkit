@@ -7,15 +7,21 @@ description: Use whenever anything a person uses is being built, changed, restyl
 
 **Load `user-flow` first** if it is installed and not yet loaded: it settles the journey, states and names that these rules then draw.
 
-These are the UI rules for every project. A screen that works but has no structure cannot be fixed by feedback: there is nothing to point at.
+A screen that works but has no structure cannot be fixed by feedback: there is nothing to point at. This gives it one.
 
-**A rule needs a number, a binary check or a named token.** If you cannot fail it, it is not a rule. Apply that test to everything here, and to anything added later.
+**Three kinds of rule. Never present one as another.**
 
-**Precedence.** These beat your default taste. An explicit instruction from the user beats them: do what was asked, and say in one line which rule you broke. Never silently.
+| Kind | What it is | If not met |
+|---|---|---|
+| **Gate** | Section 12A: evidence, safety, accessibility, working states | A fail. Fix it, or report it as failing |
+| **Brief** | What the user or this project asked for now | A fail against the brief. A newer request replaces an older one |
+| **Default** | Every other number, colour, layout and component here, including ones taken from the user's past preferences | Not a fail. Change it when the brief, template, platform or content calls for it, and say what changed and why in one line |
 
-**Two passes before code.** First name the tokens and the layout in a few lines: which screen and route, what goes in the content column and what in the side panel, which components. Then read that back against the brief and cut whatever reads like the generic default for that kind of page. Only then build.
+"Easier to build" is not a reason to drop a default. A default being measurable does not make it a gate. A number cites its source (brief, or a named standard) or it is a suggested default.
 
-**Before saying it is done**, run the checklist in section 12 and paste the result.
+**Two passes before code.** First name the tokens and the layout in a few lines: which screen and route, what goes in the content column and what in the side panel, which components, the screen's visual anchor and how dense it is. Then read that back against the brief and cut whatever reads like the generic default for that kind of page. Show the user the choices they are likely to want to change (theme, density, type, colour, template). Only then build.
+
+**Before saying it is done**, run section 12 and paste the result.
 
 ## 0. Read these for what you are building
 
@@ -37,7 +43,7 @@ A new project, or a new app inside one, never starts from a blank page. Before a
 1. **You choose it; do not ask the user to pick.** Match the app type (dashboard, portal, landing page, mobile app) and the stack. A new web app with no stack yet: React, Tailwind, shadcn/ui and its blocks. An existing project keeps its stack and look.
 2. It is finished (real screens, not a bare scaffold), from the official or a widely used source, under a licence that allows this use. Open it and look at it before choosing.
 3. Say its name, link and licence in one line. Get a yes before downloading, then pin the version and keep a local copy.
-4. **The template's look wins.** Its spacing, type, colour, radius and effects are the system; sections 2 and 4 to 7 fill only what it does not cover, and checklist lines 3, 4, 5 and 12 are n/a for what it ships. States, accessibility and small screens (lines 7 to 11) still apply.
+4. **The template's look wins.** Its spacing, type, colour, radius and effects are the system; sections 2 and 4 to 7 fill only what it does not cover. The gates in 12A still apply.
 
 If nothing suitable exists, say so in one line and build from section 14 or the stack's component library.
 
@@ -47,13 +53,13 @@ Each of these was missing from a first pass on a real app and had to be asked fo
 
 1. **Existing app: work on a copy**, screenshot it first, and apply to the real one only on a yes. Before applying, check the real files have not changed since the copy.
 2. **Every route gets the look**, not only the main one. A route left out is named in the report.
-3. **Light and dark**, following the system, with an Auto / Light / Dark control.
+3. **Theme:** as section 6.
 4. **Short top:** at most a header and one search or action row before the first item. Counts, run times and warnings sit behind one control that says when there is a warning.
 5. **What the person scans by leads the item** (a company, a sender, a name), in bold ink, never one grey fact among others. Titles wrap; they are not cut.
 6. **Stress test before done:** very long and empty values, offline, server error, missing data, 320px, and the largest real list. Time drawing and first load before and after; a slowdown is a fail.
 7. **Visual review:** every route at phone and desktop width in both themes, plus its panels and dialogs. Report what was not looked at.
 
-## 1. The tells you are rejecting
+## 1. The tells to avoid by default
 
 Generated pages converge on the same few looks. These read as machine-made:
 
@@ -64,7 +70,7 @@ Generated pages converge on the same few looks. These read as machine-made:
 - Tracked all-caps eyebrows, `A · B · C` meta strings, monospace micro-labels.
 - An arrow on every link, emoji as icons, a tagline under every heading.
 
-Any of these is right for some brief. When the brief asks for one, do it and say that is why. The default never is.
+Any of these is right for some brief. When the brief or template asks for one, do it and say so.
 
 ## 2. The shell
 
@@ -93,7 +99,7 @@ Charts: at most five series, the accent plus greys (or one palette picked with `
 
 ## 4. Spacing
 
-Base unit 4px. These values and no others:
+Suggested scale, base 4px:
 
 **4, 8, 12, 16, 24, 32, 48, 64, 96**
 
@@ -104,11 +110,11 @@ Base unit 4px. These values and no others:
 | Between cards | 16 or 24 |
 | Between sections | 48 or 64 |
 
-Related things sit 8 or 12 apart, unrelated things 24 or more: the gap between groups is at least twice the gap inside one. That ratio is the only thing telling the eye what belongs together, so 18px is a third rhythm nobody chose. Use `gap` on the parent or `margin-bottom` on the child, never both.
+Related things sit 8 or 12 apart, unrelated things 24 or more: the gap between groups is at least twice the gap inside one. That ratio tells the eye what belongs together; a stray 18px reads as a third rhythm. Use `gap` on the parent or `margin-bottom` on the child, never both.
 
 ## 5. Type
 
-Four sizes, two weights. Nothing else.
+Suggested: four sizes, two weights.
 
 | Size / line | Used for |
 | --- | --- |
@@ -117,8 +123,9 @@ Four sizes, two weights. Nothing else.
 | 20 / 28 | Section headings, card titles |
 | 28 / 36 | The page title |
 
-- Weights **400 and 600 only**. 600 for the page title, section headings, item names and numbers that carry meaning.
-- One h1 per page, headings step down a level at a time, paragraphs max 65 characters. No text under 14px, no all-caps, no letter-spacing. Sizes come from a token, never an inline `fontSize`.
+- Weights 400 and 600. 600 for the page title, section headings, item names and numbers that carry meaning.
+- One h1 per page, headings step down a level at a time, lines of running text max 65 characters (`65ch`). No text under 14px, no all-caps. Sizes come from a token, never an inline `fontSize`.
+- A brief may add to this: for example one display size (40px or more) on a landing page, tracked at -0.01em.
 
 ## 6. Colour
 
@@ -134,16 +141,18 @@ One accent, neutrals for everything else, semantic colour only for state.
 - A card gets a hairline border **or** a tint, not both, and no shadow. The only shadow is one soft shadow on an overlay.
 - Body text at least 4.5:1 against its background, large text at least 3:1. The edge of a control (input, secondary button) is `--line-ui` at 3:1; `--line` is only for decorative hairlines. Check it, do not eyeball it.
 
-Light only unless asked or the platform expects dark; if both exist, check contrast in both. Anything that moves respects `prefers-reduced-motion`.
+**Theme:** light and dark following the system, with an Auto / Light / Dark control, unless the brief, template or platform says otherwise. Check contrast in each theme shipped. `ui.css` has both; `data-theme="light"` or `"dark"` on `<html>` forces one.
 
 ## 7. Components
 
 Do not hand-roll a control that a library already has. React with Tailwind: add shadcn/ui once. Plain HTML: one `ui.css` (section 14) and no page-specific control styles.
 
 - Three button variants: primary, secondary, ghost. One primary per screen.
-- Controls 36px tall with a mouse, 32px compact, at least 44px on touch screens (`ui.css` does this), 8px radius, 12px horizontal padding, a 2px accent focus ring at 2px offset, never `outline: none` without a replacement.
+- Controls 36px tall with a mouse, 32px compact, 8px radius, 12px horizontal padding, a 2px accent focus ring at 2px offset, never `outline: none` without a replacement.
 - A label above every input; a placeholder is never the only label.
-- 44px minimum target on touch screens (48dp on Android). One icon set, no icon-only button without a label.
+- **Visible size and hit area are separate.** On touch, default to a 44px hit area on the web, 44pt on iPhone, 48dp on Android (platform guidance; `ui.css` does it by height). A lighter-looking control keeps the hit area through padding, and hit areas do not overlap. The gate is lower: 12A line 6.
+- One icon set; an icon-only button needs an accessible name.
+- Specify a component by its states and the tempting mistake, e.g. **Save button:** default, hover, focus, busy, done, failed. Not: a toast reading "Saved" before the server answered.
 
 ## 8. States
 
@@ -185,27 +194,27 @@ Same discipline, Material 3, dp.
 
 ## 12. The checklist
 
-In a review with no code change, lines 1 to 3 are n/a. Lines 6 to 11 are the floor and cannot be waived. The rest can be, with the reason written next to the result.
+A line passes only on rendered evidence taken after the last change: a screenshot, computed style, measured size or real output. Source code is not evidence, and "fixed" without a new screenshot is a fail. Each gate gets one status: **passed, failed, not checked or n/a**. A gate checked only in part (a route or theme missing) is not checked, never passed. Force each state to see it (empty the data, slow or stop the network). Screenshot every route at 390px and 1280px in each theme shipped (built-in browser; simulator or emulator for apps) and look; say which routes, themes and states were not checked.
 
-A line passes only on rendered evidence taken after the last change: a screenshot, computed style or real output. Source code is not evidence, and "fixed" without a new screenshot is a fail. Force each state to see it (empty the data, slow or stop the network).
+For non-web work, mark lines that cannot apply "n/a" with the reason, and check the platform file and the main-task walk in `flow.md`. In a review with no code change, line 1 is n/a.
 
-For non-web work, mark lines that cannot apply as "n/a" with the reason, and also check the platform file and the main-task walk in `flow.md`.
+### A. Gates
 
-Screenshot the rendered page at 390px and 1280px first (built-in browser; simulator or emulator for apps) and look at both. No screenshot, no pass: say what could not be checked. Then run every line, and paste the result as `Checklist: 13/13` or `Checklist: 11/13, failing 4 and 8`.
+1. Every new feature had a named home before code (a route, or a section, panel or dialog of the screen with the same job), and nothing was dumped on a page without one.
+2. The main task works end to end on the rendered page, and one failure path does too.
+3. Empty, loading, error and filled states exist wherever they can occur, with real content.
+4. Keyboard: everything usable, focus visible. Inputs have labels; images and icon buttons have names.
+5. Contrast: text 4.5:1, large text and control edges 3:1 (WCAG 2.2 AA, 1.4.3 and 1.4.11).
+6. Pointer targets meet WCAG 2.2 AA 2.5.8: at least 24x24 CSS px, unless an exception applies (enough spacing, an equivalent control on the same page, a link inline in text, an unstyled browser control, or a size that is essential or legally required). Name the exception used. A 44px touch default is a recommendation, not this test.
+7. At 390px and 1280px, with the longest realistic strings, nothing clips or scrolls sideways; web content reflows at 320px (WCAG 1.4.10).
+8. Motion respects `prefers-reduced-motion`.
+9. No secrets in shipped files; irreversible actions ask for confirmation first; a reversible one may offer undo instead.
 
-1. Every new feature had a named route or section before any code was written.
-2. Nothing was appended to a page without its own heading or route.
-3. Every padding, margin and gap is on the scale: I searched those properties in the diff for 10, 15, 18, 20, 30 and 40px and found none.
-4. No font size outside the four, no weight outside 400 and 600.
-5. Exactly one filled accent element, and it is the primary action.
-6. Every control is a library component or a wrapper around one.
-7. Every view has empty, loading, error and filled states, with real content in them.
-8. A visible focus ring, a label on every input, alt text on every image.
-9. At 390px and 1280px nothing clips, nothing scrolls sideways, the panel collapses.
-10. Body text contrast is at least 4.5:1.
-11. The longest realistic string in every row, title and button wraps instead of overflowing.
-12. No tell from section 1, unless the brief asked for it.
-13. **The squint test:** blurred or at 20% zoom, I can still name the primary element, the secondary element and the major groups, in order.
+### B. Defaults
+
+Sections 2 and 4 to 7, the section 1 tells, and the squint test (at 20% zoom the primary element, the secondary and the major groups can still be named). List only what departed and why; this is a report, not a score.
+
+Paste as: `Gates: 8 passed, 0 failed, 1 not checked (5: dark theme on /settings), 0 n/a. Defaults changed: compact 32px rows (brief: dense list).`
 
 ## 13. The same screen, twice
 
@@ -213,7 +222,7 @@ A job list. Same data, same features.
 
 **Bad:** search, filters, an eight-column table, one job's description inline, the saved list and an add-job form, all on one page, everything 14px at weight 400, gaps of 10, 15 and 18px, no states, and the primary action a form at the bottom.
 
-**Good:** `/jobs` lists, `/jobs/:id` reads one job, adding one is a dialog from the single accent button. Nav 64px, a 1040px column, filters in a 280px panel that becomes a sheet under 1280px. Rows 64px: name 16/600, company 14/400 in secondary ink, 8px inside a row, 12px between, one hairline, an empty state, skeleton rows, an error with Retry.
+**Good (one answer, using the defaults):** `/jobs` lists, `/jobs/:id` reads one job, adding one is a dialog from the single accent button. Nav 64px, a 1040px column, filters in a 280px panel that becomes a sheet under 1280px. Rows 64px: name 16/600, company 14/400 in secondary ink, 8px inside a row, 12px between, one hairline, an empty state, skeleton rows, an error with Retry.
 
 Not decoration: the good version decided what each region was for before it drew anything.
 
