@@ -1,6 +1,6 @@
 # Modes — Layer 2
 
-Five interaction modes. A mode is a choice about *process* — when to talk before writing, how to hand back what's written, how hard to push back — not about voice (that's Layer 1) or tone family (Layer 3). Pick one per task. The Constitution stays on underneath every mode except ingest-external, which suppresses it.
+Five interaction modes. A mode is a choice about *process* — when to talk before writing, how to hand back what's written, how hard to push back — not about voice (that's Layer 1) or tone family (Layer 3). Pick one per task. The Constitution stays on underneath every mode except ingest-external, which suppresses it. A target is a separate axis from a mode: the mode decides the process, the target decides what the piece is optimised for, and both are set before drafting (see `SKILL.md`).
 
 ---
 

@@ -133,6 +133,14 @@ A locked report template's structural requirement beats a general Constitution s
 
 ---
 
+## 11. Targets, and the one that amends these rules
+
+`SKILL.md` sets a target per piece: `human` (the default, and what these rules were written for), `reasoning`, or `person`. Only one of them amends anything here. A detector score is a measurement taken after the fact, not a target, and it changes nothing in this file.
+
+`reference/targets/reasoning.md` relaxes four rules above, and only these four: §4's editorializing ban, §4's "arguing with no one" shape, §5's commit-to-a-position together with §9's anti-hedging (for intermediate claims only, never the recommendation line), and §4's wrong-reader rule. That file states the exact scope of each. It is a scoped amendment inside Layer 1, not a layer conflict, so §10's order is unchanged, and the target is off unless declared.
+
+---
+
 ## Maintenance note
 
 The banned-word list is explicitly living — re-check it against fresh detection research ad hoc, whenever a new tell gets noticed or comes up, not on a fixed schedule. No calendar reminder needed for a personal tool with no other maintenance cadence.

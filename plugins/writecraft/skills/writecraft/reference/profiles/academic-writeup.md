@@ -5,7 +5,7 @@ Graded coursework: case analyses, valuation writeups, strategy assignments. Narr
 ## Corrections seen in real coursework (added 2026-12-09)
 - **Match the model the course gives you.** If a write-up looks machine-made, read the instructor's own files first and copy how they format and word their models, then draft.
 - **New answers join the existing format.** When adding to a multi-question file, reuse the earlier questions' format rather than default formatting; match only as far as needed for consistency.
-- **Do not over-justify a modelling choice.** State the approach in one line and move on.
+- **Do not over-justify a modelling choice.** State the approach in one line and move on. Where the grader is marking the reasoning itself, the `reasoning` target applies instead: one line on what the choice is, one line on why it beats the alternative you rejected, then move on.
 - **Sources as categorised bullet lists, not tables**, when references or data sources are requested.
 - **Exhibit markers keep the body font size, and line spacing matches the body.**
 
@@ -14,12 +14,6 @@ Graded coursework: case analyses, valuation writeups, strategy assignments. Narr
 - **Follow the assignment's suggested structure**; course terms can be sub-headings.
 - **Link course concepts without naming the class** (no "as discussed in class", lecture numbers or class examples).
 - **Plain language.** Case detail, exhibits and models go in a rich appendix; the body carries the argument, the viewpoint comes at the end.
-
-## Group paper that goes with a presentation (2026-12-08)
-- **Paper and slides have different tones.** The playful framing that suits slides was rejected for the paper: formal title and headings.
-- **Follow the assignment's suggested structure** for the sections; course terms can be sub-headings.
-- **Link course concepts without naming the class** (no "as discussed in class", lecture numbers or class examples).
-- **Plain language**, explaining concepts the way the professor's slides do. Case detail, exhibits and models go in a rich appendix; the body carries the argument, the viewpoint comes at the end.
 - Maths and homework answers: short, step by step with equations, as a student would write them by hand.
 
 ## The standing honor-code meta-rule (belongs here, applies everywhere)
@@ -77,9 +71,13 @@ Apply this directly:
 - **Structure by the domain's own logic, not the case's section order.** A supply-chain case, for example, is more intuitive to follow structured value-chain-lever-by-lever than mirroring the case's own exhibit order — this is the correct default, not a stylistic quirk. A structure that tracks the case's segments usually signals description, not diagnosis.
 - **Show alternatives considered, not just the winner.** Ivey and USC both single this out as a distinct, gradable step: generate and weigh genuine alternatives, then defend the recommendation against them. A writeup that jumps straight to the chosen answer reads weaker than the same analysis would with the rejected paths shown and dismissed for a stated reason.
 - **Don't over-describe.** USC's named failure mode: "too much descriptive information detracts from your analysis." Every paragraph should be doing argumentative work — evidence, then what it implies — not restating what's already in the case.
-- **State a position, don't over-hedge.** Must show both alignment *and* gaps for each component, not lean into "gaps only" for false rigor — but every question should still open with a stated position, no hedging in the recommendation lines.
+- **State a position, don't over-hedge.** Must show both alignment *and* gaps for each component, not lean into "gaps only" for false rigor. Every question opens with a stated position and its recommendation line carries no hedging. That is the position for that question, not a claim that the whole paper opens with its conclusion: the body still builds and the overall viewpoint still lands at the end.
 - **Name the framework doing the diagnostic work, briefly, when one is in use** (SWOT, value-chain, Five Forces) — not as a checklist to complete, but as an anchor so the reader knows what lens is structuring the argument. Skip this when no single framework is actually driving the analysis; don't force one in.
 - Because the structure diverges from the case's own order, add functional wayfinding where it helps ("this addresses the pricing lever raised in Exhibit 3") — but keep it earning its place. Don't add structural throat-clearing about the essay's own shape ("this section will discuss X, then Y") — that's empty metadiscourse, not real signposting.
+
+## Where the reasoning goes, when the grade depends on it
+
+Coursework marked on individual reasoning is the clearest case for the `reasoning` target (`reference/targets/reasoning.md`). Inline, not as a separate section. Two limits, because these are the ones a grader notices: the rejected read has to be one you would actually have held, not a strawman, and the uncertainty has to be located ("the 2024 segment file is not in the case pack; that is what would settle the elasticity"), never a vague hedge across a whole answer.
 
 ## Quick checklist before formatting
 

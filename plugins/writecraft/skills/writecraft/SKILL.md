@@ -27,6 +27,20 @@ This skill adds real overhead (extra file reads, extra constraints in context) f
 
 (Paths are relative to this skill's own folder, the one containing this SKILL.md, not to the current working directory.)
 
+**Pick the target before you draft, and say it in one line.** writecraft writes to one of three targets. The calling agent usually knows more about the reader than this file does, so the target is declared rather than guessed:
+
+| Target | What the piece is optimised for | Read |
+|---|---|---|
+| `human` (default) | a reader must not find a reason to suspect a machine wrote it | nothing extra; the Constitution is this target |
+| `reasoning` | the thinking has to be visible on the page, so the reader can check the chain | `reference/targets/reasoning.md` |
+| `person` | written for one named reader who already knows some of this | `reference/targets/person.md` |
+
+When nobody says: graded, marked or reviewed work takes `reasoning`; a single named recipient takes `person`; everything else takes `human`. `human` sits underneath all three. Never upgrade to `reasoning` on a low-stakes ask, and where the target is genuinely unclear with real stakes, ask one question rather than guess (`modes.md` has the protocol).
+
+**A detector score is a check, not a target.** If someone asks whether a draft would pass a detector, that is a measurement with a tool name and a date, not something the writing aims at. Read `reference/detector-check.md`, report the number with its two limits, and change no text because of it.
+
+**Three checks before anything is handed over**, whatever the target: can two paragraphs swap places without loss (if so it is a list, not an argument); does every abstract sentence carry a specific or get cut; and has the draft had exactly one revision pass against a named fault, with every fact and caveat keeping the strength it started with.
+
 **If the deliverable will be rendered as a Word document via `doccraft`** (not a plain-text
 answer, not the generic `anthropic-skills:docx` skill), also read
 `reference/docx-handoff.md` — a Layer 4

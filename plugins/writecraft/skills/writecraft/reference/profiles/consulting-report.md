@@ -30,6 +30,10 @@ The U.S. military's Bottom Line Up Front standard puts the conclusion first, the
 
 This matches the user's own established habit exactly — exec summary opens with the recommendation, not market context — which is textbook Pyramid Principle correctly applied, not a deviation from it.
 
+## The `reasoning` target stays off here by default
+
+A report built to be skimmed earns its keep by answering first, and a reader who wants the working can be given an appendix. Take the `reasoning` target (`reference/targets/reasoning.md`) on a report only when the client is buying the analysis itself, a diligence memo or a model review, rather than a decision. Then put the trail in an appendix, never in the exec summary.
+
 ## Tables vs. prose
 
 Same rule as the constitution states generally, doubly load-bearing here: a table earns its place only when the reader is meant to glance across genuinely parallel, comparable items. If a result can be stated clearly in a sentence or two, prose is the better choice — a table forces false parallelism onto content that doesn't have it. Within a table, keep column-by-column parallelism (same grammatical form, same logical category per column).

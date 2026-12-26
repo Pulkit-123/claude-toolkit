@@ -10,7 +10,7 @@
 | Type | Plugin (install with /plugin) |
 | Works on | macOS: works (the author uses it) · Windows: should work (text files only), not tested |
 | Needs | Claude Code only. No keys, accounts or packages |
-| Version | 0.3.0 |
+| Version | 0.4.0 |
 
 This is the author's current version with personal examples removed.
 
@@ -19,6 +19,7 @@ This is the author's current version with personal examples removed.
 - Loads rules for voice and banned phrases when you ask for a document or message.
 - Picks the interaction mode: discuss first, edit in place, critique and so on.
 - Sets tone and depth to suit the reader.
+- Sets a target: read as human-written, show the reasoning, or write for one named person.
 - Matches a profile for the format (email, report, résumé, deck copy and more).
 - Is not meant for code, commit messages or PR descriptions.
 
@@ -81,6 +82,8 @@ Success: Claude opens the writecraft skill, reads the files under `reference/`, 
 | `skills/writecraft/reference/constitution.md` | Voice and banned phrases |
 | `skills/writecraft/reference/modes.md` | Interaction modes |
 | `skills/writecraft/reference/register-and-depth.md` | Tone and depth |
+| `skills/writecraft/reference/targets/` | What the piece is optimised for: human, reasoning, person |
+| `skills/writecraft/reference/detector-check.md` | Recording a detector score without treating it as a target |
 | `skills/writecraft/reference/profiles/` | One profile per format (18 files) |
 | `skills/writecraft/reference/docx-handoff.md` | Passing the result to doccraft |
 

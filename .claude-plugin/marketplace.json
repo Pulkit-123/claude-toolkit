@@ -76,7 +76,7 @@
       "displayName": "Writecraft",
       "description": "Writing skill: voice, register, depth and conventions for each kind of document.",
       "source": "./plugins/writecraft",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": {
         "name": "Pulkit Agrawal (Pulkit-123)"
       },

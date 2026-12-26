@@ -35,6 +35,8 @@ Materiality matters too — don't spend words on noise. A commonly used threshol
 
 Never narrate a ratio (LTV:CAC, margin, IRR, any X/Y metric) without surfacing what's actually driving it. The ratio alone hides which lever moved. For unit economics specifically: churn sits in LTV's denominator, so a churn improvement from 20% to 10% can double LTV at flat revenue-per-customer — that's the kind of thing the blended ratio conceals and the input breakdown reveals.
 
+Show the step that produces the number, not only its inputs. "Mix explains 2.4 points" is a claim; "at their 26% contribution margin, 14% to 22% of volume is worth 2.4 of the 3.1" is checkable. Where the commentary will be reviewed on its reasoning rather than skimmed, take the `reasoning` target (`reference/targets/reasoning.md`) and name the driver you ruled out, with the test that ruled it out.
+
 This is also where the existing granularity preference (per-category/per-driver rates over one blended estimate) applies directly and independently — the professional literature on this converges on exactly the same instinct: decompose into named drivers, don't report one averaged delta.
 
 ## Audience calibration
