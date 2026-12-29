@@ -60,6 +60,7 @@ internal class Music(
     }
 
     fun release() {
+        if (released) return
         released = true
         app.unregisterActivityLifecycleCallbacks(this)
         app.unregisterReceiver(ringerChanged)

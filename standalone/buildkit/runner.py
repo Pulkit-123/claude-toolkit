@@ -6,6 +6,7 @@ import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 import sysconfig
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,7 +14,20 @@ from pathlib import Path
 from config import parse_git_status_z
 from models import RunOutcome, safe_module_cmd
 
-IMPORTLINTER_FALLBACK = Path("~/Library/Python/3.14/bin/lint-imports")
+
+def _candidate_script_dirs(python_exe: str) -> list[Path]:
+    """Return likely user/venv script directories for tool fallback lookup."""
+    dirs = [Path(python_exe).resolve().parent, Path(sys.executable).resolve().parent]
+    for scheme in ("posix_user", "nt_user", None):
+        try:
+            scripts = (
+                sysconfig.get_path("scripts", scheme) if scheme else sysconfig.get_path("scripts")
+            )
+        except KeyError:
+            continue
+        if scripts:
+            dirs.append(Path(scripts))
+    return dirs
 
 
 @dataclass(frozen=True)
@@ -34,9 +48,11 @@ class SystemToolProbe:
         on_path = shutil.which("lint-imports")
         if on_path:
             return (on_path,)
-        fallback = IMPORTLINTER_FALLBACK.expanduser()
-        if fallback.is_file():
-            return (str(fallback),)
+        for scripts_dir in _candidate_script_dirs(self.python_exe):
+            for name in ("lint-imports", "lint-imports.exe"):
+                candidate = scripts_dir / name
+                if candidate.is_file():
+                    return (str(candidate),)
         if self.has_module("importlinter"):
             return safe_module_cmd(self.python_exe, "importlinter")
         return None

@@ -16,9 +16,9 @@ def _parse_thresholds(data: dict, base: dict[str, int]) -> dict[str, int]:
 
     for src in sources:
         for key in DEFAULT_THRESHOLDS:
-            if key in src and isinstance(src[key], int):
+            if key in src and isinstance(src[key], int) and not isinstance(src[key], bool):
                 merged[key] = src[key]
-            elif key.upper() in src and isinstance(src[key.upper()], int):
+            elif key.upper() in src and isinstance(src[key.upper()], int) and not isinstance(src[key.upper()], bool):
                 merged[key] = src[key.upper()]
     return merged
 

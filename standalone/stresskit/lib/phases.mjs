@@ -75,7 +75,7 @@ async function oneShape(run, shape, options) {
       await route.fulfill({ response, json: reshape(await response.json(), shape, spec, run.naughty) });
     });
     const started = Date.now();
-    await visit(s, "/");
+    await visit(s, spec.route || (run.project.pages && run.project.pages[0]) || "/");
     const seconds = (Date.now() - started) / 1000;
     const limit = run.project.expected.maxLoadSeconds;
     if (limit && seconds > limit) s.fail("slow-render", `${shape} data took over ${limit}s to show`);

@@ -37,7 +37,7 @@ def _write_cleancheck_baseline(
     if not probe.cleancheck_exists(CLEANCHECK_SCRIPT):
         return f"cleancheck not found: {CLEANCHECK_SCRIPT}"
     target = folder / ".cleancheck-baseline.json"
-    with cleancheck_config(folder, config.exclude) as cc_config:
+    with cleancheck_config(folder, tuple(sorted(effective_excludes(config)))) as cc_config:
         cmd = [probe.python_exe, str(CLEANCHECK_SCRIPT), str(folder)]
         if cc_config is not None:
             cmd.extend(["--config", str(cc_config)])

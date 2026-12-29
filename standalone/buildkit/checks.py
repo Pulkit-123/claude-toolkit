@@ -380,15 +380,18 @@ def extract_json_list(data: object, keys: tuple[str, ...]) -> list[object] | Non
     return None
 
 
-def extract_findings(stdout: str, stderr: str) -> tuple[int, tuple[str, ...]]:
+def extract_findings(
+    stdout: str, stderr: str, *, is_tests: bool = False
+) -> tuple[int, tuple[str, ...]]:
     """Extract non-empty output lines as findings and return (count, top_10)."""
     raw_lines = [
         line.rstrip()
         for line in stdout.splitlines()
         if line.strip() and not _SUMMARY_LINE.match(line.strip())
     ]
-    failed = [line for line in raw_lines if "FAILED" in line]
-    raw_lines = failed or raw_lines
+    if is_tests:
+        failed = [line for line in raw_lines if "FAILED" in line]
+        raw_lines = failed or raw_lines
     if not raw_lines:
         raw_lines = [line.rstrip() for line in stderr.splitlines() if line.strip()]
     if not raw_lines:
@@ -434,7 +437,9 @@ def parse_outcome(spec: CheckSpec, outcome: RunOutcome) -> CheckResult:
         )
     if outcome.returncode == 0:
         return CheckResult(name=spec.name, status=PASS, count=0)
-    count, findings = extract_findings(outcome.stdout, outcome.stderr)
+    count, findings = extract_findings(
+        outcome.stdout, outcome.stderr, is_tests=spec.name == "tests"
+    )
     return CheckResult(
         name=spec.name,
         status=ADVISORY if spec.advisory else FAIL,

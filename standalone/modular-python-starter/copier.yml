@@ -32,7 +32,7 @@ python_version:
 
 gate_path:
   type: str
-  help: Folder that contains gate.py (the quality gate). Leave the placeholder and edit CLAUDE.md later if unsure.
+  help: Folder that contains gate.py (the quality gate). Leave the placeholder and edit AGENTS.md later if unsure.
   default: "<PATH-TO-BUILDKIT>"
 
 _tasks:

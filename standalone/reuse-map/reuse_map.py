@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import os
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -28,7 +29,9 @@ class Entry:
 
 
 def first_doc_line(node: ast.AST) -> str:
-    doc = ast.get_docstring(node)  # type: ignore[arg-type]
+    if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef, ast.ClassDef, ast.Module)):
+        return ""
+    doc = ast.get_docstring(node)
     if not doc:
         return ""
     return doc.strip().splitlines()[0].strip()
@@ -89,15 +92,22 @@ def load_config_excludes(root: Path) -> list[str]:
 def collect(root: Path, excludes: set[str], private: bool) -> tuple[list[Entry], list[str]]:
     entries: list[Entry] = []
     bad: list[str] = []
-    for path in sorted(root.rglob("*.py")):
-        rel_path = path.relative_to(root)
-        if is_skipped(rel_path.parts, excludes):
-            continue
-        rel = rel_path.as_posix()
-        try:
-            entries.extend(parse_file(path, rel, private))
-        except (SyntaxError, ValueError, UnicodeDecodeError, OSError):
-            bad.append(rel)
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel_dir = Path(dirpath).relative_to(root)
+        dirnames[:] = sorted(
+            d for d in dirnames if not is_skipped((rel_dir / d).parts, excludes)
+        )
+        for fname in sorted(filenames):
+            if not fname.endswith(".py"):
+                continue
+            rel_path = rel_dir / fname
+            if is_skipped(rel_path.parts, excludes):
+                continue
+            rel = rel_path.as_posix()
+            try:
+                entries.extend(parse_file(Path(dirpath) / fname, rel, private))
+            except (SyntaxError, ValueError, UnicodeDecodeError, OSError):
+                bad.append(rel)
     return entries, bad
 
 
@@ -149,12 +159,13 @@ def group_blocks(entries: list[Entry]) -> list[list[str]]:
 
 
 def render_map(entries: list[Entry], bad: list[str], max_chars: int) -> str:
-    total = sum(len(b) - 1 for b in group_blocks(entries)) or 0
+    blocks = group_blocks(entries)
+    total = sum(len(b) - 1 for b in blocks) or 0
     lines: list[str] = []
     used = 0
     shown = 0
     full = True
-    for block in group_blocks(entries):
+    for block in blocks:
         for idx, text in enumerate(block):
             if used + len(text) + 1 > max_chars:
                 full = False
@@ -204,7 +215,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
     else:
-        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+        reconfigure = getattr(sys.stdout, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
         print(text)
     return 0
 

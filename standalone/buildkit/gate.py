@@ -388,8 +388,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.init:
         return init_baseline(target, force=args.force)
-    # --baseline is accepted on CLI; cleancheck uses .cleancheck-baseline.json if present.
-    _ = args.baseline
+    has_baseline = (
+        (target / ".cleancheck-baseline.json").is_file()
+        or (target / ".gate-baseline.json").is_file()
+    )
+    if args.baseline and not has_baseline:
+        sys.stderr.write(
+            "gate: --baseline requested, but no .cleancheck-baseline.json "
+            "or .gate-baseline.json found\n"
+        )
     try:
         results, exit_code, _ = run_gate(target, fix=args.fix, hook_mode=False)
     except ValueError as exc:

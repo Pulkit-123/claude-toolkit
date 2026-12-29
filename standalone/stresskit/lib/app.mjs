@@ -32,11 +32,25 @@ export function appRunner({ start, appDir, port, projectDir, ready = "/" }) {
   let child = null;
   let temp = null;
 
+  function killGroup(pid, signal) {
+    try {
+      process.kill(-pid, signal); // the group this runner started, nothing else
+    } catch (err) {
+      if (err?.code !== "ESRCH") throw err;
+    }
+  }
+
   async function stop() {
     if (child && child.exitCode === null) {
+      const pid = child.pid;
       const gone = new Promise((resolve) => child.once("exit", resolve));
-      process.kill(-child.pid, "SIGTERM"); // the group this runner started, nothing else
+      killGroup(pid, "SIGTERM");
+      const timer = setTimeout(() => {
+        if (child && child.exitCode === null) killGroup(pid, "SIGKILL");
+      }, 3000);
+      timer.unref?.();
       await gone;
+      clearTimeout(timer);
     }
     child = null;
     if (temp) rmSync(temp, { recursive: true, force: true });
@@ -45,7 +59,7 @@ export function appRunner({ start, appDir, port, projectDir, ready = "/" }) {
 
   // A killed or timed-out run must not leave the app running.
   const cleanUp = () => {
-    if (child && child.exitCode === null) process.kill(-child.pid, "SIGTERM");
+    if (child && child.exitCode === null) killGroup(child.pid, "SIGTERM");
     if (temp) rmSync(temp, { recursive: true, force: true });
   };
   for (const signal of ["SIGINT", "SIGTERM", "SIGALRM", "SIGHUP"]) process.once(signal, () => { cleanUp(); process.exit(130); });

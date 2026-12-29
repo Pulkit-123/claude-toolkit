@@ -213,7 +213,7 @@ class QuietFailureTests(Base):
         def add(i):
             try:
                 pvcli.run(["--file", str(self.dir / "plan.json"), "step", "add", "P1", f"Step {i}"])
-            except Exception as err:  # noqa: BLE001
+            except Exception as err:  # noqa: BLE001 - collect thread errors to assert empty
                 errors.append(err)
 
         threads = [threading.Thread(target=add, args=(i,)) for i in range(8)]

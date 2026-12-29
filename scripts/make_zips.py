@@ -5,6 +5,7 @@
   python3 scripts/make_zips.py --check  fail if a zip is missing or out of date
 """
 import io
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -36,9 +37,12 @@ def build(folder: Path) -> bytes:
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3
-            runnable = path.suffix in {".sh", ".command"}
+            data = path.read_bytes()
+            runnable = path.suffix in {".sh", ".command"} or (
+                os.access(path, os.X_OK) and data.startswith(b"#!")
+            )
             info.external_attr = (0o100755 if runnable else 0o100644) << 16
-            z.writestr(info, path.read_bytes())
+            z.writestr(info, data)
     return buf.getvalue()
 
 
