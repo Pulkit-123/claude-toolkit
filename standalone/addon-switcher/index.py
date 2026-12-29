@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild skills-index.json: every installed plugin, its skills and what switching it on would run."""
-import json, os, re, shutil, subprocess, sys
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
@@ -19,8 +24,11 @@ def run_claude(*args, **options):
     if not found:
         sys.exit("The `claude` command was not found. Install the Claude Code command line "
                  "(https://code.claude.com/docs/en/setup), open a new terminal, or set CLAUDE_BIN to its full path.")
-    return subprocess.run([found, *args], capture_output=True, encoding="utf-8", errors="replace",
-                          stdin=subprocess.DEVNULL, **options)
+    options.setdefault("check", False)
+    return subprocess.run(  # noqa: PLW1510 - check is in options
+        [found, *args], capture_output=True, encoding="utf-8", errors="replace",
+        stdin=subprocess.DEVNULL, **options,
+    )
 
 
 def read(path):
@@ -40,9 +48,9 @@ def load(path):
 
 def front(path):
     text = read(path)
-    match = re.match(r"---\s*\n(.*?)\n---", text, re.S)
+    match = re.match(r"---\s*\n(.*?)\n---", text, re.DOTALL)
     block = match.group(1) if match else ""
-    desc = re.search(r"^description:\s*(.*(?:\n[ \t]+.*)*)", block, re.M)
+    desc = re.search(r"^description:\s*(.*(?:\n[ \t]+.*)*)", block, re.MULTILINE)
     value = " ".join(desc.group(1).split()) if desc else ""
     return value.lstrip(">|- ").strip("\"'")[:240]
 
@@ -56,7 +64,11 @@ def servers(root, manifest):
     elif isinstance(declared, str):
         sources.append(load(os.path.join(root, declared)))
     for source in sources:
+        if not isinstance(source, dict):
+            continue
         block = source.get("mcpServers", source)
+        if not isinstance(block, dict):
+            continue
         for name, spec in block.items():
             if isinstance(spec, dict):
                 found[name] = "local program" if spec.get("command") else "online service"
@@ -72,7 +84,9 @@ def main():
         if item["id"] in seen:
             continue
         seen.add(item["id"])
-        root = item["installPath"]
+        root = item.get("installPath")
+        if not root:
+            continue
         manifest = load(os.path.join(root, ".claude-plugin", "plugin.json"))
         hooks = load(os.path.join(root, "hooks", "hooks.json")).get("hooks") or manifest.get("hooks")
         mcp = servers(root, manifest)

@@ -2,7 +2,7 @@
 
 # claude-toolkit
 
-**Free, open-source plugins, skills and Python tools that make Claude Code better: Word and PowerPoint files, case preparation, app building, writing and research rules, a code quality gate for AI-written code, and less token waste.** MIT licensed. Built on a Mac; take only the tools you want.
+**A client-agnostic workbench of open-source skills, CLIs and plugins that shift repeatable work into code and lean instructions — improving LLM output quality and cutting token waste across any coding agent, with thin adapters for Claude Code, Antigravity, Codex and others.** MIT licensed. Built on a Mac; take only the tools you want.
 
 ## Start in one minute
 
