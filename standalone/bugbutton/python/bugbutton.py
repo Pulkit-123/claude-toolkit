@@ -395,7 +395,10 @@ def report(
 
 
 def _excepthook(exc_type: Any, exc_value: Any, exc_tb: Any) -> None:
-    report(f"Uncaught {exc_type.__name__}: {exc_value}", exc_info=(exc_type, exc_value, exc_tb))
+    try:
+        report(f"Uncaught {exc_type.__name__}: {exc_value}", exc_info=(exc_type, exc_value, exc_tb))
+    except Exception:
+        pass
     prev = _config.get("prev_excepthook")
     if prev is not None:
         prev(exc_type, exc_value, exc_tb)
@@ -404,7 +407,10 @@ def _excepthook(exc_type: Any, exc_value: Any, exc_tb: Any) -> None:
 def _thread_excepthook(args: Any) -> None:
     if args.exc_type is not SystemExit:
         exc_info = (args.exc_type, args.exc_value, args.exc_traceback)
-        report(f"Uncaught in thread {args.exc_type.__name__}: {args.exc_value}", exc_info=exc_info)
+        try:
+            report(f"Uncaught in thread {args.exc_type.__name__}: {args.exc_value}", exc_info=exc_info)
+        except Exception:
+            pass
     prev = _config.get("prev_thread_hook")
     if prev is not None:
         prev(args)

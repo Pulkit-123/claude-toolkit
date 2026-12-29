@@ -156,7 +156,14 @@ def generate(
                         time.sleep(_RETRY_WAIT_SECONDS)
                     continue
 
-                content = resp.json()["choices"][0]["message"]["content"] or ""
+                try:
+                    data = resp.json()
+                    content = data["choices"][0]["message"]["content"] or ""
+                except (ValueError, KeyError, IndexError, TypeError) as e:
+                    last_error = RuntimeError(f"Malformed Groq response: {e}")
+                    if attempt < _RETRIES_PER_MODEL - 1:
+                        time.sleep(_RETRY_WAIT_SECONDS)
+                    continue
 
                 if response_schema is None:
                     return content

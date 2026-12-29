@@ -225,7 +225,7 @@
     return dropScreenshotsToFit(storage, key, list, item, droppedShot, droppedUnsent);
   }
   var MAX_SEND_BYTES = 2 * 1024 * 1024 - 4096, SEND_TIMEOUT_MS = 20000;
-  var PERMANENT = { 400: true, 413: true, 415: true };
+  var PERMANENT = { 400: true, 403: true, 413: true, 415: true };
   var inFlight = {};
   var RELAY_REASONS = {
     "github token rejected": "the upload token has expired or was refused",

@@ -111,9 +111,17 @@ def _unavailable_message(e: Exception, provider: str, possessive: str) -> str:
         "QuotaExhaustedError",
     ):
         return str(e)
+    msg = str(e)
+    lower = msg.lower()
+    is_infra = any(
+        hint in lower
+        for hint in ("rate", "429", "503", "502", "504", "overload", "timeout", "timed out", "all ")
+    )
+    if not is_infra:
+        return f"{provider} call failed: {msg}"
     return (
         f"{provider} is currently unavailable (all fallback models were overloaded or "
-        f"rate-limited after retries): {e}\n\n"
+        f"rate-limited after retries): {msg}\n\n"
         f"This is {possessive} free-tier infrastructure, not a config problem — proceed "
         "on your own judgment for now and retry the second opinion shortly."
     )
