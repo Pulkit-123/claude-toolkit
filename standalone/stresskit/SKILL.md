@@ -46,3 +46,12 @@ Tools: `KIT` is the folder holding this file (it has `stress`, `lib/` and `node_
 3. Say what the report may claim: "these rules held under these conditions". Not "bug free". Repeat the
    NOT TESTED list to the user.
 4. Same seed, same app, same day: same walk. Dates shown by the app can differ on another day.
+
+## Dual-role pre-release check (optional)
+
+Before calling a change ready for real users, split evaluation into two separate passes so one doesn't mask the other's blind spots:
+
+- **Priority order — data loss first:** silent overwrites, truncated writes, dropped/corrupted state, failed saves that look successful, and destructive actions without undo or confirmation.
+- **Role 1 — Black-box Tester** (does **not** read source): run `stresskit`, click through core journeys like an ordinary user, and log what broke or felt confusing without blaming or patching code.
+- **Role 2 — Code-only Reviewer** (reads changed code/diff, ignores Tester assumptions): scan for silent catches, missing validation, reload/race bugs, and data-loss edge cases.
+- **Reconcile & report:** fix the app (never weaken approved rules), list verified vs. skipped items, and always repeat `NOT TESTED`.
