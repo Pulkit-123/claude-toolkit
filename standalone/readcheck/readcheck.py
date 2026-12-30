@@ -44,12 +44,20 @@ def needed_tools(files):
     return names
 
 
-def folder_for(base, src, multiple):
+def folder_for(base, src, multiple, used=None):
     """One folder per file when several are given, so outputs never collide."""
     if not multiple:
         return base
     stem, ext = os.path.splitext(os.path.basename(src))
-    return os.path.join(base, f"{stem}-{ext.lstrip('.').lower()}")
+    slug = f"{stem}-{ext.lstrip('.').lower()}"
+    name = slug
+    if used is not None:
+        n = 2
+        while name in used:
+            name = f"{slug}-{n}"
+            n += 1
+        used.add(name)
+    return os.path.join(base, name)
 
 
 def check_one(src, out_dir):
@@ -119,7 +127,11 @@ def main(argv=None):
         return EXIT_ERROR
     started = time.monotonic()
     base = args.out or tempfile.mkdtemp(prefix="readcheck-")
-    summaries = [check_one(src, folder_for(base, src, len(args.files) > 1)) for src in args.files]
+    used = set()
+    summaries = [
+        check_one(src, folder_for(base, src, len(args.files) > 1, used))
+        for src in args.files
+    ]
     code = exit_code(summaries)
     if args.json:
         print(json.dumps({"exit": code, "files": summaries, "limits": list(LIMITS)}, indent=2))

@@ -37,6 +37,8 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 | [doccraft](plugins/doccraft) | Structured Word documents with contents, captions and cross-references | Works | Fixed, not tested | Python 3.10+; LibreOffice optional |
 | [slidecraft](plugins/slidecraft) | Designed PowerPoint decks, with a layout check | Works | Experimental | Python 3.10+, LibreOffice |
 | [casecraft](plugins/casecraft) | Notes on a business school case, with page references and checked figures; check your course's AI rules first | New; used on two cases | Not tested | Python 3, poppler |
+| [readcheck](standalone/readcheck) | Renders PDF/Office files to page images and visible text, flagging hidden text (client-agnostic CLI) | Works | Not tested | Python 3, poppler, LibreOffice; pikepdf/tesseract optional |
+| [textclean](standalone/textclean) | Scans and cleans hidden Unicode chars and Word/PDF metadata (client-agnostic CLI) | Works | Not tested | Python 3; pikepdf for PDF |
 
 ### Building apps and sites
 
@@ -102,7 +104,7 @@ plugins/      Claude Code plugins, installed with /plugin
 standalone/   Plain folders of files, no install step
               addon-switcher  agy-link  bugbutton  buildkit  chat-export  cleancheck
               course-notebook  gamefeel  instinct-link  lms-sync  modular-python-starter
-              planviz  reuse-map  stresskit  token-saver
+              planviz  readcheck  reuse-map  stresskit  textclean  token-saver
 docs/         The project web page and the images used in the READMEs (docs/assets)
 zips/         One zip per tool, for download without git
 scripts/      Maintainer checks (check_repo.py) and zip builder (make_zips.py)

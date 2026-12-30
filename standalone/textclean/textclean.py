@@ -5,6 +5,7 @@ import argparse
 import importlib.util
 import json
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -160,10 +161,13 @@ def check_target(path, args):
     return target
 
 
-def pdf_hidden_rows(text):
+def pdf_hidden_rows(text, failed=False):
     """Hidden characters in the PDF text layer: reported, never removable."""
     if text is None:
-        return [], ["pdftotext not found: hidden text was not checked"]
+        msg = ("pdftotext failed: hidden text was not checked"
+               if failed else
+               "pdftotext not found: hidden text was not checked")
+        return [], [msg]
     _, tally = clean_chars(text)
     rows = hidden_findings(tally)
     for row in rows:
@@ -175,7 +179,9 @@ def run_pdf(path, args):
     import textclean_pdf  # lazy: needs pikepdf from the venv
     try:
         meta = textclean_pdf.scan_pdf(path)
-        hidden, notes = pdf_hidden_rows(textclean_pdf.pdf_text(path))
+        text = textclean_pdf.pdf_text(path)
+        failed = text is None and shutil.which("pdftotext") is not None
+        hidden, notes = pdf_hidden_rows(text, failed=failed)
         rep = build_report(path, "pdf", hidden + meta,
                            list(textclean_pdf.PDF_NOTES) + notes)
         if args.command == "scan" or not rep["removable"]:

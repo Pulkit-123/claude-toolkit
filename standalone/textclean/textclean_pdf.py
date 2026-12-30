@@ -86,7 +86,8 @@ def _count_pdf(pdf):
             counts["annotation authors"] += (
                 "/T" in d and not _keeps_name(d)
                 and str(d["/T"]) != AUTHOR)
-            counts["annotation dates"] += "/M" in d or "/CreationDate" in d
+            counts["annotation dates"] += (
+                int("/M" in d) + int("/CreationDate" in d))
     return counts
 
 

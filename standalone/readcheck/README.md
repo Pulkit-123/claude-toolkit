@@ -4,6 +4,9 @@ Renders a course file to page images and visible text, and lists text a reader c
 Input files are read only and never changed. Standard library plus pikepdf (from tools/textclean/.venv, see Known gaps), with `soffice`, `pdftotext`,
 `pdftoppm`, `pdfinfo` (poppler) and optionally `tesseract`.
 
+Agent-agnostic CLI: works from any shell or coding agent (Claude Code, Antigravity, Codex, Cursor, etc.) via
+`--json` and exit codes 0/1/2. No plugins, MCP server, or agent-specific hooks required.
+
 ## Use
 
 ```

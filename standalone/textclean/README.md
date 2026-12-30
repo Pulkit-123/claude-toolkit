@@ -4,6 +4,9 @@ Scan and clean hidden characters and Word metadata before sharing a
 text, Markdown, Word (.docx) or PDF file. No network. Text and Word need
 only the standard library; PDF needs pikepdf, installed in `.venv`.
 
+Agent-agnostic CLI: works from any shell or coding agent (Claude Code,
+Antigravity, Codex, Cursor, etc.) via `--json` and exit codes 0/1/2.
+
 ## Usage
 
     python3 textclean.py scan notes.docx          # report only
