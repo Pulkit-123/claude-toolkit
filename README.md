@@ -45,6 +45,7 @@ Every tool has its own page with requirements, setup, a prompt to paste into you
 | Tool | What it does | macOS | Windows | You need |
 |---|---|---|---|---|
 | [flowcraft](plugins/flowcraft) | Skills for user flow, consistency and screen design (shape, user-flow, design-contract) | New, lightly tested | Not tested | Claude Code; Python for one skill's scripts |
+| [value-check](standalone/value-check) | Lean devil's-advocate skill for planning/new features and critical analysis (client-agnostic) | New | Should work, not tested | Any skills-capable agent |
 | [planviz](standalone/planviz) | One view-only page that shows a big project's plan, progress and open decisions | Works | Fixed, not tested | Python 3.10+ |
 | [stresskit](standalone/stresskit) | Tries to break your web app and prints a short report | Works on its example | Not tested | Node.js 20+, Playwright |
 | [Bug Button](standalone/bugbutton) | A report-a-bug button for web, Android and Python apps | Unit tests pass | Not tested | Python or Node; Cloudflare and GitHub only for upload |
@@ -104,7 +105,7 @@ plugins/      Claude Code plugins, installed with /plugin
 standalone/   Plain folders of files, no install step
               addon-switcher  agy-link  bugbutton  buildkit  chat-export  cleancheck
               course-notebook  gamefeel  instinct-link  lms-sync  modular-python-starter
-              planviz  readcheck  reuse-map  stresskit  textclean  token-saver
+              planviz  readcheck  reuse-map  stresskit  textclean  token-saver  value-check
 docs/         The project web page and the images used in the READMEs (docs/assets)
 zips/         One zip per tool, for download without git
 scripts/      Maintainer checks (check_repo.py) and zip builder (make_zips.py)
